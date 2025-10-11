@@ -28,10 +28,39 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
 
             Spacer(modifier = Modifier.height(32.dp))
 
+            // Temporary Navigation Buttons
             Button(
-                onClick = { onNavigate(AppScreen.DownloadBook.route) }
+                onClick = { onNavigate(AppScreen.DownloadBook.route) },
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Go to Download Book Screen")
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Button(
+                onClick = { onNavigate(AppScreen.Reading.route) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Go to Reading Screen")
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Button(
+                onClick = { onNavigate(AppScreen.Search.route) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Go to Search Screen")
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Button(
+                onClick = { onNavigate(AppScreen.TableOfContents.route) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Go to Table of Contents")
             }
         }
     }
