@@ -18,16 +18,16 @@ fun AppNavHost(navController: NavHostController) {
             DownloadBookScreen()
         }
 
-        composable(AppScreen.Reading.route) {
-            ReadingScreen()
-        }
-
-        composable(AppScreen.Search.route) {
-            SearchScreen()
-        }
-
-        composable(AppScreen.TableOfContents.route) {
-            TableOfContentsScreen()
-        }
+//        composable(AppScreen.Reading.route) {
+//            ReadingScreen()
+//        }
+//
+//        composable(AppScreen.Search.route) {
+//            SearchScreen()
+//        }
+//
+//        composable(AppScreen.TableOfContents.route) {
+//            TableOfContentsScreen()
+//        }
     }
 }
