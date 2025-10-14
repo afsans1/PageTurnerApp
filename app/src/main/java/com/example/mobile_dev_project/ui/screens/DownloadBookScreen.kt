@@ -3,7 +3,9 @@ package com.example.mobile_dev_project.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -64,11 +66,14 @@ fun DownloadBookScreen() {
             )
 
 
+
+
             Surface (
                 modifier = Modifier
                     .padding(15.dp)
                     .fillMaxWidth(0.9f)
-                    .height(120.dp),
+                    .height(120.dp)
+                    .verticalScroll(rememberScrollState()),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 shape = RoundedCornerShape(15.dp),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
@@ -78,6 +83,14 @@ fun DownloadBookScreen() {
                     text="Error/Output Log",
                     fontWeight = FontWeight.Bold
                 )
+            }
+
+            Button (
+                onClick = { /** TODO: use view model to download book **/ }
+            ){
+                Text(
+                    text= "Download Book",
+                    fontWeight = FontWeight.Bold)
             }
 
 
