@@ -11,7 +11,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.mobile_dev_project.R
@@ -20,13 +22,17 @@ import com.example.mobile_dev_project.data.BookViewModel
 @Composable
 fun DownloadBookScreen(bookViewModel: BookViewModel) {
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("DownloadSurface"),
         tonalElevation = 4.dp
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(24.dp)
+                .testTag("DownloadColumn"),
+
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -61,12 +67,12 @@ fun HeaderSection(){
 
     ) {
         Text(
-            text = "Page Turner App",
+            text = stringResource(R.string.title),
             style = MaterialTheme.typography.headlineSmall
         )
         Image(
             painter = painterResource(R.drawable.page_turner_logo),
-            contentDescription = "Logo for Page Turner App"
+            contentDescription = stringResource(R.string.title)
         )
 
     }
@@ -78,7 +84,7 @@ fun HeaderSection(){
 @Composable
 fun BookUrlInput(bookViewModel: BookViewModel){
     Text(
-        text = "Enter a url for a HTML-formatted book:",
+        text = stringResource(R.string.download_text),
         fontWeight = FontWeight.Bold)
 
 
@@ -111,7 +117,7 @@ fun OutputLog(){
     ) {
         Text(
             modifier = Modifier.padding(15.dp),
-            text="Error/Output Log",
+            text= stringResource(R.string.output_log),
             fontWeight = FontWeight.Bold
         )
     }
