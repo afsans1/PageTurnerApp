@@ -83,38 +83,25 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Temporary Navigation Buttons
             Button(
                 onClick = { onNavigate(AppScreen.DownloadBook.route) },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(0.9f)
             ) {
-                Text("Go to Download Book Screen")
+                Text("Add Book")
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(24.dp))
+            Divider(thickness = 1.dp)
+            Spacer(modifier = Modifier.height(8.dp))
 
-            Button(
-                onClick = { onNavigate(AppScreen.Reading.route) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Text("Dev Test Navigation", style = MaterialTheme.typography.bodyMedium)
+
+            Spacer(modifier = Modifier.height(12.dp))
+            Button(onClick = { onNavigate(AppScreen.Reading.route) }, modifier = Modifier.fillMaxWidth(0.9f)) {
                 Text("Go to Reading Screen")
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Button(
-                onClick = { onNavigate(AppScreen.Search.route) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Go to Search Screen")
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Button(
-                onClick = { onNavigate(AppScreen.TableOfContents.route) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = { onNavigate(AppScreen.TableOfContents.route) }, modifier = Modifier.fillMaxWidth(0.9f)) {
                 Text("Go to Table of Contents")
             }
         }
