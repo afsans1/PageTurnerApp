@@ -20,9 +20,10 @@ import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.navigation.AppScreen
+import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 
 
-@Composable @Preview
+@Composable
 fun ReadingScreen(onNavigate: (String) -> Unit) {
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -102,5 +103,14 @@ fun ReadingScreenFooter(modifier: Modifier ) {
             painter = painterResource(R.drawable.outline_arrow_forward_24),
             contentDescription = "forward arrow", modifier = Modifier.size(60.dp)
         )
+    }
+}
+
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun ReadingScreenPreview() {
+    MobileDevProjectTheme {
+        ReadingScreen(onNavigate = {})
     }
 }
