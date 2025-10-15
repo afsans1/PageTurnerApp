@@ -1,13 +1,18 @@
 package com.example.mobile_dev_project.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 
 data class Book(
@@ -28,6 +33,25 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(0.9f)
+                    .padding(bottom = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+//                    TODO: Replace with string values later
+                    text = "Page Turner App",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Image(
+                    painter = painterResource(R.drawable.page_turner_logo),
+                    contentDescription = "Logo for Page Turner App"
+                )
+            }
+
             Text(
                 text = "Home Screen",
                 style = MaterialTheme.typography.headlineLarge
