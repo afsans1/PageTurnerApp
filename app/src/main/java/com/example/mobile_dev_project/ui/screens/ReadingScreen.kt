@@ -34,7 +34,7 @@ fun ReadingScreen() {
             verticalArrangement = Arrangement.SpaceBetween,
 
         ){
-            header(modifier = Modifier)
+            ReadingScreenHeader(modifier = Modifier)
             Row(
                 modifier = Modifier.
             horizontalScroll(rememberScrollState()).
@@ -58,13 +58,13 @@ fun ReadingScreen() {
                 )
             }
 
-            footer(modifier = Modifier)
+            ReadingScreenFooter(modifier = Modifier)
         }
     }
 }
 
 @Composable
-fun header(modifier: Modifier ){
+fun ReadingScreenHeader(modifier: Modifier ){
     Row(modifier = Modifier
         .fillMaxWidth().
         height(100.dp).
@@ -76,7 +76,7 @@ fun header(modifier: Modifier ){
 }
 
 @Composable
-fun footer(modifier: Modifier ) {
+fun ReadingScreenFooter(modifier: Modifier ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
