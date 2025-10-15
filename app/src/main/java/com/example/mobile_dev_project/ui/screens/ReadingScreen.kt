@@ -31,20 +31,8 @@ fun ReadingScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
 
-        ) {
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .height(100.dp)
-                .background(primaryLight)
-                .horizontalScroll(rememberScrollState()),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center){
-                Text(
-                    text = "Book Name: Chapter #",
-                    fontSize = 30.sp
-                )
-
-            }
+        ){
+            header(modifier = Modifier)
             Text(
                 text = "Lorem ipsum dolor sit amet. Sed autem fugiat et repudiandae quia est laudantium atque cum tempore tenetur At natus voluptatem. Cum magni amet ut itaque quia qui voluptatem quisquam a asperiores aliquid qui eveniet fugit. \n" +
                         "Et deserunt debitis eum dolor non maxime iusto aut optio nisi est voluptates similique. Sed porro doloremque sit nihil voluptate est quos fugit qui porro distinctio eum deleniti quae.",
@@ -52,23 +40,42 @@ fun ReadingScreen() {
                 modifier = Modifier.padding(30.dp),
                 fontSize = 20.sp
             )
-
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .height(100.dp)
-                .background(primaryLight)
-                .padding(10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically){
-                Icon(
-                    painter = painterResource(R.drawable.outline_arrow_back_24),
-                    contentDescription = "back arrow", modifier = Modifier.size(60.dp)
-                )
-                Icon(
-                    painter = painterResource(R.drawable.outline_arrow_forward_24),
-                    contentDescription = "forward arrow", modifier = Modifier.size(60.dp)
-                )
-            }
+            footer(modifier = Modifier)
         }
+    }
+}
+
+@Composable
+fun header(modifier: Modifier ){
+    Row(modifier = Modifier
+        .fillMaxWidth().
+        height(100.dp).
+        background(primaryLight).
+        horizontalScroll(rememberScrollState()),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center) {
+        Text(text = "Book Name: Chapter #", fontSize = 30.sp)
+    }
+}
+
+@Composable
+fun footer(modifier: Modifier ) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(100.dp)
+            .background(primaryLight)
+            .padding(10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.outline_arrow_back_24),
+            contentDescription = "back arrow", modifier = Modifier.size(60.dp)
+        )
+        Icon(
+            painter = painterResource(R.drawable.outline_arrow_forward_24),
+            contentDescription = "forward arrow", modifier = Modifier.size(60.dp)
+        )
     }
 }
