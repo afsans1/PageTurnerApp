@@ -21,15 +21,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.primaryLight
 
 
-@Composable @Preview
-fun ReadingScreen() {
+@Composable
+fun ReadingScreen(onNavigate: (String) -> Unit) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         tonalElevation = 4.dp
@@ -41,7 +40,7 @@ fun ReadingScreen() {
             verticalArrangement = Arrangement.SpaceBetween,
 
         ){
-            ReadingScreenHeader()
+            ReadingScreenHeader(modifier = Modifier)
             Row(
                 modifier = Modifier.
             horizontalScroll(rememberScrollState()).
@@ -65,13 +64,13 @@ fun ReadingScreen() {
                 )
             }
 
-            ReadingScreenFooter()
+            ReadingScreenFooter(modifier = Modifier)
         }
     }
 }
 
 @Composable
-fun ReadingScreenHeader(){
+fun ReadingScreenHeader(modifier: Modifier ){
     Row(modifier = Modifier
         .fillMaxWidth().
         height(100.dp).
@@ -83,7 +82,7 @@ fun ReadingScreenHeader(){
 }
 
 @Composable
-fun ReadingScreenFooter() {
+fun ReadingScreenFooter(modifier: Modifier ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
