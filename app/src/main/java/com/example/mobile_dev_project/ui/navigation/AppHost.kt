@@ -1,13 +1,16 @@
 package com.example.mobile_dev_project.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.screens.*
 
 @Composable
 fun AppNavHost(navController: NavHostController) {
+    val bookViewModel : BookViewModel = viewModel()
     NavHost(navController = navController, startDestination = AppScreen.Home.route) {
 
         composable(AppScreen.Home.route) {
@@ -15,7 +18,7 @@ fun AppNavHost(navController: NavHostController) {
         }
 
         composable(AppScreen.DownloadBook.route) {
-            DownloadBookScreen()
+            DownloadBookScreen(bookViewModel)
         }
 
         composable(AppScreen.Reading.route) {
