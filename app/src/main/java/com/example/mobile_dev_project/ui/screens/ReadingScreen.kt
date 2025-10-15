@@ -13,6 +13,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.ui.theme.primaryLight
+import com.example.mobile_dev_project.R
+
 
 
 @Composable @Preview
@@ -50,13 +52,18 @@ fun ReadingScreen() {
             Row(modifier = Modifier
                 .fillMaxWidth()
                 .height(100.dp)
-                .background(primaryLight),
-                horizontalArrangement = Arrangement.SpaceBetween ){
+                .background(primaryLight)
+                .padding(10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically){
                 Icon(
-                    painter = painterResource(R.drawable),
-                    contentDescription = "frost", modifier = Modifier.size(40.dp)
+                    painter = painterResource(R.drawable.outline_arrow_back_24),
+                    contentDescription = "back arrow", modifier = Modifier.size(60.dp)
                 )
-
+                Icon(
+                    painter = painterResource(R.drawable.outline_arrow_forward_24),
+                    contentDescription = "forward arrow", modifier = Modifier.size(60.dp)
+                )
             }
         }
     }
