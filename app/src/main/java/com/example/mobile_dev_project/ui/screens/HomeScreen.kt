@@ -1,7 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -101,10 +100,10 @@ fun BookRow(book: Book, onClick: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .height(60.dp)
-            .clickable(onClick = onClick),
+            .height(60.dp),
         shape = RoundedCornerShape(10.dp),
         color = Color.LightGray,
+        onClick = onClick,
         tonalElevation = 2.dp
     ) {
         Row(
