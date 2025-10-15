@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.mobile_dev_project.R
@@ -51,14 +52,13 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-//                    TODO: Replace with string values later
-                    text = "Page Turner App",
+                    text = stringResource(R.string.title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
                 Image(
                     painter = painterResource(R.drawable.page_turner_logo),
-                    contentDescription = "Logo for Page Turner App"
+                    contentDescription = stringResource(R.string.logo_desc)
                 )
             }
 
@@ -91,7 +91,7 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
                 onClick = { onNavigate(AppScreen.DownloadBook.route) },
                 modifier = Modifier.fillMaxWidth(0.9f)
             ) {
-                Text("Add Book")
+                Text(stringResource(R.string.add_book))
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -115,7 +115,6 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Left side (60%)
             Column(
                 modifier = Modifier
                     .weight(0.6f)
@@ -137,7 +136,6 @@ fun BookRow(book: Book, onClick: () -> Unit) {
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // Right side (40%)
             Box(
                 modifier = Modifier
                     .weight(0.4f)
