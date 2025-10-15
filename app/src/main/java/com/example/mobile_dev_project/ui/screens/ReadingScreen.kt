@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,21 +29,35 @@ fun ReadingScreen() {
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize().
-                horizontalScroll(rememberScrollState()).
-                verticalScroll(rememberScrollState()),
+                .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
 
         ){
             header(modifier = Modifier)
-            Text(
-                text = "Lorem ipsum dolor sit amet. Sed autem fugiat et repudiandae quia est laudantium atque cum tempore tenetur At natus voluptatem. Cum magni amet ut itaque quia qui voluptatem quisquam a asperiores aliquid qui eveniet fugit. \n" +
-                        "Et deserunt debitis eum dolor non maxime iusto aut optio nisi est voluptates similique. Sed porro doloremque sit nihil voluptate est quos fugit qui porro distinctio eum deleniti quae.",
-                style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.padding(30.dp),
-                fontSize = 20.sp
-            )
+            Row(
+                modifier = Modifier.
+            horizontalScroll(rememberScrollState()).
+            verticalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center ){
+                Text(
+                    text = "Lorem ipsum dolor sit amet. \nSed autem fugiat et repudiandae quia est \nlaudantium atque cum tempore tenetur At \nnatus voluptatem. \nCum magni amet ut itaque quia qui voluptatem quisquam \na asperiores aliquid qui eveniet fugit. \n",
+                    style = MaterialTheme.typography.headlineLarge,
+                    modifier = Modifier.padding(30.dp),
+                    fontSize = 20.sp,
+                    textAlign = TextAlign.Left
+                )
+
+                Text(
+                    text =  "Et deserunt debitis eum dolor \nnon maxime iusto aut optio nisi est \nvoluptates similique. Sed porro doloremque \nsit nihil voluptate est quos fugit \nqui porro distinctio eum deleniti quae.",
+                    style = MaterialTheme.typography.headlineLarge,
+                    modifier = Modifier.padding(30.dp),
+                    fontSize = 20.sp,
+                    textAlign = TextAlign.Left
+                )
+            }
+
             footer(modifier = Modifier)
         }
     }
