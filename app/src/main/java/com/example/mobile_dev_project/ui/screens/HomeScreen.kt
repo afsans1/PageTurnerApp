@@ -22,19 +22,8 @@ import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
 
-data class Book(
-    val title: String,
-    val lastAccessed: String
-)
-
 @Composable
 fun HomeScreen(onNavigate: (String) -> Unit) {
-    val books = listOf(
-        Book("Moby Dick", "Last Accessed: 2025/10/04"),
-        Book("Frankenstein", "Last Accessed: 2025/09/30"),
-        Book("Dracula", "Last Accessed: 2025/09/25")
-    )
-
     Surface(
         modifier = Modifier.fillMaxSize(),
         tonalElevation = 4.dp
