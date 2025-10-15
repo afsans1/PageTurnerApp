@@ -43,23 +43,26 @@ fun SearchScreen() {
             Row(modifier = Modifier
                 .fillMaxWidth()
                 .height(100.dp)
-                .background(primaryLight)
-                .horizontalScroll(rememberScrollState()),
+                .background(primaryLight),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center){
                 Icon(
                     painter = painterResource(R.drawable.baseline_search_24),
-                    contentDescription = "magnifying glass search icon", modifier = Modifier.size(60.dp)
+                    contentDescription = "magnifying glass search icon", modifier = Modifier.size(40.dp)
                 )
                 //This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 42
                 CustomTextField(
                     //change the title to be in resources
                     title = "search", textState = "",
-                    onTextChange = { searchText = it }
+                    onTextChange = { searchText = it },
                 )
                 Icon(
                     painter = painterResource(R.drawable.outline_fullscreen_24),
-                    contentDescription = "fullscreen icon", modifier = Modifier.size(60.dp)
+                    contentDescription = "fullscreen icon", modifier = Modifier.size(40.dp)
+                )
+                Icon(
+                    painter = painterResource(R.drawable.outline_menu_24),
+                    contentDescription = "hamburger meun icon", modifier = Modifier.size(40.dp)
                 )
 
             }
@@ -78,14 +81,6 @@ fun SearchScreen() {
                 .padding(10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically){
-                Icon(
-                    painter = painterResource(R.drawable.outline_arrow_back_24),
-                    contentDescription = "back arrow", modifier = Modifier.size(60.dp)
-                )
-                Icon(
-                    painter = painterResource(R.drawable.outline_arrow_forward_24),
-                    contentDescription = "forward arrow", modifier = Modifier.size(60.dp)
-                )
             }
         }
     }
