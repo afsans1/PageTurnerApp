@@ -33,7 +33,6 @@ import com.example.mobile_dev_project.ui.theme.primaryLight
 
 @Composable @Preview
 fun SearchScreen() {
-    var searchText by remember { mutableStateOf("") }
     Surface(
         modifier = Modifier.fillMaxSize(),
         tonalElevation = 4.dp
@@ -43,34 +42,8 @@ fun SearchScreen() {
                 .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
-
             ) {
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .height(100.dp)
-                .background(primaryLight),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center){
-                Icon(
-                    painter = painterResource(R.drawable.baseline_search_24),
-                    contentDescription = "magnifying glass search icon", modifier = Modifier.size(40.dp)
-                )
-                //This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 42
-                CustomTextField(
-                    //change the title to be in resources
-                    title = "search", textState = "",
-                    onTextChange = { searchText = it },
-                )
-                Icon(
-                    painter = painterResource(R.drawable.outline_fullscreen_24),
-                    contentDescription = "fullscreen icon", modifier = Modifier.size(40.dp)
-                )
-                Icon(
-                    painter = painterResource(R.drawable.outline_menu_24),
-                    contentDescription = "hamburger meun icon", modifier = Modifier.size(40.dp)
-                )
-
-            }
+            header(modifier = Modifier)
             Text(
                 text = "Lorem ipsum dolor sit amet. Sed autem fugiat et repudiandae quia est laudantium atque cum tempore tenetur At natus voluptatem. Cum magni amet ut itaque quia qui voluptatem quisquam a asperiores aliquid qui eveniet fugit. \n" +
                         "Et deserunt debitis eum dolor non maxime iusto aut optio nisi est voluptates similique. Sed porro doloremque sit nihil voluptate est quos fugit qui porro distinctio eum deleniti quae.",
@@ -78,7 +51,6 @@ fun SearchScreen() {
                 modifier = Modifier.padding(30.dp),
                 fontSize = 20.sp
             )
-
             Row(modifier = Modifier
                 .fillMaxWidth()
                 .height(100.dp)
@@ -102,4 +74,35 @@ fun CustomTextField (title: String, textState: String, onTextChange: (String) ->
     )
 }
 
+
+@Composable
+fun header(modifier: Modifier){
+    var searchText by remember { mutableStateOf("") }
+    Row(modifier = Modifier
+        .fillMaxWidth()
+        .height(100.dp)
+        .background(primaryLight),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center){
+        Icon(
+            painter = painterResource(R.drawable.baseline_search_24),
+            contentDescription = "magnifying glass search icon", modifier = Modifier.size(40.dp)
+        )
+        //This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 42
+        CustomTextField(
+            //change the title to be in resources
+            title = "search", textState = "",
+            onTextChange = { searchText = it },
+        )
+        Icon(
+            painter = painterResource(R.drawable.outline_fullscreen_24),
+            contentDescription = "fullscreen icon", modifier = Modifier.size(40.dp)
+        )
+        Icon(
+            painter = painterResource(R.drawable.outline_menu_24),
+            contentDescription = "hamburger meun icon", modifier = Modifier.size(40.dp)
+        )
+
+    }
+}
 
