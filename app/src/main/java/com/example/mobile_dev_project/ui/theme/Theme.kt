@@ -465,7 +465,8 @@ val unspecified_scheme = ColorFamily(
 fun MobileDevProjectTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // It should be false so that custom colours appear
+    dynamicColor: Boolean = false,
     content: @Composable() () -> Unit
 ) {
     val colorScheme = when {
