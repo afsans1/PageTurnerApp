@@ -19,9 +19,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.BookViewModel
 
 @Composable
-fun DownloadBookScreen() {
+fun DownloadBookScreen(bookViewModel: BookViewModel) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         tonalElevation = 4.dp
@@ -37,7 +38,7 @@ fun DownloadBookScreen() {
 
             HorizontalDivider(modifier = Modifier.height(32.dp))
 
-            BookUrlInput()
+            BookUrlInput(bookViewModel)
 
             OutputLog()
 
@@ -79,17 +80,16 @@ fun HeaderSection(){
  * Composable that displays a text label as well as a text field for the user to input a book url.
  */
 @Composable
-fun BookUrlInput(){
+fun BookUrlInput(bookViewModel: BookViewModel){
     Text(
         text = "Enter a url for a HTML-formatted book:",
         fontWeight = FontWeight.Bold)
 
-    // This state variable should be moved to the View Model
-    var bookUrl by rememberSaveable { mutableStateOf("") }
-    val onBookUrlChange = { newUrl :String -> bookUrl = newUrl}
+
+    val onBookUrlChange = { newUrl :String -> bookViewModel.changeBookUrl(newUrl)}
 
     OutlinedTextField(
-        value = bookUrl,
+        value = bookViewModel.bookUrl,
         onValueChange = onBookUrlChange,
         shape = RoundedCornerShape(15.dp),
         modifier = Modifier
