@@ -1,6 +1,7 @@
 package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,11 +33,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.ui.navigation.AppScreen
+import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
 
 
-@Composable @Preview
-fun SearchScreen() {
+@Composable
+fun SearchScreen(onNavigate: (String) -> Unit) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         tonalElevation = 4.dp
@@ -49,7 +52,7 @@ fun SearchScreen() {
         verticalArrangement = Arrangement.SpaceBetween,
 
         ) {
-        SearchScreenHeader(modifier = Modifier)
+        SearchScreenHeader(modifier = Modifier, onNavigate = onNavigate)
         Row(
             modifier = Modifier.
             horizontalScroll(rememberScrollState()).
@@ -96,7 +99,7 @@ fun CustomTextField (title: String, textState: String, onTextChange: (String) ->
 }
 
 @Composable
-fun SearchScreenHeader(modifier: Modifier){
+fun SearchScreenHeader(modifier: Modifier, onNavigate: (String) -> Unit){
     var searchText by remember { mutableStateOf("") }
 
     Row(modifier = Modifier
@@ -117,12 +120,24 @@ fun SearchScreenHeader(modifier: Modifier){
     )
     Icon(
         painter = painterResource(R.drawable.outline_fullscreen_24),
-        contentDescription = "fullscreen icon", modifier = Modifier.size(40.dp)
+        contentDescription = "fullscreen icon",
+        modifier = Modifier
+            .size(40.dp)
+            .clickable{onNavigate(AppScreen.Reading.route)}
     )
     Icon(
         painter = painterResource(R.drawable.outline_menu_24),
-        contentDescription = "hamburger meun icon", modifier = Modifier.size(40.dp)
+        contentDescription = "hamburger meun icon", modifier = Modifier
+            .size(40.dp)
+            .clickable{onNavigate(AppScreen.TableOfContents.route)}
     )
 }
 }
 
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun SearchScreenPreview() {
+    MobileDevProjectTheme {
+        SearchScreen(onNavigate = {})
+    }
+}
