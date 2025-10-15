@@ -1,10 +1,12 @@
 package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 
@@ -67,6 +69,31 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
             ) {
                 Text("Go to Table of Contents")
             }
+        }
+    }
+}
+
+@Composable
+fun BookRow(book: Book, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(60.dp),
+        shape = RoundedCornerShape(10.dp),
+        color = Color.LightGray,
+        onClick = onClick,
+        tonalElevation = 2.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+//            TODO:Replace with book image later
+            Text(text = book.title, style = MaterialTheme.typography.titleMedium)
+            Text(text = book.lastAccessed, style = MaterialTheme.typography.labelSmall)
         }
     }
 }
