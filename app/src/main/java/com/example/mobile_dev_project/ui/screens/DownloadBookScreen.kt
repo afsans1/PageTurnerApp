@@ -61,16 +61,20 @@ fun DownloadBookScreen(bookViewModel: BookViewModel) {
 @Composable
 fun HeaderSection(){
     Row (
-        modifier = Modifier.fillMaxWidth(0.9f),
+        modifier = Modifier
+            .fillMaxWidth(0.9f)
+            .testTag("DownloadHeaderRow"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
 
     ) {
         Text(
+            modifier = Modifier.testTag("DownloadHeaderText"),
             text = stringResource(R.string.title),
             style = MaterialTheme.typography.headlineSmall
         )
         Image(
+            modifier = Modifier.testTag("DownloadHeaderImage"),
             painter = painterResource(R.drawable.page_turner_logo),
             contentDescription = stringResource(R.string.title)
         )
@@ -84,6 +88,7 @@ fun HeaderSection(){
 @Composable
 fun BookUrlInput(bookViewModel: BookViewModel){
     Text(
+        modifier = Modifier.testTag("UrlText"),
         text = stringResource(R.string.download_text),
         fontWeight = FontWeight.Bold)
 
@@ -97,7 +102,8 @@ fun BookUrlInput(bookViewModel: BookViewModel){
         modifier = Modifier
             .padding(16.dp)
             .fillMaxWidth(0.9f)
-    )
+            .testTag("UrlTextField")
+        )
 }
 
 /**
@@ -110,13 +116,16 @@ fun OutputLog(){
             .padding(15.dp)
             .fillMaxWidth(0.9f)
             .height(120.dp)
+            .testTag("OutputLogSurface")
             .verticalScroll(rememberScrollState()),
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(15.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Text(
-            modifier = Modifier.padding(15.dp),
+            modifier = Modifier
+                .padding(15.dp)
+                .testTag("OutputLogText"),
             text= stringResource(R.string.output_log),
             fontWeight = FontWeight.Bold
         )
