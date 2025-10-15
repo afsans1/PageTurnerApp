@@ -63,8 +63,8 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth(0.9f)
                     .weight(1f),
-                color = Color(0xFFEDE7F6),
-                shape = RoundedCornerShape(15.dp),
+                color = MaterialTheme.colorScheme.primary,
+                shape = RoundedCornerShape(25.dp),
                 tonalElevation = 2.dp
             ) {
                 Column(
@@ -91,19 +91,6 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
             }
 
             Spacer(modifier = Modifier.height(24.dp))
-            Divider(thickness = 1.dp)
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text("Dev Test Navigation", style = MaterialTheme.typography.bodyMedium)
-
-            Spacer(modifier = Modifier.height(12.dp))
-            Button(onClick = { onNavigate(AppScreen.Reading.route) }, modifier = Modifier.fillMaxWidth(0.9f)) {
-                Text("Go to Reading Screen")
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = { onNavigate(AppScreen.TableOfContents.route) }, modifier = Modifier.fillMaxWidth(0.9f)) {
-                Text("Go to Table of Contents")
-            }
         }
     }
 }
