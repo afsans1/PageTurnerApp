@@ -22,7 +22,7 @@ fun AppNavHost(navController: NavHostController) {
         }
 
         composable(AppScreen.Reading.route) {
-            ReadingScreen()
+            ReadingScreen(onNavigate = { navController.navigate(it) })
         }
 
         composable(AppScreen.Search.route) {
