@@ -26,7 +26,7 @@ fun AppNavHost(navController: NavHostController) {
         }
 
         composable(AppScreen.Search.route) {
-            SearchScreen()
+            SearchScreen(onNavigate = { navController.navigate(it) })
         }
 
         composable(AppScreen.TableOfContents.route) {
