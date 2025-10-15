@@ -5,6 +5,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,7 +28,9 @@ fun ReadingScreen() {
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize(),
+                .fillMaxSize().
+                horizontalScroll(rememberScrollState()).
+                verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
 
@@ -50,8 +53,7 @@ fun header(modifier: Modifier ){
     Row(modifier = Modifier
         .fillMaxWidth().
         height(100.dp).
-        background(primaryLight).
-        horizontalScroll(rememberScrollState()),
+        background(primaryLight),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center) {
         Text(text = "Book Name: Chapter #", fontSize = 30.sp)
