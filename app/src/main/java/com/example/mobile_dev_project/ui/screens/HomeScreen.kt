@@ -8,6 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 
+data class Book(
+    val title: String,
+    val lastAccessed: String
+)
+
 @Composable
 fun HomeScreen(onNavigate: (String) -> Unit) {
     Surface(
