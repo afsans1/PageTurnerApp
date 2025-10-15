@@ -15,9 +15,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.navigation.AppScreen
+import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import com.example.mobile_dev_project.ui.theme.primaryLight
 
 data class Book(
     val title: String,
@@ -38,35 +41,42 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
+                .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
 //            Logo & Title
             Row(
                 modifier = Modifier
-                    .fillMaxWidth(0.9f)
-                    .padding(bottom = 16.dp),
+                    .fillMaxWidth()
+                    .background(primaryLight)
+                    .padding(16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(R.string.title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.title),
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
                 Image(
                     painter = painterResource(R.drawable.page_turner_logo),
                     contentDescription = stringResource(R.string.logo_desc)
                 )
             }
 
+            Spacer(modifier = Modifier.height(32.dp))
+
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth(0.9f)
+                    .fillMaxWidth(0.8f)
                     .weight(1f),
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 shape = RoundedCornerShape(25.dp),
                 tonalElevation = 2.dp
             ) {
@@ -80,7 +90,7 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
                         BookRow(book = book, onClick = {
                             onNavigate(AppScreen.Search.route)
                         })
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
                     }
                 }
             }
@@ -106,7 +116,7 @@ fun BookRow(book: Book, onClick: () -> Unit) {
             .fillMaxWidth(),
         onClick = onClick,
         shape = RoundedCornerShape(10.dp),
-        color = Color.LightGray,
+        color = MaterialTheme.colorScheme.secondaryContainer,
         tonalElevation = 2.dp
     ) {
         Row(
@@ -119,11 +129,12 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                 modifier = Modifier
                     .weight(0.6f)
                     .fillMaxHeight(),
-                verticalArrangement = Arrangement.Top
+                verticalArrangement = Arrangement.Center
             ) {
                 Text(
                     text = book.title,
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Box(
@@ -140,7 +151,7 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                 modifier = Modifier
                     .weight(0.4f)
                     .fillMaxHeight(),
-                contentAlignment = Alignment.CenterEnd
+                contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = book.lastAccessed,
@@ -148,5 +159,13 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun HomeScreenPreview() {
+    MobileDevProjectTheme {
+        HomeScreen(onNavigate = {})
     }
 }
