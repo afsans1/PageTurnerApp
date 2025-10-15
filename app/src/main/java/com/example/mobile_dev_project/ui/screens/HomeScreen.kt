@@ -112,7 +112,8 @@ fun BookRow(book: Book, onClick: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(12.dp)
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             // Left side (60%)
             Column(
