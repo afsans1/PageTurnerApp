@@ -1,6 +1,7 @@
 package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
@@ -102,23 +103,51 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
 fun BookRow(book: Book, onClick: () -> Unit) {
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .height(60.dp),
+            .fillMaxWidth(),
+        onClick = onClick,
         shape = RoundedCornerShape(10.dp),
         color = Color.LightGray,
-        onClick = onClick,
         tonalElevation = 2.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(12.dp)
         ) {
-//            TODO:Replace with book image later
-            Text(text = book.title, style = MaterialTheme.typography.titleMedium)
-            Text(text = book.lastAccessed, style = MaterialTheme.typography.labelSmall)
+            // Left side (60%)
+            Column(
+                modifier = Modifier
+                    .weight(0.6f)
+                    .fillMaxHeight(),
+                verticalArrangement = Arrangement.Top
+            ) {
+                Text(
+                    text = book.title,
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .background(Color.White, RoundedCornerShape(4.dp))
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            // Right side (40%)
+            Box(
+                modifier = Modifier
+                    .weight(0.4f)
+                    .fillMaxHeight(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Text(
+                    text = book.lastAccessed,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
     }
 }
