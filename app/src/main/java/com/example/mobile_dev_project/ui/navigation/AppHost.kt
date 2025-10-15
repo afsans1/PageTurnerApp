@@ -30,7 +30,7 @@ fun AppNavHost(navController: NavHostController) {
         }
 
         composable(AppScreen.TableOfContents.route) {
-            TableOfContentsScreen()
+            TableOfContentsScreen(onNavigate = { navController.navigate(it) })
         }
     }
 }
