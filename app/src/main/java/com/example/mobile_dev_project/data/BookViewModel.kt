@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.example.mobile_dev_project.R
 
 /** A basic view model to store books
  * It has no parameters for simplicity, but some may be added later. **/
@@ -17,5 +18,15 @@ class BookViewModel : ViewModel() {
 
     fun changeBookUrl(newUrl: String){
         bookUrl = newUrl
+    }
+
+    init {
+        books.addAll(
+            listOf(
+                Book(1, "Moby Dick", R.drawable.bookplaceholder, "<html>...</html>"),
+                Book(2, "Frankenstein", R.drawable.bookplaceholder, "<html>...</html>"),
+                Book(3, "Dracula", R.drawable.bookplaceholder, "<html>...</html>")
+            )
+        )
     }
 }
