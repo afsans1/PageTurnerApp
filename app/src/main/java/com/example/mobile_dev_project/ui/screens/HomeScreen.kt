@@ -17,13 +17,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.Book
+import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
 
 @Composable
-fun HomeScreen(onNavigate: (String) -> Unit) {
+fun HomeScreen(
+    onNavigate: (String) -> Unit,
+    viewModel: BookViewModel = viewModel()) {
+    val books = viewModel.books
     Surface(
         modifier = Modifier.fillMaxSize(),
         tonalElevation = 4.dp
@@ -126,11 +132,12 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                Box(
+                Image(
+                    painter = painterResource(R.drawable.bookplaceholder),
+                    contentDescription = "Book Cover",
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(200.dp)
-                        .background(Color.White, RoundedCornerShape(4.dp))
                 )
             }
 
@@ -143,7 +150,8 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = book.lastAccessed,
+                    // TODO: Add real field when it is properly implemented
+                    text = "Last Accessed: N/A",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
