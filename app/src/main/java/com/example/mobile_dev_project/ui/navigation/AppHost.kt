@@ -25,12 +25,12 @@ fun AppNavHost(navController: NavHostController) {
             ReadingScreen()
         }
 
-//        composable(AppScreen.Search.route) {
-//            SearchScreen()
-//        }
-//
-//        composable(AppScreen.TableOfContents.route) {
-//            TableOfContentsScreen()
-//        }
+        composable(AppScreen.Search.route) {
+            SearchScreen()
+        }
+
+        composable(AppScreen.TableOfContents.route) {
+            TableOfContentsScreen()
+        }
     }
 }
