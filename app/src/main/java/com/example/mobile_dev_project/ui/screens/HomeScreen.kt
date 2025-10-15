@@ -22,6 +22,12 @@ data class Book(
 
 @Composable
 fun HomeScreen(onNavigate: (String) -> Unit) {
+    val books = listOf(
+        Book("Moby Dick", "Last Accessed: 2025/10/04"),
+        Book("Frankenstein", "Last Accessed: 2025/09/30"),
+        Book("Dracula", "Last Accessed: 2025/09/25")
+    )
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         tonalElevation = 4.dp
@@ -33,6 +39,7 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+//            Logo & Title
             Row(
                 modifier = Modifier
                     .fillMaxWidth(0.9f)
@@ -52,10 +59,27 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
                 )
             }
 
-            Text(
-                text = "Home Screen",
-                style = MaterialTheme.typography.headlineLarge
-            )
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth(0.9f)
+                    .weight(1f),
+                color = Color(0xFFEDE7F6),
+                shape = RoundedCornerShape(15.dp),
+                tonalElevation = 2.dp
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp)
+                ) {
+                    books.forEach { book ->
+                        BookRow(book = book, onClick = {
+                            onNavigate(AppScreen.Search.route)
+                        })
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(32.dp))
 
