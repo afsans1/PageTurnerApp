@@ -1,6 +1,7 @@
 package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
@@ -18,11 +19,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.ui.navigation.AppScreen
+import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 
 
-
-@Composable @Preview
-fun ReadingScreen() {
+@Composable
+fun ReadingScreen(onNavigate: (String) -> Unit) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         tonalElevation = 4.dp
@@ -34,7 +36,7 @@ fun ReadingScreen() {
             verticalArrangement = Arrangement.SpaceBetween,
 
         ){
-            ReadingScreenHeader(modifier = Modifier)
+            ReadingScreenHeader(modifier = Modifier, onNavigate = onNavigate)
             Row(
                 modifier = Modifier.
             horizontalScroll(rememberScrollState()).
@@ -64,7 +66,7 @@ fun ReadingScreen() {
 }
 
 @Composable
-fun ReadingScreenHeader(modifier: Modifier ){
+fun ReadingScreenHeader(modifier: Modifier, onNavigate: (String) -> Unit ){
     Row(modifier = Modifier
         .fillMaxWidth().
         height(100.dp).
@@ -72,6 +74,13 @@ fun ReadingScreenHeader(modifier: Modifier ){
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center) {
         Text(text = "Book Name: Chapter #", fontSize = 30.sp)
+        Icon(
+            painter = painterResource(R.drawable.outline_x_circle_24),
+            contentDescription = "exit icon",
+            modifier = Modifier
+                .size(40.dp)
+                .clickable{onNavigate(AppScreen.Search.route)}
+        )
     }
 }
 
@@ -94,5 +103,14 @@ fun ReadingScreenFooter(modifier: Modifier ) {
             painter = painterResource(R.drawable.outline_arrow_forward_24),
             contentDescription = "forward arrow", modifier = Modifier.size(60.dp)
         )
+    }
+}
+
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun ReadingScreenPreview() {
+    MobileDevProjectTheme {
+        ReadingScreen(onNavigate = {})
     }
 }

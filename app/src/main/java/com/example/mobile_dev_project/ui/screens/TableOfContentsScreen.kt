@@ -1,6 +1,7 @@
 package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,9 +25,11 @@ import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import androidx.compose.ui.graphics.Color
+import com.example.mobile_dev_project.ui.navigation.AppScreen
+import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 
-@Composable @Preview
-fun TableOfContentsScreen() {
+@Composable
+fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
     val chapters: List<String> = listOf("Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7")
     Surface(
         modifier = Modifier.fillMaxSize()
@@ -44,14 +47,18 @@ fun TableOfContentsScreen() {
             ){
                 Icon(
                     painter = painterResource(R.drawable.outline_x_circle_24),
-                    contentDescription = "exit icon", modifier = Modifier.size(40.dp),
+                    contentDescription = "exit icon",
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clickable{onNavigate(AppScreen.Search.route)}
                 )
             }
             chapters.forEach {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = 16.dp)
+                        .clickable{onNavigate(AppScreen.Reading.route)},
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -70,5 +77,13 @@ fun TableOfContentsScreen() {
             }
 
         }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun TableOfContentsScreenPreview() {
+    MobileDevProjectTheme {
+        TableOfContentsScreen(onNavigate = {})
     }
 }
