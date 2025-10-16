@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -67,7 +68,7 @@ fun SearchScreen(onNavigate: (String) -> Unit) {
             Text(
                 text = "Lorem ipsum dolor sit amet. \nSed autem fugiat et repudiandae quia est \nlaudantium atque cum tempore tenetur At \nnatus voluptatem. \nCum magni amet ut itaque quia qui voluptatem quisquam \na asperiores aliquid qui eveniet fugit. \n",
                 style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.padding(30.dp)
+                modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_30))
                     .testTag("ExampleText1"),
                 fontSize = 20.sp,
                 textAlign = TextAlign.Left
@@ -76,7 +77,7 @@ fun SearchScreen(onNavigate: (String) -> Unit) {
             Text(
                 text =  "Et deserunt debitis eum dolor \nnon maxime iusto aut optio nisi est \nvoluptates similique. Sed porro doloremque \nsit nihil voluptate est quos fugit \nqui porro distinctio eum deleniti quae.",
                 style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.padding(30.dp)
+                modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_30))
                     .testTag("ExampleText2"),
                 fontSize = 20.sp,
                 textAlign = TextAlign.Left
@@ -85,9 +86,9 @@ fun SearchScreen(onNavigate: (String) -> Unit) {
 
         Row(modifier = Modifier
             .fillMaxWidth()
-            .height(100.dp)
+            .height(dimensionResource(id = R.dimen.padding_100))
             .background(primaryLight)
-            .padding(10.dp)
+            .padding(dimensionResource(id = R.dimen.padding_10))
             .testTag("SearchFooter"),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically){
@@ -113,14 +114,14 @@ fun SearchScreenHeader(modifier: Modifier, onNavigate: (String) -> Unit){
 
     Row(modifier = Modifier
     .fillMaxWidth()
-    .height(100.dp)
+    .height(dimensionResource(id = R.dimen.padding_100))
     .background(primaryLight)
     .testTag("SearchHeaderRow"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center){
     Icon(
         painter = painterResource(R.drawable.baseline_search_24),
-        contentDescription = "magnifying glass search icon", modifier = Modifier.size(40.dp)
+        contentDescription = "magnifying glass search icon", modifier = Modifier.size(dimensionResource(id = R.dimen.padding_40))
     )
     //This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 42
     CustomTextField(
@@ -132,13 +133,13 @@ fun SearchScreenHeader(modifier: Modifier, onNavigate: (String) -> Unit){
         painter = painterResource(R.drawable.outline_fullscreen_24),
         contentDescription = "fullscreen icon",
         modifier = Modifier
-            .size(40.dp)
+            .size(dimensionResource(id = R.dimen.padding_40))
             .clickable{onNavigate(AppScreen.Reading.route)}
     )
     Icon(
         painter = painterResource(R.drawable.outline_menu_24),
         contentDescription = "hamburger meun icon", modifier = Modifier
-            .size(40.dp)
+            .size(dimensionResource(id = R.dimen.padding_40))
             .clickable{onNavigate(AppScreen.TableOfContents.route)}
     )
 }
