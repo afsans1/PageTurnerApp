@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import org.junit.Rule
@@ -28,13 +29,13 @@ class DownloadBookScreenKtTest {
     }
 
     @Test
-    fun surfaceAndColumnExist() {
+    fun surfaceAndColumn_isDisplayed() {
         composeTestRule.onNodeWithTag("DownloadSurface").assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("DownloadColumn").assertExists().assertIsDisplayed()
     }
 
     @Test
-    fun headerSection() {
+    fun headerSection_isDisplayed() {
         composeTestRule.onNodeWithTag("DownloadHeaderRow").assertExists().assertIsDisplayed()
 
         val headerText =  composeTestRule.onNodeWithTag("DownloadHeaderText")
@@ -45,8 +46,8 @@ class DownloadBookScreenKtTest {
     }
 
     @Test
-    fun bookUrlInput() {
-        val urlText = composeTestRule.onNodeWithTag("UrlText")
+    fun bookUrlInput_isDisplayed() {
+        val urlText = composeTestRule.onNodeWithText("Enter a url for a HTML-formatted book:")
 
         urlText.assertExists().assertIsDisplayed()
         urlText.assertTextEquals("Enter a url for a HTML-formatted book:")
@@ -55,10 +56,10 @@ class DownloadBookScreenKtTest {
     }
 
     @Test
-    fun outputLog() {
+    fun outputLog_isDisplayed() {
         composeTestRule.onNodeWithTag("OutputLogSurface").assertExists().assertIsDisplayed()
 
-        val outputText =  composeTestRule.onNodeWithTag("OutputLogText")
+        val outputText =  composeTestRule.onNodeWithText("Output Log")
         outputText.assertExists().assertIsDisplayed()
         outputText.assertTextEquals("Output Log")
     }

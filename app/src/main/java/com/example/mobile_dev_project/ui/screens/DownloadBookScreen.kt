@@ -88,7 +88,6 @@ fun HeaderSection(){
 @Composable
 fun BookUrlInput(bookViewModel: BookViewModel){
     Text(
-        modifier = Modifier.testTag("UrlText"),
         text = stringResource(R.string.download_text),
         fontWeight = FontWeight.Bold)
 
@@ -124,8 +123,7 @@ fun OutputLog(){
     ) {
         Text(
             modifier = Modifier
-                .padding(15.dp)
-                .testTag("OutputLogText"),
+                .padding(15.dp),
             text= stringResource(R.string.output_log),
             fontWeight = FontWeight.Bold
         )
