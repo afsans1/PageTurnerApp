@@ -32,7 +32,6 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 @Composable
 fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
     val chapters: List<String> = listOf("Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7")
-    var nmbOfChapter = -1;
     Surface(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -56,18 +55,19 @@ fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
                         .testTag("exitButton")
                 )
             }
-            chapters.forEach {
+            chapters.forEachIndexed { index, chapter ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
                         .clickable{onNavigate(AppScreen.Reading.route)}
-                        .testTag("chapterRow${nmbOfChapter++}"),
+                        .testTag("chapterRow$index"),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = it,
+                        modifier = Modifier.testTag("Chapter$index"),
+                        text = chapter,
                         fontSize = 20.sp,
                         color = Color.White
                     )

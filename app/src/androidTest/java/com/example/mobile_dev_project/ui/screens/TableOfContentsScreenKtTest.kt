@@ -15,21 +15,20 @@ class TableOfContentsScreenKtTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun texts_areDisplayed() {
+    fun chapterRowIsDisplayed() {
         composeTestRule.setContent {
             TableOfContentsScreen(onNavigate = {})  // composable under test
         }
         val chapters: List<String> = listOf("Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7")
-        var nmbOfChapter = -1;
-        chapters.forEach {
-            composeTestRule.onNodeWithTag("chapterRow${nmbOfChapter++}")
+        chapters.forEachIndexed { index, chapter ->
+            composeTestRule.onNodeWithTag("chapterRow$index")
                 .assertExists().assertIsDisplayed()
-                .assertTextEquals("Chapter ${nmbOfChapter++}");
-
+            composeTestRule.onNodeWithTag("Chapter$index")
+                .assertTextEquals(chapter);
         }
     }
     @Test
-    fun button_isDisplayed() {
+    fun buttonIsDisplayed() {
         composeTestRule.setContent {
             TableOfContentsScreen(onNavigate = {})
         }

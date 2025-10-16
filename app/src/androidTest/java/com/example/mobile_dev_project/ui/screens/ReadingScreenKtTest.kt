@@ -15,7 +15,7 @@ class ReadingScreenKtTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun texts_areDisplayed() {
+    fun textsAreDisplayed() {
         composeTestRule.setContent {
             ReadingScreen(onNavigate = {})  // composable under test
         }
@@ -32,7 +32,7 @@ class ReadingScreenKtTest {
 
     }
     @Test
-    fun button_isDisplayed() {
+    fun buttonIsDisplayed() {
         composeTestRule.setContent {
             ReadingScreen(onNavigate = {})
         }
