@@ -21,10 +21,17 @@ class TableOfContentsScreenKtTest {
         }
         val chapters: List<String> = listOf("Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7")
         chapters.forEachIndexed { index, chapter ->
-            composeTestRule.onNodeWithTag("chapterRow$index")
+            //found the useUnmergedTree by the error kotlin gave me and used the example here:
+            //https://developer.android.com/develop/ui/compose/accessibility/semantics
+            composeTestRule.onNodeWithTag("chapterRow$index", useUnmergedTree = true)
                 .assertExists().assertIsDisplayed()
-            composeTestRule.onNodeWithTag("Chapter$index")
+
+            composeTestRule.onNodeWithTag("Chapter$index", useUnmergedTree = true)
                 .assertTextEquals(chapter);
+
+            val exitButton = composeTestRule.onNodeWithTag("goToButton$index",useUnmergedTree = true)
+            exitButton.assertIsDisplayed()
+            exitButton.performClick()
         }
     }
     @Test

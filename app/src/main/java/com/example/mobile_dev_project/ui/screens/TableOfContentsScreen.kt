@@ -74,7 +74,9 @@ fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
                     Icon(
                         painter = painterResource(R.drawable.outline_arrow_right_24),
                         contentDescription = "go to arrow",
-                        modifier = Modifier.size(40.dp)
+                        modifier = Modifier
+                            .size(40.dp)
+                            .testTag("goToButton$index")
                     )
                 }
                 Spacer(modifier = Modifier.height(16.dp))
