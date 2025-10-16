@@ -25,7 +25,7 @@ class DownloadBookScreenKtTest {
         val mockViewModel = BookViewModel()
         composeTestRule.setContent {
             MobileDevProjectTheme {
-                DownloadBookScreen(mockViewModel)  //Set the composable to be tested
+                DownloadBookScreen(mockViewModel, onNavigate = {})  //Set the composable to be tested
             }
         }
     }
