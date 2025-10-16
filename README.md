@@ -1,11 +1,11 @@
 # Mobile-Dev-Project
 
 ## Name
-Page Turner App
+    Page Turner App
 
 ## Description
-This app allows users to read books that are already available in the app and to download a book using a html formatted book.
-The app allows users to scroll horizontally to turn pages and to scroll vertically to navigate chapters.
+    This app allows users to read books that are already available in the app and to download a book using a html formatted book.
+    The app allows users to scroll horizontally to turn pages and to scroll vertically to navigate chapters.
 
 ## Screenshot
 ![ScreenShot](images/HomeScreen.png)
@@ -15,4 +15,13 @@ The app allows users to scroll horizontally to turn pages and to scroll vertical
 ![ScreenShot](images/TableOfContents.png)
 
 ## Participants
-Afsana Khayer, Alexander Roxas and Sabrina Giroux
+    Afsana Khayer, Alexander Roxas and Sabrina Giroux
+
+## Setup Instructions
+    To run the app you can either open the project in android studio and run the code or run it on a compatible android device.
+
+## Known Bugs
+--
+
+## Sources
+    The source for our logo is Canvas. We found this image on the free images sections of the website.
