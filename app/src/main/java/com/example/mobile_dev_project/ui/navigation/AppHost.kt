@@ -31,7 +31,7 @@ fun AppNavHost(
         }
 
         composable(AppScreen.DownloadBook.route) {
-            DownloadBookScreen(bookViewModel)
+            DownloadBookScreen(bookViewModel, onNavigate = { navController.navigate(it) })
         }
 
         composable(AppScreen.Reading.route) {
