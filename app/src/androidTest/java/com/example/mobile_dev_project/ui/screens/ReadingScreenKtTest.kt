@@ -7,6 +7,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import org.junit.Rule
 import org.junit.Test
 
@@ -32,21 +35,25 @@ class ReadingScreenKtTest {
 
 
     }
+
     @Test
-    fun buttonIsDisplayed() {
+    fun exitButton_navigatesToSearchScreen() {
         composeTestRule.setContent {
-            ReadingScreen(onNavigate = {})
+            val navController = rememberNavController()
+            NavHost(navController, startDestination = "reading") {
+                composable("reading") {
+                    ReadingScreen(onNavigate = { route -> navController.navigate(route) })
+                }
+                composable("search") {
+                    SearchScreen(onNavigate = {})
+                }
+            }
         }
-//        Assert: Button is displayed
-        val exitButton = composeTestRule.onNodeWithTag("exitButton")
-        exitButton.assertIsDisplayed()
-
-        // Act: Perform click on the Button
-        exitButton.performClick()
-
-        composeTestRule
-            .onNodeWithTag("SearchFooter")
+        composeTestRule.onNodeWithTag("exitButton")
+            .assertExists().assertIsDisplayed()
+            .performClick()
+        composeTestRule.onNodeWithTag("SearchFooter")
+            .assertExists().assertIsDisplayed()
             .assertIsDisplayed()
     }
-
 }
