@@ -14,20 +14,24 @@ class ReadingScreenKtTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun greeting_isDisplayed() {
+    fun texts_areDisplayed() {
         composeTestRule.setContent {
-            ReadingScreen()  // composable under test
+            ReadingScreen(onNavigate = {})  // composable under test
         }
-        composeTestRule.onNodeWithTag("greetingText")
+        composeTestRule.onNodeWithTag("text1")
             .assertExists().assertIsDisplayed()
-            .assertTextEquals("Greetings from CRD");
+            .assertTextEquals("Lorem ipsum dolor sit amet. \nSed autem fugiat et repudiandae quia est \nlaudantium atque cum tempore tenetur At \nnatus voluptatem. \nCum magni amet ut itaque quia qui voluptatem quisquam \na asperiores aliquid qui eveniet fugit. \n");
 
-        // Assert: Button is displayed
-        val okButton = composeTestRule.onNodeWithTag("okButton")
-        okButton.assertIsDisplayed()
+        composeTestRule.onNodeWithTag("text2")
+            .assertExists().assertIsDisplayed()
+            .assertTextEquals("Et deserunt debitis eum dolor \nnon maxime iusto aut optio nisi est \nvoluptates similique. Sed porro doloremque \nsit nihil voluptate est quos fugit \nqui porro distinctio eum deleniti quae.");
 
-        // Act: Perform click on the Button
-        okButton.performClick()
+//        // Assert: Button is displayed
+//        val okButton = composeTestRule.onNodeWithTag("okButton")
+//        okButton.assertIsDisplayed()
+//
+//        // Act: Perform click on the Button
+//        okButton.performClick()
     }
 
 }

@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -30,7 +31,8 @@ import com.example.mobile_dev_project.ui.theme.primaryLight
 @Composable
 fun ReadingScreen(onNavigate: (String) -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize(),
         tonalElevation = 4.dp
     ) {
         Column(
@@ -50,7 +52,9 @@ fun ReadingScreen(onNavigate: (String) -> Unit) {
                 Text(
                     text = "Lorem ipsum dolor sit amet. \nSed autem fugiat et repudiandae quia est \nlaudantium atque cum tempore tenetur At \nnatus voluptatem. \nCum magni amet ut itaque quia qui voluptatem quisquam \na asperiores aliquid qui eveniet fugit. \n",
                     style = MaterialTheme.typography.headlineLarge,
-                    modifier = Modifier.padding(30.dp),
+                    modifier = Modifier
+                        .padding(30.dp)
+                        .testTag("text1"),
                     fontSize = 20.sp,
                     textAlign = TextAlign.Left
                 )
@@ -58,7 +62,7 @@ fun ReadingScreen(onNavigate: (String) -> Unit) {
                 Text(
                     text =  "Et deserunt debitis eum dolor \nnon maxime iusto aut optio nisi est \nvoluptates similique. Sed porro doloremque \nsit nihil voluptate est quos fugit \nqui porro distinctio eum deleniti quae.",
                     style = MaterialTheme.typography.headlineLarge,
-                    modifier = Modifier.padding(30.dp),
+                    modifier = Modifier.padding(30.dp).testTag("text2"),
                     fontSize = 20.sp,
                     textAlign = TextAlign.Left
                 )
