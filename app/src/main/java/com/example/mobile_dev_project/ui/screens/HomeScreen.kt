@@ -11,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -24,12 +23,23 @@ import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
+import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 
 @Composable
 fun HomeScreen(
     onNavigate: (String) -> Unit,
-    viewModel: BookViewModel = viewModel()) {
+    viewModel: BookViewModel = viewModel(),
+    widthSizeClass: WindowWidthSizeClass
+) {
     val books = viewModel.books
+
+    val columns = when (widthSizeClass) {
+        WindowWidthSizeClass.Expanded -> 2
+        WindowWidthSizeClass.Medium -> 2
+        else -> 1
+    }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         tonalElevation = 4.dp
@@ -40,12 +50,13 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-//            Logo & Title
+            // Header
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 56.dp, max = 100.dp)
                     .background(primaryLight)
-                    .padding(16.dp),
+                    .padding(top = 24.dp, bottom = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -61,13 +72,15 @@ fun HomeScreen(
                 }
                 Image(
                     painter = painterResource(R.drawable.page_turner_logo),
-                    contentDescription = stringResource(R.string.logo_desc)
+                    contentDescription = stringResource(R.string.logo_desc),
+                    modifier = Modifier.padding(end = 16.dp)
                 )
             }
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            Surface(
+            // Responsive Bookshelf Grid
+            Surface (
                 modifier = Modifier
                     .fillMaxWidth(0.8f)
                     .weight(1f),
@@ -75,17 +88,18 @@ fun HomeScreen(
                 shape = RoundedCornerShape(25.dp),
                 tonalElevation = 2.dp
             ) {
-                Column(
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(columns),
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp)
+                        .padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    books.forEach { book ->
-                        BookRow(book = book, onClick = {
+                    items(books) { book ->
+                        BookRow(book = book) {
                             onNavigate(AppScreen.Search.route)
-                        })
-                        Spacer(modifier = Modifier.height(12.dp))
+                        }
                     }
                 }
             }
@@ -94,7 +108,7 @@ fun HomeScreen(
 
             Button(
                 onClick = { onNavigate(AppScreen.DownloadBook.route) },
-                modifier = Modifier.fillMaxWidth(0.9f)
+                modifier = Modifier.fillMaxWidth(0.5f)
             ) {
                 Text(stringResource(R.string.add_book))
             }
@@ -152,7 +166,7 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                 Text(
                     // TODO: Add real field when it is properly implemented
                     text = "Last Accessed: N/A",
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyLarge
                 )
             }
         }
@@ -163,6 +177,8 @@ fun BookRow(book: Book, onClick: () -> Unit) {
 @Composable
 fun HomeScreenPreview() {
     MobileDevProjectTheme {
-        HomeScreen(onNavigate = {})
+        HomeScreen(
+            onNavigate = {},
+            widthSizeClass = WindowWidthSizeClass.Compact)
     }
 }
