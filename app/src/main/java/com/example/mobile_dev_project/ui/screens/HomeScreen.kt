@@ -45,7 +45,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(primaryLight)
-                    .padding(16.dp),
+                    .padding(top = 24.dp, bottom = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -61,7 +61,8 @@ fun HomeScreen(
                 }
                 Image(
                     painter = painterResource(R.drawable.page_turner_logo),
-                    contentDescription = stringResource(R.string.logo_desc)
+                    contentDescription = stringResource(R.string.logo_desc),
+                    modifier = Modifier.padding(end = 16.dp)
                 )
             }
 
@@ -152,7 +153,7 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                 Text(
                     // TODO: Add real field when it is properly implemented
                     text = "Last Accessed: N/A",
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyLarge
                 )
             }
         }
