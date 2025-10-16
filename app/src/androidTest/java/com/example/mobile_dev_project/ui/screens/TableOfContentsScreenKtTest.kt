@@ -71,7 +71,7 @@ class TableOfContentsScreenKtTest {
                 composable("table_of_contents") {
                     TableOfContentsScreen(onNavigate = { route -> navController.navigate(route) })
                 }
-                composable("search") {
+                composable("home") {
                     HomeScreen(onNavigate = {})
                 }
             }
