@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
@@ -35,7 +36,7 @@ class TableOfContentsScreenKtTest {
         }
     }
     @Test
-    fun buttonIsDisplayed() {
+    fun exitButtonIsDisplayed() {
         composeTestRule.setContent {
             TableOfContentsScreen(onNavigate = {})
         }
@@ -45,6 +46,29 @@ class TableOfContentsScreenKtTest {
 
         // Act: Perform click on the Button
         exitButton.performClick()
+
+        composeTestRule
+            .onNodeWithTag("SearchFooter")
+            .assertIsDisplayed()
+
+
+    }
+
+    @Test
+    fun homeButtonIsDisplayed() {
+        composeTestRule.setContent {
+            TableOfContentsScreen(onNavigate = {})
+        }
+//        Assert: Button is displayed
+        val homeButton = composeTestRule.onNodeWithTag("homeButton")
+        homeButton.assertIsDisplayed()
+
+        // Act: Perform click on the Button
+        homeButton.performClick()
+
+        composeTestRule
+            .onNodeWithText("Page Turner App")
+            .assertIsDisplayed()
     }
 
 

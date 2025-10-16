@@ -106,11 +106,17 @@ fun ReadingScreenFooter(modifier: Modifier ) {
     ) {
         Icon(
             painter = painterResource(R.drawable.outline_arrow_back_24),
-            contentDescription = "back arrow", modifier = Modifier.size(60.dp)
+            contentDescription = "back arrow",
+            modifier = Modifier
+                .size(60.dp)
+                .testTag("backArrow"),
         )
         Icon(
             painter = painterResource(R.drawable.outline_arrow_forward_24),
-            contentDescription = "forward arrow", modifier = Modifier.size(60.dp)
+            contentDescription = "forward arrow",
+            modifier = Modifier
+                .size(60.dp)
+                .testTag("frontArrow"),
         )
     }
 }
