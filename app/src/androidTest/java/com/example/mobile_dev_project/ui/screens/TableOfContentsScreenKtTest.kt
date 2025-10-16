@@ -72,7 +72,7 @@ class TableOfContentsScreenKtTest {
                     TableOfContentsScreen(onNavigate = { route -> navController.navigate(route) })
                 }
                 composable("search") {
-                    SearchScreen(onNavigate = {})
+                    HomeScreen(onNavigate = {})
                 }
             }
         }
