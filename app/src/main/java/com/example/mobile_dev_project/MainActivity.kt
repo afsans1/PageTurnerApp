@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Surface
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLayoutDirection
+import com.example.mobile_dev_project.ui.navigation.AdaptiveAppScaffold
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
@@ -23,16 +25,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MobileDevProjectTheme {
-
                 val windowSizeClass = calculateWindowSizeClass(this).widthSizeClass
                 val navController = rememberNavController()
 
-                AdaptiveAppScaffold(windowSizeClass, navController)
-
-//                Surface(modifier = Modifier.fillMaxSize()) {
-//                    val navController = rememberNavController()
-//                    AppNavHost(navController = navController)
-//                }
+                AppNavHost(
+                    navController = navController,
+                    modifier = Modifier.fillMaxSize(),
+                    widthSizeClass = windowSizeClass
+                )
             }
         }
     }

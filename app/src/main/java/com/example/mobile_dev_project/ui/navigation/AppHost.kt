@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.navigation
 
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -10,8 +11,13 @@ import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.screens.*
 
 @Composable
-fun AppNavHost(navController: NavHostController, modifier: Modifier) {
+fun AppNavHost(
+    navController: NavHostController,
+    widthSizeClass: WindowWidthSizeClass,
+    modifier: Modifier) {
+
     val bookViewModel : BookViewModel = viewModel()
+
     NavHost(
         navController = navController,
         startDestination = AppScreen.Home.route,
