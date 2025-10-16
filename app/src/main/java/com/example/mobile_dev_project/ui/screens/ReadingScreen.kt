@@ -43,29 +43,33 @@ fun ReadingScreen(onNavigate: (String) -> Unit) {
 
         ){
             ReadingScreenHeader(modifier = Modifier)
-            Row(
-                modifier = Modifier.
-            horizontalScroll(rememberScrollState()).
-            verticalScroll(rememberScrollState()),
-                verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center ){
-                Text(
-                    text = "Lorem ipsum dolor sit amet. \nSed autem fugiat et repudiandae quia est \nlaudantium atque cum tempore tenetur At \nnatus voluptatem. \nCum magni amet ut itaque quia qui voluptatem quisquam \na asperiores aliquid qui eveniet fugit. \n",
-                    style = MaterialTheme.typography.headlineLarge,
-                    modifier = Modifier
-                        .padding(30.dp)
-                        .testTag("text1"),
-                    fontSize = 20.sp,
-                    textAlign = TextAlign.Left
-                )
+            Column (modifier = Modifier.
+                    verticalScroll(rememberScrollState())){
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "Lorem ipsum dolor sit amet. \nSed autem fugiat et repudiandae quia est \nlaudantium atque cum tempore tenetur At \nnatus voluptatem. \nCum magni amet ut itaque quia qui voluptatem quisquam \na asperiores aliquid qui eveniet fugit. \n",
+                        style = MaterialTheme.typography.headlineLarge,
+                        modifier = Modifier
+                            .padding(30.dp)
+                            .testTag("text1"),
+                        fontSize = 20.sp,
+                        textAlign = TextAlign.Left
+                    )
 
-                Text(
-                    text =  "Et deserunt debitis eum dolor \nnon maxime iusto aut optio nisi est \nvoluptates similique. Sed porro doloremque \nsit nihil voluptate est quos fugit \nqui porro distinctio eum deleniti quae.",
-                    style = MaterialTheme.typography.headlineLarge,
-                    modifier = Modifier.padding(30.dp).testTag("text2"),
-                    fontSize = 20.sp,
-                    textAlign = TextAlign.Left
-                )
+                    Text(
+                        text = "Et deserunt debitis eum dolor \nnon maxime iusto aut optio nisi est \nvoluptates similique. Sed porro doloremque \nsit nihil voluptate est quos fugit \nqui porro distinctio eum deleniti quae.",
+                        style = MaterialTheme.typography.headlineLarge,
+                        modifier = Modifier
+                            .padding(30.dp)
+                            .testTag("text2"),
+                        fontSize = 20.sp,
+                        textAlign = TextAlign.Left
+                    )
+                }
             }
 
             ReadingScreenFooter(modifier = Modifier)
@@ -76,9 +80,9 @@ fun ReadingScreen(onNavigate: (String) -> Unit) {
 @Composable
 fun ReadingScreenHeader(modifier: Modifier ){
     Row(modifier = Modifier
-        .fillMaxWidth().
-        height(100.dp).
-        background(primaryLight),
+        .fillMaxWidth()
+        .height(100.dp)
+        .background(primaryLight),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center) {
         Text(text = "Book Name: Chapter #", fontSize = 30.sp)
