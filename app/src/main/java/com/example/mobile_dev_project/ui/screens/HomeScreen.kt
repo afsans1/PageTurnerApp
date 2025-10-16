@@ -30,12 +30,12 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 fun HomeScreen(
     onNavigate: (String) -> Unit,
     viewModel: BookViewModel = viewModel(),
-    widthSIzeClass: WindowWidthSizeClass,
+    widthSizeClass: WindowWidthSizeClass,
     modifier: Modifier = Modifier
 ) {
     val books = viewModel.books
 
-    val columns = when (widthSIzeClass) {
+    val columns = when (widthSizeClass) {
         WindowWidthSizeClass.Expanded -> 3
         WindowWidthSizeClass.Medium -> 2
         else -> 1
@@ -80,18 +80,24 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             // Responsive Bookshelf Grid
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(columns),
+            Box(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(bottom = 16.dp)
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.onPrimaryContainer)
+                    .padding(vertical = 16.dp, horizontal = 12.dp)
             ) {
-                items(books) { book ->
-                    BookRow(book = book) {
-                        onNavigate(AppScreen.Search.route)
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(columns),
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
+                    items(books) { book ->
+                        BookRow(book = book) {
+                            onNavigate(AppScreen.Search.route)
+                        }
                     }
                 }
             }
@@ -169,6 +175,8 @@ fun BookRow(book: Book, onClick: () -> Unit) {
 @Composable
 fun HomeScreenPreview() {
     MobileDevProjectTheme {
-        HomeScreen(onNavigate = {})
+        HomeScreen(
+            onNavigate = {},
+            widthSizeClass = WindowWidthSizeClass.Compact)
     }
 }

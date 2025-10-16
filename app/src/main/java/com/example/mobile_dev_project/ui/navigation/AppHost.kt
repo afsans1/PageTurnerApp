@@ -25,7 +25,9 @@ fun AppNavHost(
     ) {
 
         composable(AppScreen.Home.route) {
-            HomeScreen(onNavigate = { navController.navigate(it) })
+            HomeScreen(onNavigate = {
+                navController.navigate(it) },
+                widthSizeClass = widthSizeClass)
         }
 
         composable(AppScreen.DownloadBook.route) {
