@@ -1,6 +1,8 @@
 package com.example.mobile_dev_project.ui.navigation
 
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -9,12 +11,23 @@ import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.screens.*
 
 @Composable
-fun AppNavHost(navController: NavHostController) {
+fun AppNavHost(
+    navController: NavHostController,
+    widthSizeClass: WindowWidthSizeClass,
+    modifier: Modifier) {
+
     val bookViewModel : BookViewModel = viewModel()
-    NavHost(navController = navController, startDestination = AppScreen.Home.route) {
+
+    NavHost(
+        navController = navController,
+        startDestination = AppScreen.Home.route,
+        modifier = modifier
+    ) {
 
         composable(AppScreen.Home.route) {
-            HomeScreen(onNavigate = { navController.navigate(it) })
+            HomeScreen(onNavigate = {
+                navController.navigate(it) },
+                widthSizeClass = widthSizeClass)
         }
 
         composable(AppScreen.DownloadBook.route) {
