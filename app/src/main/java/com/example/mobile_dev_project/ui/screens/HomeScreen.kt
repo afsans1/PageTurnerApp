@@ -30,8 +30,7 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 fun HomeScreen(
     onNavigate: (String) -> Unit,
     viewModel: BookViewModel = viewModel(),
-    widthSizeClass: WindowWidthSizeClass,
-    modifier: Modifier = Modifier
+    widthSizeClass: WindowWidthSizeClass
 ) {
     val books = viewModel.books
 
@@ -80,19 +79,22 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             // Responsive Bookshelf Grid
-            Box(
+            Surface (
                 modifier = Modifier
+                    .fillMaxWidth(0.8f)
                     .weight(1f)
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.onPrimaryContainer)
-                    .padding(vertical = 16.dp, horizontal = 12.dp)
+                    .padding(5.dp),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                shape = RoundedCornerShape(25.dp),
+                tonalElevation = 2.dp
             ) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns),
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(10.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(bottom = 16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(books) { book ->
                         BookRow(book = book) {
