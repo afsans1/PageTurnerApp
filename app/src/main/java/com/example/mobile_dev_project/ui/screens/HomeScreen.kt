@@ -11,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -24,12 +23,24 @@ import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
+import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 
 @Composable
 fun HomeScreen(
     onNavigate: (String) -> Unit,
-    viewModel: BookViewModel = viewModel()) {
+    viewModel: BookViewModel = viewModel(),
+    widthSIzeClass: WindowWidthSizeClass,
+    modifier: Modifier = Modifier
+) {
     val books = viewModel.books
+
+    val columns = when (widthSIzeClass) {
+        WindowWidthSizeClass.Expanded -> 3
+        WindowWidthSizeClass.Medium -> 2
+        else -> 1
+    }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         tonalElevation = 4.dp
@@ -40,7 +51,7 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-//            Logo & Title
+            // Header
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -68,25 +79,19 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            Surface(
+            // Responsive Bookshelf Grid
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(columns),
                 modifier = Modifier
-                    .fillMaxWidth(0.8f)
-                    .weight(1f),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                shape = RoundedCornerShape(25.dp),
-                tonalElevation = 2.dp
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(bottom = 16.dp)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp)
-                ) {
-                    books.forEach { book ->
-                        BookRow(book = book, onClick = {
-                            onNavigate(AppScreen.Search.route)
-                        })
-                        Spacer(modifier = Modifier.height(12.dp))
+                items(books) { book ->
+                    BookRow(book = book) {
+                        onNavigate(AppScreen.Search.route)
                     }
                 }
             }
