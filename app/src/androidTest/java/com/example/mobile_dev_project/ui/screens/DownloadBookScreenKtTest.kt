@@ -14,6 +14,8 @@ import org.junit.Before
 
 class DownloadBookScreenKtTest {
 
+    // Get and setup code copied / edited from:
+    // https://gitlab.com/crdavis/testingexamplecode
     @get:Rule
     val composeTestRule = createComposeRule()
 

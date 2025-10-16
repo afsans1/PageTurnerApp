@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -41,13 +42,16 @@ import com.example.mobile_dev_project.ui.theme.primaryLight
 @Composable
 fun SearchScreen(onNavigate: (String) -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("SearchSurface"),
         tonalElevation = 4.dp
     ) {
     }
     Column(
         modifier = Modifier
-            .fillMaxSize(),
+            .fillMaxSize()
+            .testTag("SearchColumn"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween,
 
@@ -56,13 +60,15 @@ fun SearchScreen(onNavigate: (String) -> Unit) {
         Row(
             modifier = Modifier.
             horizontalScroll(rememberScrollState()).
-            verticalScroll(rememberScrollState()),
+            verticalScroll(rememberScrollState()).
+            testTag("SearchMainContent"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center ){
             Text(
                 text = "Lorem ipsum dolor sit amet. \nSed autem fugiat et repudiandae quia est \nlaudantium atque cum tempore tenetur At \nnatus voluptatem. \nCum magni amet ut itaque quia qui voluptatem quisquam \na asperiores aliquid qui eveniet fugit. \n",
                 style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.padding(30.dp),
+                modifier = Modifier.padding(30.dp)
+                    .testTag("ExampleText1"),
                 fontSize = 20.sp,
                 textAlign = TextAlign.Left
             )
@@ -70,7 +76,8 @@ fun SearchScreen(onNavigate: (String) -> Unit) {
             Text(
                 text =  "Et deserunt debitis eum dolor \nnon maxime iusto aut optio nisi est \nvoluptates similique. Sed porro doloremque \nsit nihil voluptate est quos fugit \nqui porro distinctio eum deleniti quae.",
                 style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.padding(30.dp),
+                modifier = Modifier.padding(30.dp)
+                    .testTag("ExampleText2"),
                 fontSize = 20.sp,
                 textAlign = TextAlign.Left
             )
@@ -80,7 +87,8 @@ fun SearchScreen(onNavigate: (String) -> Unit) {
             .fillMaxWidth()
             .height(100.dp)
             .background(primaryLight)
-            .padding(10.dp),
+            .padding(10.dp)
+            .testTag("SearchFooter"),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically){
         }
@@ -94,7 +102,8 @@ fun CustomTextField (title: String, textState: String, onTextChange: (String) ->
     OutlinedTextField (value = textState, onValueChange = { onTextChange(it) },
         singleLine = true,
         label = { Text(title) },
-        textStyle = TextStyle (fontWeight = FontWeight.Bold, fontSize = 30.sp)
+        textStyle = TextStyle (fontWeight = FontWeight.Bold, fontSize = 30.sp),
+        modifier = Modifier.testTag("CustomTextField")
     )
 }
 
@@ -105,9 +114,10 @@ fun SearchScreenHeader(modifier: Modifier, onNavigate: (String) -> Unit){
     Row(modifier = Modifier
     .fillMaxWidth()
     .height(100.dp)
-    .background(primaryLight),
+    .background(primaryLight)
+    .testTag("SearchHeaderRow"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center) {
+        horizontalArrangement = Arrangement.Center){
     Icon(
         painter = painterResource(R.drawable.baseline_search_24),
         contentDescription = "magnifying glass search icon", modifier = Modifier.size(40.dp)
