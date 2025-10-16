@@ -32,7 +32,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.navigation.AppScreen
@@ -45,8 +44,7 @@ fun SearchScreen(onNavigate: (String) -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .testTag("SearchSurface"),
-        tonalElevation = 4.dp
+            .testTag("SearchSurface")
     ) {
     }
     Column(
