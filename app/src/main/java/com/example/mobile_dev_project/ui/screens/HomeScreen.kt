@@ -35,7 +35,7 @@ fun HomeScreen(
     val books = viewModel.books
 
     val columns = when (widthSizeClass) {
-        WindowWidthSizeClass.Expanded -> 3
+        WindowWidthSizeClass.Expanded -> 2
         WindowWidthSizeClass.Medium -> 2
         else -> 1
     }
@@ -83,8 +83,7 @@ fun HomeScreen(
             Surface (
                 modifier = Modifier
                     .fillMaxWidth(0.8f)
-                    .weight(1f)
-                    .padding(5.dp),
+                    .weight(1f),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 shape = RoundedCornerShape(25.dp),
                 tonalElevation = 2.dp
@@ -109,7 +108,7 @@ fun HomeScreen(
 
             Button(
                 onClick = { onNavigate(AppScreen.DownloadBook.route) },
-                modifier = Modifier.fillMaxWidth(0.9f)
+                modifier = Modifier.fillMaxWidth(0.5f)
             ) {
                 Text(stringResource(R.string.add_book))
             }
