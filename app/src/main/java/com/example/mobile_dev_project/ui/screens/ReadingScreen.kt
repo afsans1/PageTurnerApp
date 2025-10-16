@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -18,7 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.mobile_dev_project.ui.theme.primaryLight
+import com.example.mobile_dev_project.ui.theme.*
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
@@ -73,12 +74,14 @@ fun ReadingScreen(onNavigate: (String) -> Unit) {
 @Composable
 fun ReadingScreenHeader(modifier: Modifier, onNavigate: (String) -> Unit ){
     Row(modifier = Modifier
-        .fillMaxWidth().
-        height(100.dp).
-        background(primaryLight),
+        .fillMaxWidth()
+        .height(100.dp)
+        .background(primaryLight)
+        .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center) {
         Text(text = "Book Name: Chapter #", fontSize = 30.sp)
+        Spacer(Modifier.width(10.dp))
         Icon(
             painter = painterResource(R.drawable.outline_x_circle_24),
             contentDescription = "exit icon",
