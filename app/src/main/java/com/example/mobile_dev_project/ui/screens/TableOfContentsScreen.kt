@@ -25,12 +25,14 @@ import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 
 @Composable
 fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
     val chapters: List<String> = listOf("Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7")
+    var nmbOfChapter = -1;
     Surface(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -51,6 +53,7 @@ fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
                     modifier = Modifier
                         .size(40.dp)
                         .clickable{onNavigate(AppScreen.Search.route)}
+                        .testTag("exitButton")
                 )
             }
             chapters.forEach {
@@ -58,7 +61,8 @@ fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                        .clickable{onNavigate(AppScreen.Reading.route)},
+                        .clickable{onNavigate(AppScreen.Reading.route)}
+                        .testTag("chapterRow${nmbOfChapter++}"),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
