@@ -12,7 +12,11 @@ import com.example.mobile_dev_project.ui.screens.*
 @Composable
 fun AppNavHost(navController: NavHostController, modifier: Modifier) {
     val bookViewModel : BookViewModel = viewModel()
-    NavHost(navController = navController, startDestination = AppScreen.Home.route) {
+    NavHost(
+        navController = navController,
+        startDestination = AppScreen.Home.route,
+        modifier = modifier
+    ) {
 
         composable(AppScreen.Home.route) {
             HomeScreen(onNavigate = { navController.navigate(it) })
