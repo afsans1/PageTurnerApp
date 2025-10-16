@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 
@@ -51,26 +52,31 @@ fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
                     modifier = Modifier
                         .size(40.dp)
                         .clickable{onNavigate(AppScreen.Search.route)}
+                        .testTag("exitButton")
                 )
             }
-            chapters.forEach {
+            chapters.forEachIndexed { index, chapter ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                        .clickable{onNavigate(AppScreen.Reading.route)},
+                        .clickable{onNavigate(AppScreen.Reading.route)}
+                        .testTag("chapterRow$index"),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = it,
+                        modifier = Modifier.testTag("Chapter$index"),
+                        text = chapter,
                         fontSize = 20.sp,
                         color = Color.White
                     )
                     Icon(
                         painter = painterResource(R.drawable.outline_arrow_right_24),
                         contentDescription = "go to arrow",
-                        modifier = Modifier.size(40.dp)
+                        modifier = Modifier
+                            .size(40.dp)
+                            .testTag("goToButton$index")
                     )
                 }
                 Spacer(modifier = Modifier.height(16.dp))
