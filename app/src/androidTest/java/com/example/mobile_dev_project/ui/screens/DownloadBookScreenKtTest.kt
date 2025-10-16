@@ -5,6 +5,10 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import org.junit.Rule
@@ -31,9 +35,12 @@ class DownloadBookScreenKtTest {
     }
 
     @Test
-    fun surfaceAndColumn_isDisplayed() {
+    fun surfaceColumnExit_isDisplayed() {
         composeTestRule.onNodeWithTag("DownloadSurface").assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("DownloadColumn").assertExists().assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("exitButton").assertExists().assertIsDisplayed()
+
     }
 
     @Test
@@ -66,4 +73,26 @@ class DownloadBookScreenKtTest {
         outputText.assertTextEquals("Output Log")
     }
 
+
+    @Test
+    fun exitButtonPressed_NavigateHomePage(){
+        composeTestRule.setContent {
+            val navController = rememberNavController()
+            val viewModel = BookViewModel()
+            NavHost(navController, startDestination = "download") {
+                composable("download") {
+                    DownloadBookScreen(viewModel, onNavigate = { route -> navController.navigate(route) })
+                }
+                composable("home") {
+                    HomeScreen(onNavigate = {})
+                }
+            }
+        }
+        composeTestRule.onNodeWithTag("exitButton")
+            .assertExists().assertIsDisplayed()
+            .performClick()
+        composeTestRule.onNodeWithText("Add Book")
+            .assertExists().assertIsDisplayed()
+            .assertIsDisplayed()
+    }
 }
