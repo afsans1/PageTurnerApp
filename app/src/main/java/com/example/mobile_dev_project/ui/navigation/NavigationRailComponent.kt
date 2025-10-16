@@ -8,15 +8,47 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
+import androidx.compose.runtime.getValue
+import androidx.navigation.compose.currentBackStackEntryAsState
 
 @Composable
 fun NavigationRailComponent(navController: NavHostController) {
+    val items = listOf(
+        AppScreen.Home,
+        AppScreen.DownloadBook,
+        AppScreen.Search,
+        AppScreen.Reading,
+        AppScreen.TableOfContents
+    )
+
     NavigationRail {
-        NavigationRailItem(
-            selected = true,
-            onClick = { navController.navigate("home") },
-            icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-            label = { Text("Home") }
-        )
+        val currentBackStack by navController.currentBackStackEntryAsState()
+        val currentRoute = currentBackStack?.destination?.route
+
+        items.forEach { screen ->
+            NavigationRailItem(
+                selected = currentRoute == screen.route,
+                onClick = {
+                    if (currentRoute != screen.route) {
+                        navController.navigate(screen.route) {
+                            popUpTo(navController.graph.startDestinationId) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                },
+                icon = {
+                    Icon(
+                        imageVector = screen.icon,
+                        contentDescription = screen.label
+                    )
+                },
+                label = {
+                    Text(screen.label)
+                }
+            )
+        }
     }
 }
