@@ -4,8 +4,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import org.junit.Rule
 import org.junit.Test
 
@@ -27,26 +31,56 @@ class TableOfContentsScreenKtTest {
                 .assertExists().assertIsDisplayed()
 
             composeTestRule.onNodeWithTag("Chapter$index", useUnmergedTree = true)
+                .assertExists()
                 .assertTextEquals(chapter);
 
             val exitButton = composeTestRule.onNodeWithTag("goToButton$index",useUnmergedTree = true)
-            exitButton.assertIsDisplayed()
+            exitButton
+                .assertExists()
+                .assertIsDisplayed()
             exitButton.performClick()
         }
     }
     @Test
-    fun buttonIsDisplayed() {
+    fun exitButton_navigatesToSearchScreen() {
         composeTestRule.setContent {
-            TableOfContentsScreen(onNavigate = {})
+            val navController = rememberNavController()
+            NavHost(navController, startDestination = "table_of_contents") {
+                composable("table_of_contents") {
+                    TableOfContentsScreen(onNavigate = { route -> navController.navigate(route) })
+                }
+                composable("search") {
+                    SearchScreen(onNavigate = {})
+                }
+            }
         }
-//        Assert: Button is displayed
-        val exitButton = composeTestRule.onNodeWithTag("exitButton")
-        exitButton.assertIsDisplayed()
-
-        // Act: Perform click on the Button
-        exitButton.performClick()
+        composeTestRule.onNodeWithTag("exitButton")
+            .assertExists().assertIsDisplayed()
+            .performClick()
+        composeTestRule.onNodeWithTag("SearchFooter")
+            .assertExists().assertIsDisplayed()
+            .assertIsDisplayed()
     }
 
 
-
+    @Test
+    fun homeButton_navigatesToHomeScreen() {
+        composeTestRule.setContent {
+            val navController = rememberNavController()
+            NavHost(navController, startDestination = "table_of_contents") {
+                composable("table_of_contents") {
+                    TableOfContentsScreen(onNavigate = { route -> navController.navigate(route) })
+                }
+                composable("home") {
+                    HomeScreen(onNavigate = {})
+                }
+            }
+        }
+        composeTestRule.onNodeWithTag("homeButton")
+            .assertExists().assertIsDisplayed()
+            .performClick()
+        composeTestRule.onNodeWithText("Page Turner App")
+            .assertExists().assertIsDisplayed()
+            .assertIsDisplayed()
+    }
 }

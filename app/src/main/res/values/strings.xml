@@ -3,4 +3,6 @@
     <string name="logo_desc">Logo for Page Turner App</string>
     <string name="title">Page Turner App</string>
     <string name="add_book">Add Book</string>
+    <string name="download_text">Enter a url for a HTML-formatted book:</string>
+    <string name="output_log">Output Log</string>
 </resources>
