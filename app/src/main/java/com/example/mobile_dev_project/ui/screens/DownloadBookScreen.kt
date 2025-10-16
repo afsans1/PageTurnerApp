@@ -2,6 +2,7 @@ package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
@@ -18,9 +19,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.BookViewModel
+import com.example.mobile_dev_project.ui.navigation.AppScreen
 
 @Composable
-fun DownloadBookScreen(bookViewModel: BookViewModel) {
+fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -51,6 +53,14 @@ fun DownloadBookScreen(bookViewModel: BookViewModel) {
                     text= "Download Book",
                     fontWeight = FontWeight.Bold)
             }
+            Icon(
+                painter = painterResource(R.drawable.outline_x_circle_24),
+                contentDescription = "exit icon",
+                modifier = Modifier
+                    .size(40.dp)
+                    .clickable{onNavigate(AppScreen.Home.route)}
+                    .testTag("exitButton")
+            )
         }
     }
 }

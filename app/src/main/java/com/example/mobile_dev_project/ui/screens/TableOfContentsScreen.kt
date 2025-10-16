@@ -20,9 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.navigation.AppScreen
@@ -48,14 +48,14 @@ fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp),
+                    .padding(dimensionResource(id = R.dimen.padding_20)),
                 horizontalArrangement = Arrangement.SpaceBetween
             ){
                 Icon(
                     painter = painterResource(R.drawable.baseline_home_24),
                     contentDescription = "home icon",
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(dimensionResource(id = R.dimen.padding_40))
                         .clickable{onNavigate(AppScreen.Home.route)}
                         .testTag("homeButton")
                 )
@@ -63,7 +63,7 @@ fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
                     painter = painterResource(R.drawable.outline_x_circle_24),
                     contentDescription = "exit icon",
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(dimensionResource(id = R.dimen.padding_40))
                         .clickable{onNavigate(AppScreen.Search.route)}
                         .testTag("exitButton")
                 )
@@ -72,17 +72,17 @@ fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
+                        .padding(horizontal = dimensionResource(id = R.dimen.padding_20))
                         .clickable{onNavigate(AppScreen.Reading.route)}
                         .testTag("chapterRow$index")
-                        .background(onPrimaryContainerLight, RoundedCornerShape(16.dp)),
+                        .background(onPrimaryContainerLight, RoundedCornerShape(dimensionResource(id = R.dimen.padding_16))),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         modifier = Modifier
                             .testTag("Chapter$index")
-                            .padding(20.dp),
+                            .padding(dimensionResource(id = R.dimen.padding_20)),
                         text = chapter,
                         fontSize = 20.sp,
                         color = Color.White
@@ -91,12 +91,12 @@ fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
                         painter = painterResource(R.drawable.outline_arrow_right_24),
                         contentDescription = "go to arrow",
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(dimensionResource(id = R.dimen.padding_40))
                             .testTag("goToButton$index")
-                            .background(inversePrimaryLight, RoundedCornerShape(16.dp))
+                            .background(inversePrimaryLight, RoundedCornerShape(dimensionResource(id = R.dimen.padding_16)))
                     )
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_16)))
             }
 
         }
