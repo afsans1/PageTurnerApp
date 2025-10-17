@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -34,7 +35,9 @@ class DownloadBookScreenKtTest {
                     DownloadBookScreen(viewModel, onNavigate = { route -> navController.navigate(route) })
                 }
                 composable("home") {
-                    HomeScreen(onNavigate = {})
+                    HomeScreen(
+                        onNavigate = {},
+                        widthSizeClass = WindowWidthSizeClass.Compact)
                 }
             }
         }
