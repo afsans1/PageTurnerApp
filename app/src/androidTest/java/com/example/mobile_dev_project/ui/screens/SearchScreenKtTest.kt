@@ -1,10 +1,17 @@
 package com.example.mobile_dev_project.ui.screens
 
+import androidx.annotation.RequiresPermission
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import org.junit.Before
 import org.junit.Rule
@@ -21,8 +28,17 @@ class SearchScreenKtTest {
     @Before
     fun setUP() {
         composeTestRule.setContent {
-            MobileDevProjectTheme {
-                SearchScreen{null}  //Set the composable to be tested
+            val navController = rememberNavController()
+            NavHost(navController, startDestination = "search") {
+                composable("search") {
+                    SearchScreen(onNavigate = { route -> navController.navigate(route) })
+                }
+                composable("reading") {
+                    ReadingScreen(onNavigate = {})
+                }
+                composable("table_of_contents") {
+                    TableOfContentsScreen(onNavigate = {})
+                }
             }
         }
     }
@@ -65,5 +81,25 @@ class SearchScreenKtTest {
 
         val hamburgerMenuIcon = composeTestRule.onNodeWithContentDescription("hamburger meun icon")
         hamburgerMenuIcon.assertExists().assertIsDisplayed()
+    }
+
+    @Test
+    fun tableOfContentsIcon_NavigateTableOfContents(){
+        composeTestRule.onNodeWithContentDescription("hamburger meun icon")
+            .assertExists().assertIsDisplayed()
+            .performClick()
+        composeTestRule.onNodeWithContentDescription("home icon")
+            .assertExists().assertIsDisplayed()
+
+    }
+
+    @Test
+    fun fullscreenIcon_NavigateReading(){
+        composeTestRule.onNodeWithContentDescription("fullscreen icon")
+            .assertExists().assertIsDisplayed()
+            .performClick()
+        composeTestRule.onNodeWithText("Book Name: Chapter #")
+            .assertExists().assertIsDisplayed()
+
     }
 }
