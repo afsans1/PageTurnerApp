@@ -25,6 +25,7 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.ui.platform.testTag
 
 @Composable
 fun HomeScreen(
@@ -68,12 +69,15 @@ fun HomeScreen(
                         text = stringResource(R.string.title),
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
+                        modifier = Modifier.testTag("AppTitle")
                     )
                 }
                 Image(
                     painter = painterResource(R.drawable.page_turner_logo),
                     contentDescription = stringResource(R.string.logo_desc),
-                    modifier = Modifier.padding(end = 16.dp)
+                    modifier = Modifier
+                        .padding(end = 16.dp)
+                        .testTag("LogoImage")
                 )
             }
 
@@ -83,7 +87,8 @@ fun HomeScreen(
             Surface (
                 modifier = Modifier
                     .fillMaxWidth(0.8f)
-                    .weight(1f),
+                    .weight(1f)
+                    .testTag("BookshelfGrid"),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 shape = RoundedCornerShape(25.dp),
                 tonalElevation = 2.dp
@@ -108,7 +113,9 @@ fun HomeScreen(
 
             Button(
                 onClick = { onNavigate(AppScreen.DownloadBook.route) },
-                modifier = Modifier.fillMaxWidth(0.5f)
+                modifier = Modifier
+                    .fillMaxWidth(0.5f)
+                    .testTag("AddBookButton")
             ) {
                 Text(stringResource(R.string.add_book))
             }
