@@ -44,4 +44,22 @@ class HomeScreenKtTest {
             .assertExists()
             .assertIsDisplayed()
     }
+
+    @Test
+    fun bookRow_containsTitleImageAndLastAccessedText(){
+        setHomeScreen()
+
+        // This is assuming The first book is Moby Dick
+        composeTestRule.onNodeWithText("Frankenstein")
+            .assertExists()
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithContentDescription("Book Cover")
+            .assertExists()
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Last Accessed: N/A")
+            .assertExists()
+            .assertIsDisplayed()
+    }
 }
