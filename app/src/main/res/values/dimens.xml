@@ -20,6 +20,7 @@
     <dimen name="padding_8">8dp</dimen>
     <dimen name="padding_16">16dp</dimen>
     <dimen name="padding_20">20dp</dimen>
+    <dimen name="padding_24">24dp</dimen>
     <dimen name="padding_30">30dp</dimen>
     <dimen name="padding_32">32dp</dimen>
     <dimen name="padding_40">40dp</dimen>
@@ -32,4 +33,12 @@
 
     <dimen name="image_height_100">100dp</dimen>
     <dimen name="image_height_200">200dp</dimen>
+
+    <dimen name="spacer_32">32dp</dimen>
+    <dimen name="spacer_12">12dp</dimen>
+
+    <dimen name="height_header_min">56dp</dimen>
+    <dimen name="height_header_max">100dp</dimen>
+
+    <dimen name="corner_radius_25">25dp</dimen>
 </resources>

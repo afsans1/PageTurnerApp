@@ -26,6 +26,7 @@ import com.example.mobile_dev_project.ui.theme.primaryLight
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.dimensionResource
 
 @Composable
 fun HomeScreen(
@@ -36,9 +37,8 @@ fun HomeScreen(
     val books = viewModel.books
 
     val columns = when (widthSizeClass) {
-        WindowWidthSizeClass.Expanded -> 2
-        WindowWidthSizeClass.Medium -> 2
-        else -> 1
+        WindowWidthSizeClass.Compact -> 1
+        else -> 2
     }
 
     Surface(
@@ -55,9 +55,13 @@ fun HomeScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 56.dp, max = 100.dp)
+                    .heightIn(
+                        min = dimensionResource(id = R.dimen.height_header_min),
+                        max = dimensionResource(id = R.dimen.height_header_max))
                     .background(primaryLight)
-                    .padding(top = 24.dp, bottom = 16.dp),
+                    .padding(
+                        top = dimensionResource(id = R.dimen.padding_24),
+                        bottom = dimensionResource(id = R.dimen.padding_16)),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -76,12 +80,12 @@ fun HomeScreen(
                     painter = painterResource(R.drawable.page_turner_logo),
                     contentDescription = stringResource(R.string.logo_desc),
                     modifier = Modifier
-                        .padding(end = 16.dp)
+                        .padding(end = dimensionResource(id = R.dimen.padding_16))
                         .testTag("LogoImage")
                 )
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.spacer_32)))
 
             // Responsive Bookshelf Grid
             Surface (
@@ -90,16 +94,20 @@ fun HomeScreen(
                     .weight(1f)
                     .testTag("BookshelfGrid"),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
-                shape = RoundedCornerShape(25.dp),
+                shape = RoundedCornerShape(dimensionResource(id = R.dimen.corner_radius_25)),
                 tonalElevation = 2.dp
             ) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns),
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(dimensionResource(id = R.dimen.spacer_12)),
+                    verticalArrangement = Arrangement.spacedBy(
+                        dimensionResource(id = R.dimen.spacer_12)
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        dimensionResource(id = R.dimen.spacer_12)
+                    )
                 ) {
                     items(books) { book ->
                         BookRow(book = book) {
@@ -109,7 +117,7 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.spacer_32)))
 
             Button(
                 onClick = { onNavigate(AppScreen.DownloadBook.route) },
@@ -120,7 +128,7 @@ fun HomeScreen(
                 Text(stringResource(R.string.add_book))
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.spacer_32)))
         }
     }
 }
@@ -131,14 +139,14 @@ fun BookRow(book: Book, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth(),
         onClick = onClick,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(dimensionResource(id = R.dimen.corner_radius_25)),
         color = MaterialTheme.colorScheme.secondaryContainer,
         tonalElevation = 2.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(12.dp),
+                .padding(dimensionResource(id = R.dimen.padding_12)),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(
@@ -152,17 +160,17 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_8)))
                 Image(
                     painter = painterResource(R.drawable.bookplaceholder),
                     contentDescription = "Book Cover",
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(200.dp)
+                        .height(dimensionResource(id = R.dimen.image_height_200))
                 )
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.spacer_12)))
 
             Box(
                 modifier = Modifier
