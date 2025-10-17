@@ -13,10 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.navigation.AppScreen
@@ -27,12 +27,12 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
         modifier = Modifier
             .fillMaxSize()
             .testTag("DownloadSurface"),
-        tonalElevation = 4.dp
+        tonalElevation = dimensionResource(R.dimen.padding_4)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp)
+                .padding(dimensionResource(R.dimen.padding_20))
                 .testTag("DownloadColumn"),
 
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -40,7 +40,7 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
         ) {
             HeaderSection()
 
-            HorizontalDivider(modifier = Modifier.height(32.dp))
+            HorizontalDivider(modifier = Modifier.height(dimensionResource(R.dimen.padding_32)))
 
             BookUrlInput(bookViewModel)
 
@@ -57,7 +57,7 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
                 painter = painterResource(R.drawable.outline_x_circle_24),
                 contentDescription = "exit icon",
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(dimensionResource(R.dimen.padding_40))
                     .clickable{onNavigate(AppScreen.Home.route)}
                     .testTag("exitButton")
             )
@@ -107,12 +107,12 @@ fun BookUrlInput(bookViewModel: BookViewModel){
     OutlinedTextField(
         value = bookViewModel.bookUrl,
         onValueChange = onBookUrlChange,
-        shape = RoundedCornerShape(15.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.padding_16)),
         modifier = Modifier
-            .padding(16.dp)
+            .padding(dimensionResource(R.dimen.padding_16))
             .fillMaxWidth(0.9f)
             .testTag("UrlTextField")
-        )
+    )
 }
 
 /**
@@ -122,18 +122,18 @@ fun BookUrlInput(bookViewModel: BookViewModel){
 fun OutputLog(){
     Surface (
         modifier = Modifier
-            .padding(15.dp)
+            .padding(dimensionResource(R.dimen.padding_16))
             .fillMaxWidth(0.9f)
-            .height(120.dp)
+            .height(dimensionResource(R.dimen.padding_100))
             .testTag("OutputLogSurface")
             .verticalScroll(rememberScrollState()),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(15.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        shape = RoundedCornerShape(dimensionResource(R.dimen.padding_16)),
+        border = BorderStroke(dimensionResource(R.dimen.padding_1), MaterialTheme.colorScheme.outline)
     ) {
         Text(
             modifier = Modifier
-                .padding(15.dp),
+                .padding(dimensionResource(R.dimen.padding_16)),
             text= stringResource(R.string.output_log),
             fontWeight = FontWeight.Bold
         )
