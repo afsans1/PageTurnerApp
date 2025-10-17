@@ -26,10 +26,16 @@ class DownloadBookScreenKtTest {
     //Set up the content before running each test
     @Before
     fun setUP() {
-        val mockViewModel = BookViewModel()
         composeTestRule.setContent {
-            MobileDevProjectTheme {
-                DownloadBookScreen(mockViewModel, onNavigate = {})  //Set the composable to be tested
+            val navController = rememberNavController()
+            val viewModel = BookViewModel()
+            NavHost(navController, startDestination = "download_book") {
+                composable("download_book") {
+                    DownloadBookScreen(viewModel, onNavigate = { route -> navController.navigate(route) })
+                }
+                composable("home") {
+                    HomeScreen(onNavigate = {})
+                }
             }
         }
     }
@@ -76,23 +82,10 @@ class DownloadBookScreenKtTest {
 
     @Test
     fun exitButtonPressed_NavigateHomePage(){
-        composeTestRule.setContent {
-            val navController = rememberNavController()
-            val viewModel = BookViewModel()
-            NavHost(navController, startDestination = "download") {
-                composable("download") {
-                    DownloadBookScreen(viewModel, onNavigate = { route -> navController.navigate(route) })
-                }
-                composable("home") {
-                    HomeScreen(onNavigate = {})
-                }
-            }
-        }
         composeTestRule.onNodeWithTag("exitButton")
             .assertExists().assertIsDisplayed()
             .performClick()
         composeTestRule.onNodeWithText("Add Book")
             .assertExists().assertIsDisplayed()
-            .assertIsDisplayed()
     }
 }
