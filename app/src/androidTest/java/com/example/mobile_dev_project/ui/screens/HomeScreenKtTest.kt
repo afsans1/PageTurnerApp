@@ -64,5 +64,13 @@ class HomeScreenKtTest {
             .assertIsDisplayed()
     }
 
+    @Test
+    fun addBookButton_isVisibleAndClickable() {
+        setHomeScreen()
 
+        composeTestRule.onNodeWithTag("AddBookButton")
+            .assertExists()
+            .assertIsDisplayed()
+            .performClick()
+    }
 }
