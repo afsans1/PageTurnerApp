@@ -1,13 +1,20 @@
 package com.example.mobile_dev_project.ui.screens
 
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import org.junit.Rule
 import org.junit.Test
 
 class HomeScreenKtTest {
+    private val HOME = "home"
+    private val SEARCH = "search"
+    private val DOWNLOAD = "download"
 
     @get:Rule
     val composeTestRule = createComposeRule()
@@ -72,5 +79,34 @@ class HomeScreenKtTest {
             .assertExists()
             .assertIsDisplayed()
             .performClick()
+    }
+
+    @Test
+    fun clickingBookNavigatesToSearchScreen() {
+        composeTestRule.setContent {
+            val navController = rememberNavController()
+
+            NavHost(
+                navController = navController,
+                startDestination = HOME
+            ) {
+                composable(HOME) {
+                    HomeScreen(
+                        onNavigate = { route -> navController.navigate(route) },
+                        widthSizeClass = WindowWidthSizeClass.Compact
+                    )
+                }
+                composable(SEARCH) {
+                    SearchScreen(onNavigate = {})
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithText("Moby Dick")
+            .performClick()
+
+        composeTestRule.onNodeWithTag("SearchFooter")
+            .assertExists()
+            .assertIsDisplayed()
     }
 }

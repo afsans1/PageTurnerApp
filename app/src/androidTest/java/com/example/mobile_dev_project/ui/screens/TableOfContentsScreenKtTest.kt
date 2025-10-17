@@ -75,7 +75,8 @@ class TableOfContentsScreenKtTest {
                 composable("home") {
                     HomeScreen(
                         onNavigate = {},
-                        widthSizeClass = WindowWidthSizeClass.Compact)
+                        widthSizeClass = WindowWidthSizeClass.Compact
+                    )
                 }
             }
         }
