@@ -36,4 +36,12 @@ class HomeScreenKtTest {
             .assertExists()
             .assertIsDisplayed()
     }
+
+    @Test
+    fun bookshelfGrid_isDisplayed() {
+        setHomeScreen()
+        composeTestRule.onNodeWithTag("BookshelfGrid")
+            .assertExists()
+            .assertIsDisplayed()
+    }
 }
