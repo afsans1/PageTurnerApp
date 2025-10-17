@@ -7,6 +7,7 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import org.junit.Rule
 import org.junit.Test
@@ -14,7 +15,7 @@ import org.junit.Test
 class HomeScreenKtTest {
     private val HOME = "home"
     private val SEARCH = "search"
-    private val DOWNLOAD = "download"
+    private val DOWNLOAD = "download_book"
 
     @get:Rule
     val composeTestRule = createComposeRule()
@@ -106,6 +107,39 @@ class HomeScreenKtTest {
             .performClick()
 
         composeTestRule.onNodeWithTag("SearchFooter")
+            .assertExists()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun clickingAddBookNavigatesToDownloadBookScreen() {
+        composeTestRule.setContent {
+            val navController = rememberNavController()
+            val mockViewModel = BookViewModel()
+
+            NavHost(
+                navController = navController,
+                startDestination = HOME
+            ) {
+                composable(HOME) {
+                    HomeScreen(
+                        onNavigate = { route -> navController.navigate(route) },
+                        widthSizeClass = WindowWidthSizeClass.Compact
+                    )
+                }
+                composable(DOWNLOAD) {
+                    DownloadBookScreen(
+                        mockViewModel,
+                        onNavigate = {})
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithTag("AddBookButton")
+            .assertExists()
+            .performClick()
+
+        composeTestRule.onNodeWithTag("DownloadHeaderRow")
             .assertExists()
             .assertIsDisplayed()
     }
