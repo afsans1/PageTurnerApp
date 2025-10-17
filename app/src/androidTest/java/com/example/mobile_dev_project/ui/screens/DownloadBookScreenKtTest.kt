@@ -5,6 +5,10 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import org.junit.Rule
@@ -22,18 +26,27 @@ class DownloadBookScreenKtTest {
     //Set up the content before running each test
     @Before
     fun setUP() {
-        val mockViewModel = BookViewModel()
         composeTestRule.setContent {
-            MobileDevProjectTheme {
-                DownloadBookScreen(mockViewModel, onNavigate = {})  //Set the composable to be tested
+            val navController = rememberNavController()
+            val viewModel = BookViewModel()
+            NavHost(navController, startDestination = "download_book") {
+                composable("download_book") {
+                    DownloadBookScreen(viewModel, onNavigate = { route -> navController.navigate(route) })
+                }
+                composable("home") {
+                    HomeScreen(onNavigate = {})
+                }
             }
         }
     }
 
     @Test
-    fun surfaceAndColumn_isDisplayed() {
+    fun surfaceColumnExit_isDisplayed() {
         composeTestRule.onNodeWithTag("DownloadSurface").assertExists().assertIsDisplayed()
         composeTestRule.onNodeWithTag("DownloadColumn").assertExists().assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("exitButton").assertExists().assertIsDisplayed()
+
     }
 
     @Test
@@ -66,4 +79,13 @@ class DownloadBookScreenKtTest {
         outputText.assertTextEquals("Output Log")
     }
 
+
+    @Test
+    fun exitButtonPressed_NavigateHomePage(){
+        composeTestRule.onNodeWithTag("exitButton")
+            .assertExists().assertIsDisplayed()
+            .performClick()
+        composeTestRule.onNodeWithText("Add Book")
+            .assertExists().assertIsDisplayed()
+    }
 }
