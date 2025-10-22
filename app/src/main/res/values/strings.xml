@@ -5,4 +5,9 @@
     <string name="add_book">Add Book</string>
     <string name="download_text">Enter a url for a HTML-formatted book:</string>
     <string name="output_log">Output Log</string>
+    <string-array name="books">
+        <item>https://www.gutenberg.org/ebooks/71655</item>
+        <item>https://www.gutenberg.org/ebooks/1260</item>
+        <item>https://www.gutenberg.org/ebooks/1342</item>
+    </string-array>
 </resources>

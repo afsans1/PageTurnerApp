@@ -1,0 +1,41 @@
+package com.example.mobile_dev_project.data
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.mobile_dev_project.data.repository.FileRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
+
+    // Using StateFlow instead of LiveData
+    private val _directoryContents = MutableStateFlow<List<String>>(emptyList())
+    val directoryContents: StateFlow<List<String>> = _directoryContents
+
+    // Function to set up file download
+    fun setupDownload(url: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val fileName = url.substringAfterLast("/")
+            val file = repository.createFile("DownloadedFiles", fileName)
+
+            if (repository.downloadFile(url, file)) {
+                updateDirectoryContents("DownloadedFiles")
+            } else {
+                Log.e("DownloadViewModel", "Failed to download file")
+            }
+        }
+    }
+
+    private fun updateDirectoryContents(directoryName: String) {
+        val contents = repository.listDirectoryContents(directoryName)
+        _directoryContents.value = contents
+    }
+
+    fun confirmDeletion(directoryName: String) {
+        repository.deleteDirectoryContents(directoryName)
+        updateDirectoryContents(directoryName)
+    }
+}
