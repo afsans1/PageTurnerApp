@@ -1,7 +1,12 @@
-package com.example.mobile_dev_project.data.repository
+package com.example.mobile_dev_project.data.utils
 
-import java.io.*
+import java.io.BufferedOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.InputStream
 import java.util.zip.ZipFile
+
 /**
  * UnzipUtils class extracts files and sub-directories of a standard zip file to
  * a destination directory.
@@ -11,7 +16,7 @@ object UnzipUtils {
     /**
      * @param zipFilePath
      * @param destDirectory
-     * @throws IOException
+     * @throws java.io.IOException
      */
     @Throws(IOException::class)
     fun unzip(zipFilePath: File, destDirectory: String) {
