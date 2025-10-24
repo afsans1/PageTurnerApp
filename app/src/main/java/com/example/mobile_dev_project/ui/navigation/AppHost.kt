@@ -13,12 +13,13 @@ import com.example.mobile_dev_project.ui.screens.*
 
 @Composable
 fun AppNavHost(
+    downloadViewModel: DownloadViewModel,
     navController: NavHostController,
     widthSizeClass: WindowWidthSizeClass,
     modifier: Modifier) {
 
     val bookViewModel : BookViewModel = viewModel()
-    val downloadViewModel : DownloadViewModel = viewModel()
+
 
     NavHost(
         navController = navController,

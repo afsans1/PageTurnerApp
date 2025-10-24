@@ -7,7 +7,7 @@ import com.example.mobile_dev_project.data.repository.FileRepository
 class AppContainer(app: Application) {
     val fileRepository = FileRepository(app.applicationContext)
 }
-class NetworkAndFileIOApp : Application() {
+class MobileDevProjectApp : Application() {
     // Application container
     lateinit var container: AppContainer
     override fun onCreate() {
