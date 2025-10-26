@@ -30,6 +30,7 @@ fun AppNavHost(
         composable(AppScreen.Home.route) {
             HomeScreen(onNavigate = {
                 navController.navigate(it) },
+                downloadViewModel = downloadViewModel,
                 widthSizeClass = widthSizeClass)
         }
 

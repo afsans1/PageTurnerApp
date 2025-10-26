@@ -27,15 +27,23 @@ import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringArrayResource
+import com.example.mobile_dev_project.data.DownloadViewModel
 
 
 @Composable
 fun HomeScreen(
     onNavigate: (String) -> Unit,
+    downloadViewModel: DownloadViewModel = viewModel(),
     viewModel: BookViewModel = viewModel(),
     widthSizeClass: WindowWidthSizeClass
 ) {
     val books = viewModel.books
+
+    val bookUrls = stringArrayResource(com.example.mobile_dev_project.R.array.books)
+    bookUrls.forEach { url ->
+        downloadViewModel.setupDownload(url)
+    }
 
     val columns = when (widthSizeClass) {
         WindowWidthSizeClass.Compact -> 1

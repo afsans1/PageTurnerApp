@@ -25,7 +25,6 @@ import com.example.mobile_dev_project.ui.navigation.AppScreen
 
 @Composable
 fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Unit, downloadViewModel: DownloadViewModel) {
-    val books = stringArrayResource(com.example.mobile_dev_project.R.array.books)
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -50,10 +49,7 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
             OutputLog()
 
             Button (
-                onClick = {
-                    books.forEach { book ->
-                        downloadViewModel.setupDownload(book)
-                    }}
+                onClick = {}
             ){
                 Text(
                     text= "Download Book",

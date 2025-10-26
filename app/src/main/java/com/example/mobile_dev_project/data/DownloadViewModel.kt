@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import com.example.mobile_dev_project.data.utils.UnzipUtils
 
 class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
 
@@ -23,6 +24,9 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
 
             if (repository.downloadFile(url, file)) {
                 updateDirectoryContents("DownloadedFiles")
+                Log.i("DownloadViewModel", "Downloaded ${url}")
+
+
             } else {
                 Log.e("DownloadViewModel", "Failed to download file")
             }
