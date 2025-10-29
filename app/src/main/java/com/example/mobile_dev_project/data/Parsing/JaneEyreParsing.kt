@@ -1,6 +1,7 @@
 package com.example.mobile_dev_project.data.Parsing;
 
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
 import org.jsoup.select.Elements
 
 //used this https://manserpatrice.medium.com/parse-html-with-jsoup-in-kotlin-69ab7fe4cb28
@@ -11,10 +12,16 @@ public class JaneEyreParsing {
     var body: Elements = doc.select("body")
 //    var chapParagraphs: Elements = doc.select(".chapter > p")
 
-    fun seperateChapter(chapter : Elements){
+    fun populateHtml(chapter: Element?){
         var chapContent: Elements = doc.select("$chapter > *")
         chapContent.forEach { content ->
-            body.appendChild()
+            body.append(content.html())
+        }
+    }
+
+    fun seperateChapters(){
+        chapters.forEach { chapter ->
+            populateHtml(chapter)
         }
     }
 }

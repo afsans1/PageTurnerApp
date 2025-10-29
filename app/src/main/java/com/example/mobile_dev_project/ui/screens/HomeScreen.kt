@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringArrayResource
 import com.example.mobile_dev_project.data.DownloadViewModel
+import com.example.mobile_dev_project.data.Parsing.JaneEyreParsing
+import com.example.mobile_dev_project.data.Parsing.JaneEyreParsing.*
 
 
 @Composable
@@ -38,6 +40,8 @@ fun HomeScreen(
     viewModel: BookViewModel = viewModel(),
     widthSizeClass: WindowWidthSizeClass
 ) {
+    val janeEyreParsing = JaneEyreParsing()
+    janeEyreParsing.seperateChapters();
     val books = viewModel.books
 
     val bookUrls = stringArrayResource(com.example.mobile_dev_project.R.array.books)
