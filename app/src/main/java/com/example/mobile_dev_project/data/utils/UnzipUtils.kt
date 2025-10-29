@@ -6,6 +6,8 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.util.zip.ZipFile
+import android.util.Log
+
 
 /**
  * UnzipUtils class extracts files and sub-directories of a standard zip file to
@@ -21,6 +23,12 @@ object UnzipUtils {
     @Throws(IOException::class)
     fun unzip(zipFilePath: File, destDirectory: String) {
 
+        // Ensure zip file exists b
+        if (!zipFilePath.exists() || !zipFilePath.isFile) {
+            Log.i("UnzipUtils","path is not a valid file: ${zipFilePath.absolutePath}")
+            return
+        }
+
         File(destDirectory).run {
             if (!exists()) {
                 mkdirs()
@@ -35,14 +43,21 @@ object UnzipUtils {
 
 
                     val filePath = destDirectory + File.separator + entry.name
+                    val destFile = File(filePath)
 
                     if (!entry.isDirectory) {
-                        // if the entry is a file, extracts it
+                        // if the entry is a file, extracts it to a parent directory
+                        destFile.parentFile?.let { parent ->
+                            if (!parent.exists()) {
+                                parent.mkdirs()
+                            }
+                        }
+
                         extractFile(input, filePath)
                     } else {
                         // if the entry is a directory, make the directory
                         val dir = File(filePath)
-                        dir.mkdir()
+                        dir.mkdirs()
                     }
 
                 }
