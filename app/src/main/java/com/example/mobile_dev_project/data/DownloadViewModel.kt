@@ -30,7 +30,7 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
                 Log.i("DownloadViewModel", "Downloaded ${url}")
 
                 // Create output directory
-                val outputDir = File(repository.getLocalStorageBooks(), bookTitle)
+                val outputDir = File("${repository.getLocalStorageBooks()}/DownloadedFiles", bookTitle)
                 outputDir.mkdirs()
 
                 // Unzip the file to the output Directory

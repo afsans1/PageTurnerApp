@@ -34,7 +34,7 @@ import com.example.mobile_dev_project.data.DownloadViewModel
 @Composable
 fun HomeScreen(
     onNavigate: (String) -> Unit,
-    downloadViewModel: DownloadViewModel = viewModel(),
+    downloadViewModel: DownloadViewModel? = null,
     viewModel: BookViewModel = viewModel(),
     widthSizeClass: WindowWidthSizeClass
 ) {
@@ -42,7 +42,7 @@ fun HomeScreen(
 
     val bookUrls = stringArrayResource(com.example.mobile_dev_project.R.array.books)
     bookUrls.forEach { url ->
-        downloadViewModel.setupDownload(url)
+        downloadViewModel?.setupDownload(url)
     }
 
     val columns = when (widthSizeClass) {
@@ -203,6 +203,7 @@ fun HomeScreenPreview() {
     MobileDevProjectTheme {
         HomeScreen(
             onNavigate = {},
+            downloadViewModel = null,
             widthSizeClass = WindowWidthSizeClass.Compact)
     }
 }
