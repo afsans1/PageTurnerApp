@@ -130,7 +130,9 @@ class HomeScreenKtTest {
                 composable(DOWNLOAD) {
                     DownloadBookScreen(
                         mockViewModel,
-                        onNavigate = {})
+                        onNavigate = {},
+                        downloadViewModel = TODO()
+                    )
                 }
             }
         }
