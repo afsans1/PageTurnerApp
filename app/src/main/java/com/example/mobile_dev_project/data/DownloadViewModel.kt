@@ -27,15 +27,9 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
 
             if (repository.downloadFile(url, file)) {
                 updateDirectoryContents("DownloadedFiles")
-                Log.i("DownloadViewModel", "Downloaded ${url}")
+                Log.i("DownloadViewModel", "Downloaded $url")
 
-                // Create output directory
-                val outputDir = File("${repository.getLocalStorageBooks()}/DownloadedFiles", bookTitle)
-                outputDir.mkdirs()
-
-                // Unzip the file to the output Directory
-                Log.i("DownloadViewModel", "Unzipping to ${outputDir.absolutePath}")
-                UnzipUtils.unzip(file, outputDir.absolutePath)
+                unzipFolders(file, bookTitle)
             } else {
                 Log.e("DownloadViewModel", "Failed to download file")
             }
@@ -45,6 +39,19 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
     private fun updateDirectoryContents(directoryName: String) {
         val contents = repository.listDirectoryContents(directoryName)
         _directoryContents.value = contents
+    }
+
+    fun unzipFolders(file: File, bookTitle: String){
+        // Create output directory
+        val outputDir = File("${repository.getLocalStorageBooks()}/DownloadedFiles", bookTitle)
+        outputDir.mkdirs()
+
+        // Unzip the file to the output Directory
+        Log.i("DownloadViewModel", "Unzipping to ${outputDir.absolutePath}")
+        UnzipUtils.unzip(file, outputDir.absolutePath)
+
+        // delete the zip file
+        file.delete()
     }
 
     fun confirmDeletion(directoryName: String) {
