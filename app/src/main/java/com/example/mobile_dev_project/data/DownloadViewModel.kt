@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import java.io.File
 import com.example.mobile_dev_project.data.utils.UnzipUtils
 
 class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
@@ -20,13 +21,21 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
     fun setupDownload(url: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val fileName = url.substringAfterLast("/")
+            val bookTitle = fileName.removeSuffix(".zip")
+
             val file = repository.createFile("DownloadedFiles", fileName)
 
             if (repository.downloadFile(url, file)) {
                 updateDirectoryContents("DownloadedFiles")
                 Log.i("DownloadViewModel", "Downloaded ${url}")
 
+                // Create output directory
+                val outputDir = File(repository.getLocalStorageBooks(), bookTitle)
+                outputDir.mkdirs()
 
+                // Unzip the file to the output Directory
+                Log.i("DownloadViewModel", "Unzipping to ${outputDir.absolutePath}")
+                UnzipUtils.unzip(file, outputDir.absolutePath)
             } else {
                 Log.e("DownloadViewModel", "Failed to download file")
             }
