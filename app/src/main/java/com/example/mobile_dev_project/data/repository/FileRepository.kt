@@ -2,6 +2,7 @@ package com.example.mobile_dev_project.data.repository
 
 import android.content.Context
 import android.os.Environment
+import com.example.mobile_dev_project.data.utils.UnzipUtils
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -42,6 +43,10 @@ class FileRepository(private val context: Context) {
             e.printStackTrace()
             false
         }
+    }
+
+    fun getLocalStorageBooks(): String{
+        return context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS).toString()
     }
 
     private fun copyStream(input: InputStream, output: FileOutputStream) {
