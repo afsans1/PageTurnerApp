@@ -25,6 +25,12 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
 
             val file = repository.createFile("DownloadedFiles", fileName)
 
+            // Return if the file already exists
+            if (File("${repository.getLocalStorageBooks()}/DownloadedFiles/$bookTitle").exists()){
+                Log.d("DownloadViewModel", "$bookTitle download skipped - already in storage")
+                return@launch
+            }
+
             if (repository.downloadFile(url, file)) {
                 updateDirectoryContents("DownloadedFiles")
                 Log.i("DownloadViewModel", "Downloaded $url")
