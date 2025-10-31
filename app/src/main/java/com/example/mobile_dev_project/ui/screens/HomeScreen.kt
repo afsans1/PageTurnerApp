@@ -4,9 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,7 +28,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringArrayResource
 import com.example.mobile_dev_project.data.DownloadViewModel
 
-
 @Composable
 fun HomeScreen(
     onNavigate: (String) -> Unit,
@@ -40,9 +37,10 @@ fun HomeScreen(
 ) {
     val books = viewModel.books
 
-    val bookUrls = stringArrayResource(com.example.mobile_dev_project.R.array.books)
-    bookUrls.forEach { url ->
-        downloadViewModel?.setupDownload(url)
+    val bookUrls = stringArrayResource(R.array.books)
+    val bookTitles= stringArrayResource(R.array.book_titles)
+    bookUrls.forEachIndexed { index, url ->
+        downloadViewModel?.setupDownload(url, bookTitles[index])
     }
 
     val columns = when (widthSizeClass) {

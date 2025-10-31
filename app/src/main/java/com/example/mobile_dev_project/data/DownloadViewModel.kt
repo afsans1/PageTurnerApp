@@ -18,16 +18,20 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
     val directoryContents: StateFlow<List<String>> = _directoryContents
 
     // Function to set up file download
-    fun setupDownload(url: String) {
+    fun setupDownload(url: String, bookTitle: String? = null) {
+        var title = bookTitle
         viewModelScope.launch(Dispatchers.IO) {
             val fileName = url.substringAfterLast("/")
-            val bookTitle = fileName.removeSuffix(".zip")
+
+            if (title === null) {
+                title = fileName.removeSuffix(".zip")
+            }
 
             val file = repository.createFile("DownloadedFiles", fileName)
 
             // Return if the file already exists
-            if (File("${repository.getLocalStorageBooks()}/DownloadedFiles/$bookTitle").exists()){
-                Log.d("DownloadViewModel", "$bookTitle download skipped - already in storage")
+            if (File("${repository.getLocalStorageBooks()}/DownloadedFiles/$title").exists()){
+                Log.d("DownloadViewModel", "$title download skipped - already in storage")
                 return@launch
             }
 
@@ -35,9 +39,9 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
                 updateDirectoryContents("DownloadedFiles")
                 Log.i("DownloadViewModel", "Downloaded $url")
 
-                unzipFolders(file, bookTitle)
+                unzipFolders(file, title)
             } else {
-                Log.e("DownloadViewModel", "Failed to download file")
+                Log.e("DownloadViewModel", "Failed to download file: ${url} - ${title}")
             }
         }
     }
