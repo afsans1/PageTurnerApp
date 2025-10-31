@@ -5,7 +5,8 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "page")
 data class Page(
-    @PrimaryKey val chapter: String,
+    @PrimaryKey(autoGenerate = true) val pageId: Int = 0,
+    val chapterId: Int, // FK referencing Chapter.chapterId
     val text: String,
     val images: String
 )
