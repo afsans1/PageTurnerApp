@@ -10,4 +10,9 @@
         <item>https://www.gutenberg.org/cache/epub/1260/pg1260-h.zip</item>
         <item>https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip</item>
     </string-array>
+    <string-array name="book_titles">
+        <item>LinearAlgebra</item>
+        <item>JaneEyre</item>
+        <item>PrideAndPrejudice</item>
+    </string-array>
 </resources>
