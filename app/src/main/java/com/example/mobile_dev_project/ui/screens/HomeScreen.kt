@@ -25,12 +25,18 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringArrayResource
 import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.data.Parsing.JaneEyreParsing
 import com.example.mobile_dev_project.data.Parsing.JaneEyreParsing.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import android.util.Log
+
 
 
 @Composable
@@ -40,8 +46,20 @@ fun HomeScreen(
     viewModel: BookViewModel = viewModel(),
     widthSizeClass: WindowWidthSizeClass
 ) {
-    val janeEyreParsing = JaneEyreParsing()
-    janeEyreParsing.seperateChapters();
+    val coroutineScope = rememberCoroutineScope()
+    LaunchedEffect(Unit){
+        coroutineScope.launch(Dispatchers.IO) {
+            val janeEyreParser = JaneEyreParsing()
+            janeEyreParser.seperateChapters();
+            janeEyreParser.chapterList.forEach { chapter ->
+                Log.d("JaneEyreParser","Title: ${chapter.title}")
+                Log.d("JaneEyreParser","Content Preview: ${chapter.content.take(200)}")
+                Log.d("JaneEyreParser", "------")
+            }
+        }
+    }
+
+
     val books = viewModel.books
 
     val bookUrls = stringArrayResource(com.example.mobile_dev_project.R.array.books)
