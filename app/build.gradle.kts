@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.kapt)
     id("dagger.hilt.android.plugin")
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -21,6 +22,12 @@ android {
         versionName = "1.0"
         testInstrumentationRunner = "com.example.mobile_dev_project.HiltTestRunner"
     }
+
+    ksp {
+        arg("room.schemaLocation", "$projectDir/schemas")
+        arg("room.expandProjection", "true")
+    }
+
 
     buildTypes {
         release {
@@ -60,6 +67,14 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.hilt.android)
+
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    implementation("androidx.compose.foundation:foundation-layout-android:1.9.4")
+    annotationProcessor("androidx.room:room-compiler:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+
     testImplementation(libs.junit.jupiter)
     kapt(libs.hilt.android.compiler)
     kapt(libs.androidx.hilt.compiler)
