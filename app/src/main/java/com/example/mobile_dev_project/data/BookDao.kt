@@ -1,0 +1,14 @@
+package com.example.mobile_dev_project.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+
+@Dao
+interface BookDao {
+    @Insert
+    suspend fun insertBook(book: Book)
+
+    @Query("SELECT * FROM book")
+    suspend fun getAllBooks(): List<Book>
+}
