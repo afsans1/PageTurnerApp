@@ -8,15 +8,18 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.mobile_dev_project.data.BookViewModel
+import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.screens.*
 
 @Composable
 fun AppNavHost(
+    downloadViewModel: DownloadViewModel,
     navController: NavHostController,
     widthSizeClass: WindowWidthSizeClass,
     modifier: Modifier) {
 
     val bookViewModel : BookViewModel = viewModel()
+
 
     NavHost(
         navController = navController,
@@ -27,11 +30,12 @@ fun AppNavHost(
         composable(AppScreen.Home.route) {
             HomeScreen(onNavigate = {
                 navController.navigate(it) },
+                downloadViewModel = downloadViewModel,
                 widthSizeClass = widthSizeClass)
         }
 
         composable(AppScreen.DownloadBook.route) {
-            DownloadBookScreen(bookViewModel, onNavigate = { navController.navigate(it) })
+            DownloadBookScreen(bookViewModel, onNavigate = { navController.navigate(it) }, downloadViewModel)
         }
 
         composable(AppScreen.Reading.route) {

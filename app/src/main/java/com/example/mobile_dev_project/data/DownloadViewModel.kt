@@ -1,0 +1,71 @@
+package com.example.mobile_dev_project.data
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.mobile_dev_project.data.repository.FileRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import java.io.File
+import com.example.mobile_dev_project.data.utils.UnzipUtils
+
+class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
+
+    // Using StateFlow instead of LiveData
+    private val _directoryContents = MutableStateFlow<List<String>>(emptyList())
+    val directoryContents: StateFlow<List<String>> = _directoryContents
+
+    // Function to set up file download
+    fun setupDownload(url: String, bookTitle: String? = null) {
+        var title = bookTitle
+        viewModelScope.launch(Dispatchers.IO) {
+            val fileName = url.substringAfterLast("/")
+
+            if (title === null) {
+                title = fileName.removeSuffix(".zip")
+            }
+
+            val file = repository.createFile("DownloadedFiles", fileName)
+
+            // Return if the file already exists
+            if (File("${repository.getLocalStorageBooks()}/DownloadedFiles/$title").exists()){
+                Log.d("DownloadViewModel", "$title download skipped - already in storage")
+                return@launch
+            }
+
+            if (repository.downloadFile(url, file)) {
+                updateDirectoryContents("DownloadedFiles")
+                Log.i("DownloadViewModel", "Downloaded $url")
+
+                unzipFolders(file, title)
+            } else {
+                Log.e("DownloadViewModel", "Failed to download file: ${url} - ${title}")
+            }
+        }
+    }
+
+    private fun updateDirectoryContents(directoryName: String) {
+        val contents = repository.listDirectoryContents(directoryName)
+        _directoryContents.value = contents
+    }
+
+    fun unzipFolders(file: File, bookTitle: String){
+        // Create output directory
+        val outputDir = File("${repository.getLocalStorageBooks()}/DownloadedFiles", bookTitle)
+        outputDir.mkdirs()
+
+        // Unzip the file to the output Directory
+        Log.i("DownloadViewModel", "Unzipping to ${outputDir.absolutePath}")
+        UnzipUtils.unzip(file, outputDir.absolutePath)
+
+        // delete the zip file
+        file.delete()
+    }
+
+    fun confirmDeletion(directoryName: String) {
+        repository.deleteDirectoryContents(directoryName)
+        updateDirectoryContents(directoryName)
+    }
+}
