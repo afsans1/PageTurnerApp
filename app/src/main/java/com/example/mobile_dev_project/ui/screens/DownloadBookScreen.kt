@@ -15,14 +15,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.BookViewModel
+import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 
 @Composable
-fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Unit) {
+fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Unit, downloadViewModel: DownloadViewModel) {
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -47,7 +49,7 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
             OutputLog()
 
             Button (
-                onClick = { /** use view model to download book **/ }
+                onClick = {}
             ){
                 Text(
                     text= "Download Book",
