@@ -10,16 +10,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.compose.rememberNavController
-import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.navigation.AppNavHost
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
-import com.example.mobile_dev_project.ui.MobileDevProjectApp
-
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
@@ -31,20 +24,8 @@ class MainActivity : ComponentActivity() {
                 val windowSizeClass = calculateWindowSizeClass(this).widthSizeClass
                 val navController = rememberNavController()
 
-                val downloadViewModel: DownloadViewModel = viewModel(
-                    factory = viewModelFactory {
-                        initializer {
-                            val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as MobileDevProjectApp
-                            // Get repository object from application container
-                            val repository = app.container.fileRepository
-                            DownloadViewModel(repository)
-                        }
-                    }
-                )
-
                 AppNavHost(
                     navController = navController,
-                    downloadViewModel = downloadViewModel,
                     modifier = Modifier.fillMaxSize(),
                     widthSizeClass = windowSizeClass
                 )
