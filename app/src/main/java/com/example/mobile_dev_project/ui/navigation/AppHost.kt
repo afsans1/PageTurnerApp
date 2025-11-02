@@ -54,6 +54,7 @@ fun AppNavHost(
             HomeScreen(onNavigate = {
                 navController.navigate(it) },
                 bookViewModel = bookViewModel,
+                downloadViewModel = downloadViewModel,
                 widthSizeClass = widthSizeClass)
         }
 
