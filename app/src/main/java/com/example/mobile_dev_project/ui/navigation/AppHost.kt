@@ -53,6 +53,7 @@ fun AppNavHost(
         composable(AppScreen.Home.route) {
             HomeScreen(onNavigate = {
                 navController.navigate(it) },
+                bookViewModel = bookViewModel,
                 widthSizeClass = widthSizeClass)
         }
 
