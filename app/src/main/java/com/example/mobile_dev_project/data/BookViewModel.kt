@@ -7,10 +7,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mobile_dev_project.R
 import kotlinx.coroutines.launch
+import javax.inject.Inject
+import dagger.hilt.android.lifecycle.HiltViewModel
 
 /** A basic view model to store books
  * It has no parameters for simplicity, but some may be added later. **/
-class BookViewModel(private val repository: BookRepository) : ViewModel() {
+@HiltViewModel
+class BookViewModel @Inject constructor(
+    private val repository: BookRepository
+    ) : ViewModel() {
+
     var books by mutableStateOf(listOf<Book>())
         private set
 
@@ -26,7 +32,8 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
 
     fun addBook(newBook: Book){
         viewModelScope.launch {
-            books = repository.getAllBooks()
+            repository.insertBook(newBook)
+            loadBooks()
         }
     }
 

@@ -3,6 +3,7 @@ package com.example.mobile_dev_project.ui.navigation
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -18,7 +19,7 @@ fun AppNavHost(
     widthSizeClass: WindowWidthSizeClass,
     modifier: Modifier) {
 
-    val bookViewModel : BookViewModel = viewModel()
+    val bookViewModel : BookViewModel = hiltViewModel()
 
 
     NavHost(
