@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mobile_dev_project.data.repository.FileRepository
+import com.example.mobile_dev_project.data.utils.ParseUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +21,7 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
     // Function to set up file download
     fun setupDownload(url: String, bookTitle: String? = null) {
         var title = bookTitle
+
         viewModelScope.launch(Dispatchers.IO) {
             val fileName = url.substringAfterLast("/")
 
@@ -39,7 +41,13 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
                 updateDirectoryContents("DownloadedFiles")
                 Log.i("DownloadViewModel", "Downloaded $url")
 
-                unzipFolders(file, title)
+                // Create output directory
+                var outputDir = File("${repository.getLocalStorageBooks()}/DownloadedFiles", bookTitle)
+                outputDir.mkdirs()
+
+                unzipFolders(file, outputDir)
+
+
             } else {
                 Log.e("DownloadViewModel", "Failed to download file: ${url} - ${title}")
             }
@@ -51,17 +59,14 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
         _directoryContents.value = contents
     }
 
-    fun unzipFolders(file: File, bookTitle: String){
-        // Create output directory
-        val outputDir = File("${repository.getLocalStorageBooks()}/DownloadedFiles", bookTitle)
-        outputDir.mkdirs()
-
+    fun unzipFolders(file: File, outputDir: File){
         // Unzip the file to the output Directory
         Log.i("DownloadViewModel", "Unzipping to ${outputDir.absolutePath}")
         UnzipUtils.unzip(file, outputDir.absolutePath)
 
         // delete the zip file
         file.delete()
+
     }
 
     fun confirmDeletion(directoryName: String) {
