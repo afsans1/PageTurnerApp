@@ -3,7 +3,6 @@ package com.example.mobile_dev_project.data.utils
 
 import android.util.Log
 import com.example.mobile_dev_project.data.Book
-import com.example.mobile_dev_project.data.Chapter
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -22,8 +21,8 @@ object ParseUtils {
 
         Log.d("ParseUtils", "Created doc: ${file.name}")
 
-        // add book to database
-        var newBook = getBookInfo(doc, directoryUrl)
+//        // need to figure out how to get this info to the database!
+//        var newBook = getBookInfo(doc, directoryUrl)
 
         // Get chapter headers
         val chapterHeaders = doc.select("h2")
@@ -32,7 +31,7 @@ object ParseUtils {
         chapterHeaders.forEach { header ->
             val chapterTitle = header.text()
 
-            val chapterContent = getChapterContent(chapterTitle, header)
+            val chapterContent = getChapterContent(header)
 
             // Create chapter directory
             val chapterDirectory = File("$directoryUrl/chapters/")
@@ -45,8 +44,6 @@ object ParseUtils {
             newHtmlFile.appendText(chapterContent)
 
             Log.d("ParseUtils", "Created chapter file: ${newHtmlFile.name}")
-
-
         }
 
     }
@@ -71,7 +68,7 @@ object ParseUtils {
      * Returns the chapter content for each Element that is after the header
      * until it reaches another chapter header. It then returns the chapter
      */
-    fun getChapterContent(title: String, header: Element, ): String{
+    fun getChapterContent(header: Element, ): String{
         var chapterContent = ""
 
         header.nextElementSiblings().forEach { sibling ->
