@@ -9,4 +9,8 @@ class BookRepository(private val bookDao: BookDao) {
     suspend fun getAllBooks(): List<Book> {
         return bookDao.getAllBooks()
     }
+
+    suspend fun getBookById(id: Int): Book? {
+        return bookDao.getBookById(id)
+    }
 }
