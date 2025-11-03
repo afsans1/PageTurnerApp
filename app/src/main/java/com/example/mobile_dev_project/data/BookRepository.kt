@@ -1,12 +1,18 @@
 package com.example.mobile_dev_project.data
 
-class BookRepository(private val bookDao: BookDao) {
+import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+
+class BookRepository @Inject constructor(
+    private val bookDao: BookDao
+) {
+    val allBooks: Flow<List<Book>> = bookDao.getAllBooks()
 
     suspend fun insertBook(book: Book) {
         bookDao.insertBook(book)
     }
 
-    suspend fun getAllBooks(): List<Book> {
+    suspend fun getAllBooks(): Flow<List<Book>> {
         return bookDao.getAllBooks()
     }
 

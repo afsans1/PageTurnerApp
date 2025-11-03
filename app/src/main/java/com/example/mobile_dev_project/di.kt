@@ -2,7 +2,7 @@ package com.example.mobile_dev_project
 
 import android.content.Context
 import androidx.room.Room
-import com.example.mobile_dev_project.data.AppDatabase
+import com.example.mobile_dev_project.data.BookRoomDatabase
 import com.example.mobile_dev_project.data.BookDao
 import com.example.mobile_dev_project.data.BookRepository
 import dagger.Module
@@ -27,13 +27,13 @@ object DatabaseModule {
 //    }
     @Provides
     @Singleton
-fun provideBookRoomDatabase(@ApplicationContext context: Context):
-        BookRoomDatabase {
-    return BookRoomDatabase.getInstance(context)
-}
+    fun provideBookRoomDatabase(@ApplicationContext context: Context):
+            BookRoomDatabase {
+        return BookRoomDatabase.getInstance(context)
+    }
 
     @Provides
-    fun provideBookDao(database: AppDatabase): BookDao = database.bookDao()
+    fun provideBookDao(database: BookRoomDatabase): BookDao = database.bookDao()
 
     @Provides
     fun provideBookRepository(bookDao: BookDao): BookRepository = BookRepository(bookDao)

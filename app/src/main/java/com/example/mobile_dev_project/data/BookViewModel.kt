@@ -9,6 +9,10 @@ import com.example.mobile_dev_project.R
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 
 /** A basic view model to store books
  * It has no parameters for simplicity, but some may be added later. **/
@@ -16,24 +20,20 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 class BookViewModel @Inject constructor(
     private val repository: BookRepository
     ) : ViewModel() {
-
-    var books by mutableStateOf(listOf<Book>())
-        private set
-
-    private fun loadBooks() {
-        viewModelScope.launch {
-            books = repository.getAllBooks()
-        }
-    }
+        private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
+        val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
 
     init {
-        loadBooks()
+        viewModelScope.launch {
+            repository.allBooks.collect { allBooks ->
+                _allBooks.value = allBooks
+            }
+        }
     }
 
     fun addBook(newBook: Book){
         viewModelScope.launch {
             repository.insertBook(newBook)
-            loadBooks()
         }
     }
 
