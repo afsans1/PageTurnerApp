@@ -15,30 +15,40 @@ import java.util.Date
  */
 object ParseUtils {
 
-    fun parseFileForBook(file: File, directoryUrl: String): Book{
+    fun parseFile(file: File, directoryUrl: String){
         // Used jsoup docs to figure out how to parse a html file
         // https://jsoup.org/cookbook/input/load-document-from-file
         val doc = Jsoup.parse(file, "UTF-8")
 
         Log.d("ParseUtils", "Created doc: ${file.name}")
 
-        return getBookInfo(doc, directoryUrl)
-    }
+        // add book to database
+        var newBook = getBookInfo(doc, directoryUrl)
 
-    fun parseFileForChapters(file: File, directoryUrl: String): MutableList<Chapter>{
-        val doc = Jsoup.parse(file, "UTF-8")
         // Get chapter headers
-        val chapterHeaders = doc.select(".chapter")
-        val newChapters: MutableList<Chapter> = mutableListOf()
+        val chapterHeaders = doc.select("h2")
 
         // For each header, we need to get the siblings after it
         chapterHeaders.forEach { header ->
             val chapterTitle = header.text()
 
-            // get chapter content and add new Chapter object to list
-            val newChapter = getChapterContent(chapterTitle, header)
-            newChapters.add(newChapter)
+            val chapterContent = getChapterContent(chapterTitle, header)
+
+            // Create chapter directory
+            val chapterDirectory = File("$directoryUrl/chapters/")
+            chapterDirectory.mkdir()
+
+            // write to file and save it under chapters directory
+            val newHtmlFile = File("$directoryUrl/chapters/", "${chapterTitle}.html")
+            newHtmlFile.createNewFile()
+
+            newHtmlFile.appendText(chapterContent)
+
+            Log.d("ParseUtils", "Created chapter file: ${newHtmlFile.name}")
+
+
         }
+
     }
 
     fun getBookInfo(doc: Document, directoryUrl: String): Book{
@@ -61,13 +71,13 @@ object ParseUtils {
      * Returns the chapter content for each Element that is after the header
      * until it reaches another chapter header. It then returns the chapter
      */
-    fun getChapterContent(title: String, header: Element, ): Chapter{
+    fun getChapterContent(title: String, header: Element, ): String{
         var chapterContent = ""
 
         header.nextElementSiblings().forEach { sibling ->
 
             // only return once you reach another chapter header
-            if (sibling.id() == "chapter"){
+            if (sibling.tagName() == "h2"){
                 // researched how to return within for each:
                 // https://kotlinlang.org/docs/returns.html
                 return@forEach
@@ -77,6 +87,6 @@ object ParseUtils {
 
 
         }
-        return Chapter(0, 0, title, chapterContent)
+        return chapterContent
     }
 }

@@ -67,6 +67,14 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
         // delete the zip file
         file.delete()
 
+        // parse the file
+        outputDir.listFiles()?.forEach { outputFile ->
+            if (outputFile.extension == "html"){
+                ParseUtils.parseFile(outputFile, outputDir.absolutePath)
+            }
+        }
+
+
     }
 
     fun confirmDeletion(directoryName: String) {
