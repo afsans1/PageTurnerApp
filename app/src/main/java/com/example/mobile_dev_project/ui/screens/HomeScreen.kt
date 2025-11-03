@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -27,15 +28,23 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringArrayResource
 import com.example.mobile_dev_project.data.DownloadViewModel
+import java.util.Date
 
 @Composable
 fun HomeScreen(
     onNavigate: (String) -> Unit,
     downloadViewModel: DownloadViewModel? = null,
-    viewModel: BookViewModel = viewModel(),
+    bookViewModel: BookViewModel? = null,
     widthSizeClass: WindowWidthSizeClass
 ) {
-    val books = viewModel.books
+    var books: List<Book> = listOf(
+        Book(2032, "test", "test", "test", Date().toString())
+    )
+
+    if (bookViewModel != null){
+        Log.i("HomeScreen", "Books are being initialized...")
+        books = bookViewModel.books
+    }
 
     val bookUrls = stringArrayResource(R.array.books)
     val bookTitles= stringArrayResource(R.array.book_titles)
@@ -139,6 +148,7 @@ fun HomeScreen(
         }
     }
 }
+
 
 @Composable
 fun BookRow(book: Book, onClick: () -> Unit) {
