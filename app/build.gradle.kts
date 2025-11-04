@@ -77,7 +77,7 @@ dependencies {
 
     implementation("com.google.dagger:dagger-android-support:2.42")
     implementation("com.google.dagger:hilt-android:2.42")
-    ksp("com.google.dagger:hilt-compiler:2.57.1")
+//    ksp("com.google.dagger:hilt-compiler:2.57.1")
 
     testImplementation(libs.junit.jupiter)
     kapt(libs.hilt.android.compiler)
