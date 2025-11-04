@@ -14,13 +14,13 @@ public class JaneEyreParsing {
 
 
     fun populateHtml(chapter: Element) {
-        //Gets the content of the chapter if there is one
+        //Gets the title of the chapter if there is one
         val title = chapter.select("h2, h3").first()?.text() ?: "Untitled Chapter"
         //https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/-string-builder/
         val contentBuilder = StringBuilder()
 
         chapter.children().forEach { content ->
-            //populating the string builder which each html element
+            //populating the string builder which each html element on a new line
             contentBuilder.append(content.text()).append("\n")
         }
 
