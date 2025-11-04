@@ -16,8 +16,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.Book
 import com.example.mobile_dev_project.data.BookViewModel
@@ -34,7 +32,6 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.mobile_dev_project.data.DownloadViewModel
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.count
 
 @Composable
 fun HomeScreen(
@@ -56,12 +53,14 @@ fun HomeScreen(
 
         }
         // Collect the downloaded book and chapters
+        // Used lecture on Kotlin Flow as well as this documentation:
+        // https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/collect-latest.html
         downloadViewModel?.downloadedBook?.collectLatest { downloadedBook ->
             downloadedBook?.let { book ->
                 val chapters = downloadViewModel.downloadedChapters.value
                 if (chapters.isNotEmpty()) {
                     // Save to the database
-                    Log.i("HomeScreen", "Adding to database: ${book.title}")
+                    Log.i("HomeScreen", "Adding to database: ${book.id} - ${book.title} - ${book.author} - ${book.url} - ${book.lastAccessed}")
                     viewModel.addBook(book)
 
                     // Clear so that there are no duplicates added
