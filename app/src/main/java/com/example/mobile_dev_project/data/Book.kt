@@ -5,11 +5,9 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "book")
 data class Book(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    @PrimaryKey(autoGenerate = true) val id: Int,
     val title: String,
     val author: String,
-    val url: String,
+    val url: String, // url to local storage storing the chapters.
     val lastAccessed: String
-    // Still unsure what to do with the cover image
-    // val coverImage: String
 )

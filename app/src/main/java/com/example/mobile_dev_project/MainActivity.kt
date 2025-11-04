@@ -19,8 +19,9 @@ import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.navigation.AppNavHost
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.MobileDevProjectApp
+import dagger.hilt.android.AndroidEntryPoint
 
-
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
