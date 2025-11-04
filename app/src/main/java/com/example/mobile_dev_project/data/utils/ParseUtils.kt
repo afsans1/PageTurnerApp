@@ -5,7 +5,6 @@ import android.util.Log
 import com.example.mobile_dev_project.data.Book
 import com.example.mobile_dev_project.data.Chapter
 import org.jsoup.Jsoup
-import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.io.File
 import java.util.Date
@@ -43,7 +42,7 @@ object ParseUtils {
 
             Log.d("ParseUtils", "Created chapter file: ${newHtmlFile.name}")
 
-            Chapter(0, 0, chapterTitle, "")
+            Chapter(1,chapterTitle, index, chapterDirectory.absolutePath, "")
         }
         return chapters
 

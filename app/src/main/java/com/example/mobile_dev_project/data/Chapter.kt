@@ -5,7 +5,7 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "chapter")
 data class Chapter (
-    @PrimaryKey(autoGenerate = true) val chapterId: Int = 0,
+    @PrimaryKey(autoGenerate = true) val chapterId: Int,
     val title: String,
     val order: Int, // Maybe the order of chapter of the book? so Chapter No.?
     val url: String, // Url to Local Storage for the chapter
