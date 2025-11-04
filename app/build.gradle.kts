@@ -75,6 +75,10 @@ dependencies {
     ksp("androidx.room:room-compiler:2.6.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
 
+    implementation("com.google.dagger:dagger-android-support:2.42")
+    implementation("com.google.dagger:hilt-android:2.42")
+    ksp("com.google.dagger:hilt-compiler:2.57.1")
+
     testImplementation(libs.junit.jupiter)
     kapt(libs.hilt.android.compiler)
     kapt(libs.androidx.hilt.compiler)
