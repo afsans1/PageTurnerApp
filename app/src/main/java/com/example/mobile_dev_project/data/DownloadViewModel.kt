@@ -65,6 +65,12 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
         _directoryContents.value = contents
     }
 
+    fun clearDownload(){
+        // reset downloadedBook and downloadChapter
+        downloadedBook.value = null
+        downloadedChapters.value = emptyList()
+    }
+
     fun unzipFolders(file: File, outputDir: File){
         // Unzip the file to the output Directory
         Log.i("DownloadViewModel", "Unzipping to ${outputDir.absolutePath}")
