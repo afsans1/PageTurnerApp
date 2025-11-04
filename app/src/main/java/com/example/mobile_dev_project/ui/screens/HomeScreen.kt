@@ -46,20 +46,6 @@ fun HomeScreen(
     viewModel: BookViewModel = viewModel(),
     widthSizeClass: WindowWidthSizeClass
 ) {
-    val coroutineScope = rememberCoroutineScope()
-    LaunchedEffect(Unit){
-        coroutineScope.launch(Dispatchers.IO) {
-            val janeEyreParser = JaneEyreParsing()
-            janeEyreParser.seperateChapters();
-            janeEyreParser.chapterList.forEach { chapter ->
-                Log.d("JaneEyreParser","Title: ${chapter.title}")
-                Log.d("JaneEyreParser","Content Preview: ${chapter.content.take(200)}")
-                Log.d("JaneEyreParser", "------")
-            }
-        }
-    }
-
-
     val books = viewModel.books
 
     val bookUrls = stringArrayResource(com.example.mobile_dev_project.R.array.books)

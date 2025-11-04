@@ -77,4 +77,5 @@ dependencies {
     kaptAndroidTest("com.google.dagger:hilt-android-compiler:2.52")
     implementation(libs.okhttp.v4110)
     implementation("org.jsoup:jsoup:1.14.3")
+    implementation("androidx.webkit:webkit:1.8.0")
 }
