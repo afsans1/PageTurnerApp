@@ -26,16 +26,18 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringArrayResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.mobile_dev_project.data.DownloadViewModel
+import kotlinx.coroutines.flow.count
 
 @Composable
 fun HomeScreen(
     onNavigate: (String) -> Unit,
     downloadViewModel: DownloadViewModel? = null,
-    viewModel: BookViewModel = viewModel(),
+    viewModel: BookViewModel = hiltViewModel(),
     widthSizeClass: WindowWidthSizeClass
 ) {
-    val books = viewModel.books
+    val books = viewModel.allBooks
 
     val bookUrls = stringArrayResource(R.array.books)
     val bookTitles= stringArrayResource(R.array.book_titles)
@@ -116,7 +118,7 @@ fun HomeScreen(
                         dimensionResource(id = R.dimen.spacer_12)
                     )
                 ) {
-                    items(books) { book ->
+                    items(books.value) { book ->
                         BookRow(book = book) {
                             onNavigate(AppScreen.Search.route)
                         }
