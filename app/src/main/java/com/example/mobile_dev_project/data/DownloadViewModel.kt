@@ -18,6 +18,12 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
     private val _directoryContents = MutableStateFlow<List<String>>(emptyList())
     val directoryContents: StateFlow<List<String>> = _directoryContents
 
+    private val _downloadedBook = MutableStateFlow<Book?>(null)
+    val downloadedBook = _downloadedBook
+
+    private val _downloadedChapters = MutableStateFlow<List<Chapter>>(emptyList())
+    val downloadedChapters = _downloadedChapters
+
     // Function to set up file download
     fun download(url: String, bookTitle: String? = null) {
         var title = bookTitle
@@ -70,8 +76,9 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
         // parse the file
         outputDir.listFiles()?.forEach { outputFile ->
             if (outputFile.extension == "html"){
-                ParseUtils.parseFile(outputFile, outputDir.absolutePath)
-                ParseUtils.getBookInfo(outputFile, outputDir.absolutePath)
+                // Set the value of the mutable state flow vars
+                downloadedChapters.value = ParseUtils.parseFile(outputFile, outputDir.absolutePath)
+                downloadedBook.value = ParseUtils.getBookInfo(outputFile, outputDir.absolutePath)
             }
         }
 
