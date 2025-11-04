@@ -21,9 +21,6 @@ object ParseUtils {
 
         Log.d("ParseUtils", "Created doc: ${file.name}")
 
-//        // need to figure out how to get this info to the database!
-//        var newBook = getBookInfo(doc, directoryUrl)
-
         // Get chapter headers
         val chapterHeaders = doc.select("h2")
 
@@ -81,7 +78,6 @@ object ParseUtils {
             }
 
             chapterContent += sibling.html()
-
 
         }
         return chapterContent

@@ -40,7 +40,7 @@ fun HomeScreen(
     val bookUrls = stringArrayResource(R.array.books)
     val bookTitles= stringArrayResource(R.array.book_titles)
     bookUrls.forEachIndexed { index, url ->
-        downloadViewModel?.setupDownload(url, bookTitles[index])
+        downloadViewModel?.download(url, bookTitles[index])
     }
 
     val columns = when (widthSizeClass) {

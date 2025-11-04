@@ -19,7 +19,7 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
     val directoryContents: StateFlow<List<String>> = _directoryContents
 
     // Function to set up file download
-    fun setupDownload(url: String, bookTitle: String? = null) {
+    fun download(url: String, bookTitle: String? = null) {
         var title = bookTitle
 
         viewModelScope.launch(Dispatchers.IO) {
