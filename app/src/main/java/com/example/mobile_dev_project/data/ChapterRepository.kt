@@ -6,7 +6,7 @@ class ChapterRepository(private val chapterDao: ChapterDao) {
         chapterDao.insertChapter(chapter)
     }
 
-    suspend fun getChaptersForBook(bookId: Int): List<Chapter> {
-        return chapterDao.getChaptersForBook(bookId)
+    suspend fun getChaptersForBook(title: String): List<Chapter> {
+        return chapterDao.getChaptersForBook(title)
     }
 }
