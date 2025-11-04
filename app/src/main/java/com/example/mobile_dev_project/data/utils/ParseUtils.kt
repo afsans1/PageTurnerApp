@@ -43,13 +43,15 @@ object ParseUtils {
 
             Log.d("ParseUtils", "Created chapter file: ${newHtmlFile.name}")
 
-            Chapter(0, 0, chapterTitle, index, "")
+            Chapter(0, 0, chapterTitle, "")
         }
         return chapters
 
     }
 
-    fun getBookInfo(doc: Document, directoryUrl: String): Book{
+    fun getBookInfo(file: File, directoryUrl: String): Book{
+
+        val doc = Jsoup.parse(file, "UTF-8")
         // Get book info element and then title + author elements
         val bookInfoElement = doc.selectFirst("#pg-machine-header")
 

@@ -71,7 +71,7 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
         outputDir.listFiles()?.forEach { outputFile ->
             if (outputFile.extension == "html"){
                 ParseUtils.parseFile(outputFile, outputDir.absolutePath)
-                ParseUtils.getBookContent(outputFile, outputDir.absolutePath)
+                ParseUtils.getBookInfo(outputFile, outputDir.absolutePath)
             }
         }
 
