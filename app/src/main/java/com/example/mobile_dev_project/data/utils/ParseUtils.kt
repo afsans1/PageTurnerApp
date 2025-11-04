@@ -3,6 +3,7 @@ package com.example.mobile_dev_project.data.utils
 
 import android.util.Log
 import com.example.mobile_dev_project.data.Book
+import com.example.mobile_dev_project.data.Chapter
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -14,7 +15,7 @@ import java.util.Date
  */
 object ParseUtils {
 
-    fun parseFile(file: File, directoryUrl: String){
+    fun parseFile(file: File, directoryUrl: String): List<Chapter>{
         // Used jsoup docs to figure out how to parse a html file
         // https://jsoup.org/cookbook/input/load-document-from-file
         val doc = Jsoup.parse(file, "UTF-8")
@@ -25,7 +26,7 @@ object ParseUtils {
         val chapterHeaders = doc.select("h2")
 
         // For each header, we need to get the siblings after it
-        chapterHeaders.forEach { header ->
+        val chapters: List<Chapter> = chapterHeaders.mapIndexed { index, header ->
             val chapterTitle = header.text()
 
             val chapterContent = getChapterContent(header)
@@ -41,7 +42,10 @@ object ParseUtils {
             newHtmlFile.appendText(chapterContent)
 
             Log.d("ParseUtils", "Created chapter file: ${newHtmlFile.name}")
+
+            Chapter(0, 0, chapterTitle, index, "")
         }
+        return chapters
 
     }
 
