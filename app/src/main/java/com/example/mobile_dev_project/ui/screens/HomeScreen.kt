@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -14,6 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.Book
@@ -23,11 +26,14 @@ import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.mobile_dev_project.data.DownloadViewModel
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.count
 
 @Composable
@@ -37,13 +43,34 @@ fun HomeScreen(
     viewModel: BookViewModel = hiltViewModel(),
     widthSizeClass: WindowWidthSizeClass
 ) {
-    val books = viewModel.allBooks
+    val books by viewModel.allBooks.collectAsState()
 
     val bookUrls = stringArrayResource(R.array.books)
     val bookTitles= stringArrayResource(R.array.book_titles)
-    bookUrls.forEachIndexed { index, url ->
-        downloadViewModel?.download(url, bookTitles[index])
+
+    // LaunchedEffect ensures the code runs once, copied from week 10 lecture slides
+    LaunchedEffect(Unit){
+        // Go through each book url and download it
+        bookUrls.forEachIndexed { index, url ->
+            downloadViewModel?.download(url, bookTitles[index])
+
+        }
+        // Collect the downloaded book and chapters
+        downloadViewModel?.downloadedBook?.collectLatest { downloadedBook ->
+            downloadedBook?.let { book ->
+                val chapters = downloadViewModel.downloadedChapters.value
+                if (chapters.isNotEmpty()) {
+                    // Save to the database
+                    Log.i("HomeScreen", "Adding to database: ${book.title}")
+                    viewModel.addBook(book)
+
+                    // Clear so that there are no duplicates added
+                    downloadViewModel.clearDownload()
+                }
+            }
+        }
     }
+
 
     val columns = when (widthSizeClass) {
         WindowWidthSizeClass.Compact -> 1
@@ -118,7 +145,7 @@ fun HomeScreen(
                         dimensionResource(id = R.dimen.spacer_12)
                     )
                 ) {
-                    items(books.value) { book ->
+                    items(books) { book ->
                         BookRow(book = book) {
                             onNavigate(AppScreen.Search.route)
                         }
