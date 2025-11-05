@@ -53,6 +53,22 @@ fun AppNavHost(
             if (bookId != null) {
                 val bookState = viewModel.getBookById(bookId).collectAsState(initial = null)
                 val book = bookState.value
+                if (book != null) {
+                    Log.d("ReadingScreen", "Book title: ${book.title}")
+                    Log.d("ReadingScreen", "Directory path: ${book.localDirectoryPath}")
+
+                    val bookDir = File(book.localDirectoryPath)
+                    Log.d("ReadingScreen", "Directory exists: ${bookDir.exists()}")
+
+                    val chaptersDir = File(bookDir, "chapters")
+                    Log.d("ReadingScreen", "Chapters dir exists: ${chaptersDir.exists()}")
+                    Log.d("ReadingScreen", "Chapter files: ${chaptersDir.listFiles()?.joinToString { it.name }}")
+
+                    ReadingScreen(bookDir = bookDir, onNavigate = { navController.navigate(it) })
+                } else {
+                    Log.e("ReadingScreen", "Book not found for ID: $bookId")
+                }
+
 
                 if (book != null) {
                     //removing the spaces

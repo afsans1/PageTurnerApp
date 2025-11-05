@@ -65,6 +65,8 @@ fun ReadingScreen(
         //early return if no chapters
         return
     }
+
+
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -94,6 +96,7 @@ fun ReadingScreen(
 
                     },
                     modifier = Modifier.fillMaxSize()
+
 
                 )
             }
