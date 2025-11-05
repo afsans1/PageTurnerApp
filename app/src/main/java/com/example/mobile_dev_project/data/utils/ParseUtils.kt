@@ -14,7 +14,7 @@ import java.util.Date
  */
 object ParseUtils {
 
-    fun parseFile(file: File, directoryUrl: String): List<Chapter>{
+    fun parseFile(file: File, directoryUrl: String, bookId: Int = 0): List<Chapter>{
         // Used jsoup docs to figure out how to parse a html file
         // https://jsoup.org/cookbook/input/load-document-from-file
         val doc = Jsoup.parse(file, "UTF-8")
@@ -42,7 +42,7 @@ object ParseUtils {
 
             Log.d("ParseUtils", "Created chapter file: ${newHtmlFile.name}")
 
-            Chapter(0,chapterTitle, index, chapterDirectory.absolutePath, "")
+            Chapter(0, bookId, chapterTitle, index, chapterDirectory.absolutePath, "")
         }
         return chapters
 

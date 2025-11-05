@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface BookDao {
     @Insert
-    suspend fun insertBook(book: Book)
+    suspend fun insertBook(book: Book): Long // Returns the inserted row ID (Room uses Long for row IDs)
 
     @Query("SELECT * FROM book")
     fun getAllBooks(): Flow<List<Book>>

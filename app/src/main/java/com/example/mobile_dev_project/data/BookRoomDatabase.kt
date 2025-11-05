@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [(Book::class), (Chapter::class)],
-    version = 1
+    version = 2
 )
 abstract class BookRoomDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
@@ -24,7 +24,7 @@ abstract class BookRoomDatabase : RoomDatabase() {
                         context.applicationContext,
                         BookRoomDatabase::class.java,
                         "book_database"
-                    ).build()
+                    ).fallbackToDestructiveMigration().build()
 
                     INSTANCE = instance
                 }

@@ -8,8 +8,8 @@ class BookRepository @Inject constructor(
 ) {
     val allBooks: Flow<List<Book>> = bookDao.getAllBooks()
 
-    suspend fun insertBook(book: Book) {
-        bookDao.insertBook(book)
+    suspend fun insertBook(book: Book): Long {
+        return bookDao.insertBook(book)
     }
 
     suspend fun getAllBooks(): Flow<List<Book>> {

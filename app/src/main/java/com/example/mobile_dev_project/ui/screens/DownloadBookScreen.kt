@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.BookViewModel
+import com.example.mobile_dev_project.data.Chapter
 import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.data.DownloadStatus
 import com.example.mobile_dev_project.ui.navigation.AppScreen
@@ -39,19 +40,31 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
             downloadedBook?.let { book ->
                 val chapters = downloadViewModel.downloadedChapters.value
                 if (chapters.isNotEmpty()) {
-                    // Save book to database
+                    // Save book to database first to get the book ID
                     Log.i("DownloadBookScreen", "Adding book to database: ${book.title} - ${book.author} - ${book.url}")
-                    bookViewModel.addBook(book)
+                    val bookId = bookViewModel.addBook(book)
 
-                    // Save chapters to database
-                    Log.i("DownloadBookScreen", "Adding ${chapters.size} chapters to database")
-                    bookViewModel.addChapters(chapters)
+                    // Update chapters with the book ID and save to database
+                    // Convert Long to Int for bookId (Room row IDs are Long, but we store as Int)
+                    val bookIdInt = bookId.toInt()
+                    Log.i("DownloadBookScreen", "Adding ${chapters.size} chapters to database for book ID: $bookIdInt")
+                    val chaptersWithBookId = chapters.map { chapter ->
+                        Chapter(
+                            chapterId = chapter.chapterId,
+                            bookId = bookIdInt,
+                            title = chapter.title,
+                            order = chapter.order,
+                            url = chapter.url,
+                            lastReadingPosition = chapter.lastReadingPosition
+                        )
+                    }
+                    bookViewModel.addChapters(chaptersWithBookId)
 
                     // Update status to success
                     downloadViewModel.setStatus(DownloadStatus.Success("Book '${book.title}' downloaded successfully!"))
 
                     // Clear after a delay so user can see success message
-                    kotlinx.coroutines.delay(2000)
+                    kotlinx.coroutines.delay(5000)
                     downloadViewModel.clearDownload()
                 }
             }

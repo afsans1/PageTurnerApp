@@ -24,8 +24,7 @@ sealed class DownloadStatus {
 }
 
 class DownloadViewModel(
-    private val repository: FileRepository,
-//    private val bookRepository: BookRepository
+    private val repository: FileRepository
     ) : ViewModel() {
 
     // Using StateFlow instead of LiveData

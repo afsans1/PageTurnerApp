@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "4b758169f994fe4b47a15ae59705b26d",
+    "identityHash": "c806a83a7b03b990f1ce94d52e0b5821",
     "entities": [
       {
         "tableName": "book",
@@ -50,11 +50,17 @@
       },
       {
         "tableName": "chapter",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`chapterId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `order` INTEGER NOT NULL, `url` TEXT NOT NULL, `lastReadingPosition` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`chapterId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bookId` INTEGER NOT NULL, `title` TEXT NOT NULL, `order` INTEGER NOT NULL, `url` TEXT NOT NULL, `lastReadingPosition` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "chapterId",
             "columnName": "chapterId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bookId",
+            "columnName": "bookId",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -96,7 +102,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4b758169f994fe4b47a15ae59705b26d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c806a83a7b03b990f1ce94d52e0b5821')"
     ]
   }
 }

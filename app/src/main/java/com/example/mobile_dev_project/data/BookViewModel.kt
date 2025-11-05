@@ -32,10 +32,8 @@ class BookViewModel @Inject constructor(
         }
     }
 
-    fun addBook(newBook: Book){
-        viewModelScope.launch {
-            repository.insertBook(newBook)
-        }
+    suspend fun addBook(newBook: Book): Long {
+        return repository.insertBook(newBook)
     }
 
     fun addChapters(chapters: List<Chapter>){

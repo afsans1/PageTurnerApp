@@ -10,7 +10,7 @@ class ChapterRepository @Inject constructor(
         chapterDao.insertChapter(chapter)
     }
 
-    suspend fun getChaptersForBook(title: String): List<Chapter> {
-        return chapterDao.getChaptersForBook(title)
+    suspend fun getChaptersForBook(bookId: Int): List<Chapter> {
+        return chapterDao.getChaptersForBook(bookId)
     }
 }
