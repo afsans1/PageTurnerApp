@@ -48,7 +48,7 @@ object ParseUtils {
 
     }
 
-    fun getBookInfo(file: File, directoryUrl: String): Book{
+    fun getBookInfo(file: File, directoryUrl: String, downloadUrl: String): Book{
 
         val doc = Jsoup.parse(file, "UTF-8")
         // Get book info element and then title + author elements
@@ -63,8 +63,11 @@ object ParseUtils {
 
         Log.d("ParseUtils","$title by $author")
 
+        // Construct cover image path
+        val coverUrl = File(directoryUrl, "images/cover.jpg").absolutePath
+
         // Set lastAccessed to "N/A" initially - will be updated when user starts reading
-        return Book(0, title, author, directoryUrl, "N/A")
+        return Book(0, title, author, downloadUrl, coverUrl, directoryUrl, "N/A")
     }
 
     /**
