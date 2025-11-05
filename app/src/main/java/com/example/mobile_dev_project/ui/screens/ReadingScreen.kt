@@ -78,9 +78,6 @@ fun ReadingScreen(
                 factory = { context ->
                     WebView(context).apply {
                         webViewClient = WebViewClient()
-                        settings.allowFileAccess = true
-                        settings.allowContentAccess = true
-                        settings.javaScriptEnabled = true
                     }
                 },
                 //https://composables.com/docs/androidx.compose.ui/ui/composable-functions/AndroidView

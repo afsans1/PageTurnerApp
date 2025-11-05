@@ -48,9 +48,9 @@ fun AppNavHost(
             //removing the spaces in the title to get the correct directory
             val noSpaces = bookTitle?.replace(" ", "")
             Log.d("ReadingScreen", "Loading book: $noSpaces")
-
-            if (bookTitle != null) {
-                val bookDir = File(context.getExternalFilesDir("Download"), "DownloadedFiles/$bookTitle")
+            if (noSpaces != null) {
+                val bookDir = File(context.getExternalFilesDir("Download"), "DownloadedFiles/$noSpaces")
+                Log.d("ReadingScreen", "Book directory path: ${bookDir.absolutePath}")
                 ReadingScreen(bookDir = bookDir, onNavigate = { navController.navigate(it) })
             }
         }
