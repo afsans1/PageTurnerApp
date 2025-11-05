@@ -43,9 +43,8 @@ fun AppNavHost(
         }
 
         composable(AppScreen.Reading.route) {
-            val context = LocalContext.current
-            val bookDir = File(context.filesDir, "DownloadedFiles/JaneEyre")
-
+            val bookName = "TheGreatGatsby"
+            val bookDir = File(context.getExternalFilesDir("Download"), "DownloadedFiles/$bookName")
             ReadingScreen(
                 bookDir = bookDir,
                 onNavigate = { navController.navigate(it) }

@@ -78,14 +78,25 @@ fun ReadingScreen(
                 factory = { context ->
                     WebView(context).apply {
                         webViewClient = WebViewClient()
-                        //path of current chapter??
-//                        loadUrl("file:///${currentChapter}")
+
+                        val htmlContent = currentChapter.readText()
+                        val baseUrl = "file://${currentChapter.parentFile?.absolutePath}/"
+                        //used https://developer.android.com/develop/ui/views/layout/webapps/webview
+                        //https://developer.android.com/reference/android/webkit/WebView#loadDataWithBaseURL(java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.String)
+                        loadDataWithBaseURL(
+                            baseUrl,
+                            htmlContent,
+                            "text/html",
+                            "UTF-8",
+                            null
+                        )
                     }
                 },
                 modifier = Modifier
                     .weight(1f)
                     .padding(dimensionResource(id = R.dimen.padding_10))
             )
+
 
             ReadingScreenFooter(
                 //updating current chapter index based on which button is pressed(scrolling needs to be added)
@@ -164,7 +175,8 @@ fun ReadingScreenFooter(
 
 //method to get all the html files in the book directory if they exist
 fun getChaptersForBook(bookDir: File): List<File> {
-    return bookDir.listFiles()
+    val chaptersDir = File(bookDir, "chapters")
+    return chaptersDir.listFiles()
         ?.filter { it.isFile && it.extension == "html" }
         ?: emptyList()
 }
