@@ -12,6 +12,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -23,11 +25,14 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.data.DownloadViewModel
+import com.example.mobile_dev_project.data.DownloadStatus
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Unit, downloadViewModel: DownloadViewModel) {
+    val downloadStatus by downloadViewModel.downloadStatus.collectAsState()
+    
     // Observe downloaded book and chapters, then save to database
     LaunchedEffect(Unit) {
         downloadViewModel.downloadedBook.collectLatest { downloadedBook ->
@@ -42,7 +47,11 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
                     Log.i("DownloadBookScreen", "Adding ${chapters.size} chapters to database")
                     bookViewModel.addChapters(chapters)
 
-                    // Clear so that there are no duplicates added
+                    // Update status to success
+                    downloadViewModel.setStatus(DownloadStatus.Success("Book '${book.title}' downloaded successfully!"))
+
+                    // Clear after a delay so user can see success message
+                    kotlinx.coroutines.delay(2000)
                     downloadViewModel.clearDownload()
                 }
             }
@@ -70,7 +79,11 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
 
             BookUrlInput(bookViewModel)
 
-            OutputLog()
+            OutputLog(downloadStatus)
+
+            val isDownloading = downloadStatus !is DownloadStatus.Idle && 
+                                 downloadStatus !is DownloadStatus.Success && 
+                                 downloadStatus !is DownloadStatus.Error
 
             Button (
                 onClick = {
@@ -80,10 +93,18 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
                         // The folder name will be extracted from the filename (without .zip extension)
                         downloadViewModel.download(url, null)
                     }
-                }
+                },
+                enabled = !isDownloading && bookViewModel.bookUrl.isNotBlank()
             ){
+                if (isDownloading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(dimensionResource(R.dimen.padding_16)),
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_8)))
+                }
                 Text(
-                    text= "Download Book",
+                    text= if (isDownloading) "Downloading..." else "Download Book",
                     fontWeight = FontWeight.Bold)
             }
             Icon(
@@ -152,7 +173,25 @@ fun BookUrlInput(bookViewModel: BookViewModel){
  * Composable that displays an output log displaying information about the url's download process
  */
 @Composable
-fun OutputLog(){
+fun OutputLog(downloadStatus: DownloadStatus){
+    val statusMessage = when (downloadStatus) {
+        is DownloadStatus.Idle -> stringResource(R.string.output_log)
+        is DownloadStatus.Downloading -> downloadStatus.message
+        is DownloadStatus.Unzipping -> downloadStatus.message
+        is DownloadStatus.Parsing -> downloadStatus.message
+        is DownloadStatus.Saving -> downloadStatus.message
+        is DownloadStatus.Success -> downloadStatus.message
+        is DownloadStatus.Error -> downloadStatus.message
+    }
+
+    val showLoading = downloadStatus is DownloadStatus.Downloading || 
+                     downloadStatus is DownloadStatus.Unzipping || 
+                     downloadStatus is DownloadStatus.Parsing ||
+                     downloadStatus is DownloadStatus.Saving
+
+    val isError = downloadStatus is DownloadStatus.Error
+    val isSuccess = downloadStatus is DownloadStatus.Success
+
     Surface (
         modifier = Modifier
             .padding(dimensionResource(R.dimen.padding_16))
@@ -164,11 +203,29 @@ fun OutputLog(){
         shape = RoundedCornerShape(dimensionResource(R.dimen.padding_16)),
         border = BorderStroke(dimensionResource(R.dimen.padding_1), MaterialTheme.colorScheme.outline)
     ) {
-        Text(
+        Column(
             modifier = Modifier
+                .fillMaxSize()
                 .padding(dimensionResource(R.dimen.padding_16)),
-            text= stringResource(R.string.output_log),
-            fontWeight = FontWeight.Bold
-        )
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (showLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(dimensionResource(R.dimen.padding_40))
+                )
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_8)))
+            }
+            
+            Text(
+                text = statusMessage,
+                fontWeight = FontWeight.Bold,
+                color = when {
+                    isError -> MaterialTheme.colorScheme.error
+                    isSuccess -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurface
+                }
+            )
+        }
     }
 }

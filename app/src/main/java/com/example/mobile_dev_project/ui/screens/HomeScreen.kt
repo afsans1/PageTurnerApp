@@ -46,29 +46,29 @@ fun HomeScreen(
     val bookTitles= stringArrayResource(R.array.book_titles)
 
     // LaunchedEffect ensures the code runs once, copied from week 10 lecture slides
-    LaunchedEffect(Unit){
-        // Go through each book url and download it
-        bookUrls.forEachIndexed { index, url ->
-            downloadViewModel?.download(url, bookTitles[index])
-
-        }
-        // Collect the downloaded book and chapters
-        // Used lecture on Kotlin Flow as well as this documentation:
-        // https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/collect-latest.html
-        downloadViewModel?.downloadedBook?.collectLatest { downloadedBook ->
-            downloadedBook?.let { book ->
-                val chapters = downloadViewModel.downloadedChapters.value
-                if (chapters.isNotEmpty()) {
-                    // Save to the database
-                    Log.i("HomeScreen", "Adding to database: ${book.id} - ${book.title} - ${book.author} - ${book.url} - ${book.lastAccessed}")
-                    viewModel.addBook(book)
-
-                    // Clear so that there are no duplicates added
-                    downloadViewModel.clearDownload()
-                }
-            }
-        }
-    }
+//    LaunchedEffect(Unit){
+//        // Go through each book url and download it
+//        bookUrls.forEachIndexed { index, url ->
+//            downloadViewModel?.download(url, bookTitles[index])
+//
+//        }
+//        // Collect the downloaded book and chapters
+//        // Used lecture on Kotlin Flow as well as this documentation:
+//        // https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/collect-latest.html
+//        downloadViewModel?.downloadedBook?.collectLatest { downloadedBook ->
+//            downloadedBook?.let { book ->
+//                val chapters = downloadViewModel.downloadedChapters.value
+//                if (chapters.isNotEmpty()) {
+//                    // Save to the database
+//                    Log.i("HomeScreen", "Adding to database: ${book.id} - ${book.title} - ${book.author} - ${book.url} - ${book.lastAccessed}")
+//                    viewModel.addBook(book)
+//
+//                    // Clear so that there are no duplicates added
+//                    downloadViewModel.clearDownload()
+//                }
+//            }
+//        }
+//    }
 
 
     val columns = when (widthSizeClass) {
