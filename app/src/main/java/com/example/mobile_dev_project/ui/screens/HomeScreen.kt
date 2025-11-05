@@ -3,6 +3,7 @@ package com.example.mobile_dev_project.ui.screens
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,11 +31,14 @@ import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.mobile_dev_project.data.DownloadViewModel
+import com.example.mobile_dev_project.data.DownloadStatus
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -45,6 +49,12 @@ fun HomeScreen(
     widthSizeClass: WindowWidthSizeClass
 ) {
     val books by viewModel.allBooks.collectAsState()
+    
+    // Collect download status from Flow to observe live updates
+    // Using Flow to observe live updates from DownloadViewModel as per requirements
+    val downloadStatusState = downloadViewModel?.downloadStatus?.collectAsState()
+        ?: remember { mutableStateOf(DownloadStatus.Idle) }
+    val downloadStatus by downloadStatusState
 
     val bookUrls = stringArrayResource(R.array.books)
     val bookTitles= stringArrayResource(R.array.book_titles)
@@ -86,6 +96,7 @@ fun HomeScreen(
                         // Clear so that there are no duplicates added
                         dvm.clearDownload()
                     }
+
                 }
             }
         }
@@ -142,6 +153,11 @@ fun HomeScreen(
             }
 
             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.spacer_32)))
+            
+            // Display progress messages during auto-download
+            if (downloadViewModel != null) {
+                DownloadProgressIndicator(downloadStatus = downloadStatus)
+            }
 
             // Responsive Bookshelf Grid
             Surface (
@@ -263,6 +279,68 @@ fun BookCoverImage(coverUrl: String, modifier: Modifier = Modifier) {
         error = painterResource(R.drawable.bookplaceholder),
         placeholder = painterResource(R.drawable.bookplaceholder)
     )
+}
+
+/**
+ * Composable that displays progress messages during book download/parsing
+ * Uses Flow to observe live updates from DownloadViewModel
+ * Only shows messages during active operations (downloading, unzipping, parsing, saving)
+ * Does not show error or success messages
+ */
+@Composable
+fun DownloadProgressIndicator(downloadStatus: DownloadStatus) {
+    // Only show progress during active operations, not for errors or success
+    val showProgress = downloadStatus is DownloadStatus.Downloading || 
+                      downloadStatus is DownloadStatus.Unzipping || 
+                      downloadStatus is DownloadStatus.Parsing ||
+                      downloadStatus is DownloadStatus.Saving
+    
+    if (showProgress) {
+        val statusMessage = when (downloadStatus) {
+            is DownloadStatus.Downloading -> downloadStatus.message
+            is DownloadStatus.Unzipping -> downloadStatus.message
+            is DownloadStatus.Parsing -> downloadStatus.message
+            is DownloadStatus.Saving -> downloadStatus.message
+            else -> ""
+        }
+        
+        val showLoading = true // Always show loading indicator during active operations
+        
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.9f)
+                .padding(horizontal = dimensionResource(id = R.dimen.padding_16))
+                .testTag("DownloadProgressIndicator"),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = RoundedCornerShape(dimensionResource(id = R.dimen.padding_16)),
+            border = BorderStroke(
+                dimensionResource(id = R.dimen.padding_1), 
+                MaterialTheme.colorScheme.outline
+            )
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(id = R.dimen.padding_16)),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                if (showLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(dimensionResource(id = R.dimen.padding_40))
+                    )
+                    Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.padding_8)))
+                }
+                
+                Text(
+                    text = statusMessage,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+    }
 }
 
 @Preview(showBackground = true, showSystemUi = true)
