@@ -91,7 +91,8 @@ fun HomeScreen(
                                 title = chapter.title,
                                 order = chapter.order,
                                 url = chapter.url,
-                                lastReadingPosition = chapter.lastReadingPosition
+                                lastReadingPositionX = chapter.lastReadingPositionX,
+                                lastReadingPositionY = chapter.lastReadingPositionY
                             )
                         }
                         viewModel.addChapters(chaptersWithBookId)
