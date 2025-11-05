@@ -31,12 +31,12 @@ fun ReadingScreen(
     bookDir: File,
     onNavigate: (String) -> Unit
 ) {
-    //gettting all the html chapters
+    //getting all the html chapters
     val chapters = remember(bookDir) { getChaptersForBook(bookDir) }
     //keeping track the current chapter index
     var currentChapterIndex by remember { mutableStateOf(0) }
     if (chapters.isEmpty()) {
-        // No chapters found
+        //no chapters found
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -56,7 +56,7 @@ fun ReadingScreen(
                     .testTag("exitButton")
             )
         }
-        //early exit if no chapters
+        //early return if no chapters
         return
     }
     //keeping track of current chapter

@@ -145,8 +145,8 @@ fun HomeScreen(
                     )
                 ) {
                     items(books) { book ->
-                        BookRow(book = book) {
-                            onNavigate(AppScreen.Search.route)
+                        BookRow(book = book) { title ->
+                            onNavigate(AppScreen.Reading.createRoute(title))
                         }
                     }
                 }
@@ -169,11 +169,11 @@ fun HomeScreen(
 }
 
 @Composable
-fun BookRow(book: Book, onClick: () -> Unit) {
+fun BookRow(book: Book, onClick: (String) -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth(),
-        onClick = onClick,
+        onClick = { onClick(book.title) },
         shape = RoundedCornerShape(dimensionResource(id = R.dimen.corner_radius_25)),
         color = MaterialTheme.colorScheme.secondaryContainer,
         tonalElevation = 2.dp
