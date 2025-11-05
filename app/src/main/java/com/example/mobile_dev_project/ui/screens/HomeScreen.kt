@@ -49,6 +49,9 @@ fun HomeScreen(
     widthSizeClass: WindowWidthSizeClass
 ) {
     val books by viewModel.allBooks.collectAsState()
+    books.forEach { book ->
+        Log.d("BookList", "Book ID: ${book.id}, Title: ${book.title}")
+    }
 
     // Collect download status from Flow to observe live updates
     // Using Flow to observe live updates from DownloadViewModel as per requirements
