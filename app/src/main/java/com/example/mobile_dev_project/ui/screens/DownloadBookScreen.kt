@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -10,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -22,9 +24,31 @@ import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.navigation.AppScreen
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Unit, downloadViewModel: DownloadViewModel) {
+    // Observe downloaded book and chapters, then save to database
+    LaunchedEffect(Unit) {
+        downloadViewModel.downloadedBook.collectLatest { downloadedBook ->
+            downloadedBook?.let { book ->
+                val chapters = downloadViewModel.downloadedChapters.value
+                if (chapters.isNotEmpty()) {
+                    // Save book to database
+                    Log.i("DownloadBookScreen", "Adding book to database: ${book.title} - ${book.author} - ${book.url}")
+                    bookViewModel.addBook(book)
+
+                    // Save chapters to database
+                    Log.i("DownloadBookScreen", "Adding ${chapters.size} chapters to database")
+                    bookViewModel.addChapters(chapters)
+
+                    // Clear so that there are no duplicates added
+                    downloadViewModel.clearDownload()
+                }
+            }
+        }
+    }
+
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -49,7 +73,14 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
             OutputLog()
 
             Button (
-                onClick = {}
+                onClick = {
+                    val url = bookViewModel.bookUrl
+                    if (url.isNotBlank()) {
+                        // Pass null for bookTitle - it will be extracted from the parsed HTML content
+                        // The folder name will be extracted from the filename (without .zip extension)
+                        downloadViewModel.download(url, null)
+                    }
+                }
             ){
                 Text(
                     text= "Download Book",
