@@ -236,8 +236,8 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = if (book.lastAccessed == "N/A") {
-                        "Last Accessed: N/A"
+                    text = if (book.lastAccessed == book.dateCreated) {
+                        "Date Created: ${book.dateCreated}"
                     } else {
                         "Last Accessed: ${book.lastAccessed}"
                     },

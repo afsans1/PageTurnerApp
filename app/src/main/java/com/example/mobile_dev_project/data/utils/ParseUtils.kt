@@ -66,8 +66,10 @@ object ParseUtils {
         // Construct cover image path
         val coverUrl = File(directoryUrl, "images/cover.jpg").absolutePath
 
-        // Set lastAccessed to "N/A" initially - will be updated when user starts reading
-        return Book(0, title, author, downloadUrl, coverUrl, directoryUrl, "N/A")
+        // Set dateCreated and lastAccessed to creation date initially
+        // lastAccessed will be updated when user starts reading
+        val creationDate = Date().toString()
+        return Book(0, title, author, downloadUrl, coverUrl, directoryUrl, creationDate, creationDate)
     }
 
     /**
