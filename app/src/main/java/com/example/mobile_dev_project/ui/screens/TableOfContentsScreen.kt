@@ -32,7 +32,6 @@ import com.example.mobile_dev_project.ui.theme.onPrimaryContainerLight
 import com.example.mobile_dev_project.ui.theme.primaryLight
 
 
-
 @Composable
 fun TableOfContentsScreen(onNavigate: (String) -> Unit) {
     val chapters: List<String> = listOf("Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7")

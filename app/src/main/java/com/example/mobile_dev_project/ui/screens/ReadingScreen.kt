@@ -4,9 +4,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -23,11 +22,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.ui.navigation.AppScreen
+import com.example.mobile_dev_project.ui.navigation.*
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
+import kotlinx.coroutines.launch
 import java.io.File
-import com.example.mobile_dev_project.ui.navigation.*
 
 
 @Composable
@@ -38,7 +37,10 @@ fun ReadingScreen(
     //getting all the html chapters
     val chapters = remember(bookDir) { getChaptersForBook(bookDir) }
     //keeping track the current chapter index
-    var currentChapterIndex by remember { mutableStateOf(0) }
+    val pagerState = rememberPagerState(pageCount = { chapters.size }, initialPage = 0)
+    val coroutineScope = rememberCoroutineScope()
+    val currentPage by remember { derivedStateOf { pagerState.currentPage } }
+
     if (chapters.isEmpty()) {
         //no chapters found
         Row(
@@ -56,19 +58,13 @@ fun ReadingScreen(
                 contentDescription = "exit icon",
                 modifier = Modifier
                     .size(dimensionResource(id = R.dimen.padding_40))
-                    .clickable{onNavigate(AppScreen.Search.route)}
+                    .clickable { onNavigate(AppScreen.Search.route) }
                     .testTag("exitButton")
             )
         }
         //early return if no chapters
         return
     }
-    //keeping track of current chapter
-    val currentChapter = chapters[currentChapterIndex]
-    val scrollState = rememberScrollState()
-    //this was added to make the user swipe a lot more for it to actually change chapters
-    //https://developer.android.com/develop/ui/compose/touch-input/pointer-input/drag-swipe-fling
-    val swipeThreshold = 100f
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -77,56 +73,46 @@ fun ReadingScreen(
         ) {
             ReadingScreenHeader(
                 bookName = bookDir.name,
-                chapterNumber = currentChapterIndex + 1,
+                chapterNumber = currentPage + 1,
                 onNavigate = onNavigate
             )
 
-            AndroidView(
-                factory = { context ->
-                    WebView(context).apply {
-                        webViewClient = WebViewClient()
-                    }
-                },
-                //https://composables.com/docs/androidx.compose.ui/ui/composable-functions/AndroidView
-                //this update lambda runs multiple times due to recomposition
-                update = { webView ->
-                    val htmlContent = currentChapter.readText()
-                    val baseUrl = "file://${currentChapter.parentFile?.absolutePath}/"
-
-                    webView.loadDataWithBaseURL(
-                        baseUrl,
-                        htmlContent,
-                        "text/html",
-                        "UTF-8",
-                        null
-                    )
-                },
-
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(dimensionResource(id = R.dimen.padding_10))
-                    .fillMaxWidth()
-                    .pointerInput(Unit) {
-                        detectHorizontalDragGestures(
-                            onDragEnd = {},
-                            onHorizontalDrag = { change, dragAmount ->
-                                if (dragAmount > swipeThreshold) {
-                                    if (currentChapterIndex > 0) currentChapterIndex--
-                                } else if (dragAmount < -swipeThreshold) {
-                                    if (currentChapterIndex < chapters.size - 1) currentChapterIndex++
-                                }
-                            }
-                        )
-                    }
-            )
-
-
+            //https://developer.android.com/develop/ui/compose/layouts/pager
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.weight(1f)
+            ) { page ->
+                val chapter = chapters[page]
+                AndroidView(
+                    factory = { context ->
+                        WebView(context).apply { webViewClient = WebViewClient() }
+                    },
+                    update = { webView ->
+                        val htmlContent = chapter.readText()
+                        val baseUrl = "file://${chapter.parentFile?.absolutePath}/"
+                        webView.loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "UTF-8", null)
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
             ReadingScreenFooter(
-                //updating current chapter index based on which button is pressed(scrolling needs to be added)
-                currentIndex = currentChapterIndex,
+                currentIndex = currentPage,
                 totalChapters = chapters.size,
-                onBack = { if (currentChapterIndex > 0) currentChapterIndex-- },
-                onForward = { if (currentChapterIndex < chapters.size - 1) currentChapterIndex++ }
+                onBack = {
+                    if (currentPage > 0) {
+                        //making the scrolling asynchronous so it doesnt block the ui
+                        coroutineScope.launch {
+                            pagerState.animateScrollToPage(currentPage - 1)
+                        }
+                    }
+                },
+                onForward = {
+                    if (currentPage < chapters.size - 1) {
+                        coroutineScope.launch {
+                            pagerState.animateScrollToPage(currentPage + 1)
+                        }
+                    }
+                }
             )
         }
     }
