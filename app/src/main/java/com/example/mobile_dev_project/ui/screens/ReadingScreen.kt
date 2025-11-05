@@ -58,7 +58,7 @@ fun ReadingScreen(
                 contentDescription = "exit icon",
                 modifier = Modifier
                     .size(dimensionResource(id = R.dimen.padding_40))
-                    .clickable { onNavigate(AppScreen.Search.route) }
+                    .clickable { onNavigate(AppScreen.Home.route) }
                     .testTag("exitButton")
             )
         }
@@ -126,9 +126,6 @@ fun ReadingScreenHeader(
     chapterNumber: Int,
     onNavigate: (String) -> Unit
 ) {
-    //the regex was made by chatgpt
-    val spacedBookName = bookName.replace(Regex("(?<=[a-z])(?=[A-Z])"), " ")
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -138,7 +135,7 @@ fun ReadingScreenHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        Text(text = "$spacedBookName: Chapter $chapterNumber", fontSize = 30.sp)
+        Text(text = "Chapter $chapterNumber", fontSize = 30.sp)
         Spacer(Modifier.width(dimensionResource(id = R.dimen.padding_10)))
         Icon(
             painter = painterResource(R.drawable.outline_x_circle_24),

@@ -251,6 +251,7 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                     .fillMaxHeight(),
                 contentAlignment = Alignment.Center
             ) {
+                Log.d("BookRow", "Navigating to bookId: ${book.id}")
                 Text(
                     text = if (book.lastAccessed == book.dateCreated) {
                         "Date Created: ${book.dateCreated}"
