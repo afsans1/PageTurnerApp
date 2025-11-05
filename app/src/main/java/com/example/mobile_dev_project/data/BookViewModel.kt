@@ -18,7 +18,8 @@ import kotlinx.coroutines.flow.collect
  * It has no parameters for simplicity, but some may be added later. **/
 @HiltViewModel
 class BookViewModel @Inject constructor(
-    private val repository: BookRepository
+    private val repository: BookRepository,
+    private val chapterRepository: ChapterRepository
     ) : ViewModel() {
         private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
         val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
@@ -34,6 +35,14 @@ class BookViewModel @Inject constructor(
     fun addBook(newBook: Book){
         viewModelScope.launch {
             repository.insertBook(newBook)
+        }
+    }
+
+    fun addChapters(chapters: List<Chapter>){
+        viewModelScope.launch {
+            chapters.forEach { chapter ->
+                chapterRepository.insertChapter(chapter)
+            }
         }
     }
 
