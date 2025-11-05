@@ -12,7 +12,10 @@ import kotlinx.coroutines.launch
 import java.io.File
 import com.example.mobile_dev_project.data.utils.UnzipUtils
 
-class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
+class DownloadViewModel(
+    private val repository: FileRepository,
+//    private val bookRepository: BookRepository
+    ) : ViewModel() {
 
     // Using StateFlow instead of LiveData
     private val _directoryContents = MutableStateFlow<List<String>>(emptyList())
@@ -47,8 +50,8 @@ class DownloadViewModel(private val repository: FileRepository) : ViewModel() {
                 updateDirectoryContents("DownloadedFiles")
                 Log.i("DownloadViewModel", "Downloaded $url")
 
-                // Create output directory
-                var outputDir = File("${repository.getLocalStorageBooks()}/DownloadedFiles", bookTitle!!)
+                // Create output directory using title (extracted from filename if bookTitle was null)
+                var outputDir = File("${repository.getLocalStorageBooks()}/DownloadedFiles", title!!)
                 outputDir.mkdirs()
 
                 unzipFolders(file, outputDir)
