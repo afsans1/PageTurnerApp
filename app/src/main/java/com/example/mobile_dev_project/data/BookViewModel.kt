@@ -44,6 +44,13 @@ class BookViewModel @Inject constructor(
         }
     }
 
+    fun updateLastAccessed(bookId: Int) {
+        viewModelScope.launch {
+            val currentTime = java.util.Date().toString()
+            repository.updateLastAccessed(bookId, currentTime)
+        }
+    }
+
     var bookUrl by mutableStateOf("")
     fun changeBookUrl(newUrl: String){
         bookUrl = newUrl
