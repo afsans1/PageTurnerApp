@@ -11,6 +11,8 @@ import androidx.navigation.compose.composable
 import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.screens.*
+import androidx.compose.ui.platform.LocalContext
+import java.io.File
 
 @Composable
 fun AppNavHost(
@@ -18,6 +20,7 @@ fun AppNavHost(
     navController: NavHostController,
     widthSizeClass: WindowWidthSizeClass,
     modifier: Modifier) {
+    val context = LocalContext.current
 
     val bookViewModel : BookViewModel = hiltViewModel()
 
@@ -40,7 +43,13 @@ fun AppNavHost(
         }
 
         composable(AppScreen.Reading.route) {
-            ReadingScreen(onNavigate = { navController.navigate(it) })
+            val context = LocalContext.current
+            val bookDir = File(context.filesDir, "DownloadedFiles/JaneEyre")
+
+            ReadingScreen(
+                bookDir = bookDir,
+                onNavigate = { navController.navigate(it) }
+            )
         }
 
         composable(AppScreen.Search.route) {

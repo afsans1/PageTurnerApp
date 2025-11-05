@@ -4,22 +4,14 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -30,28 +22,64 @@ import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
+import java.io.File
+import com.example.mobile_dev_project.ui.navigation.*
 
 
 @Composable
-fun ReadingScreen(onNavigate: (String) -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        Column(
+fun ReadingScreen(
+    bookDir: File,
+    onNavigate: (String) -> Unit
+) {
+    //gettting all the html chapters
+    val chapters = remember(bookDir) { getChaptersForBook(bookDir) }
+    //keeping track the current chapter index
+    var currentChapterIndex by remember { mutableStateOf(0) }
+    if (chapters.isEmpty()) {
+        // No chapters found
+        Row(
             modifier = Modifier
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween,
+                .fillMaxWidth()
+                .height(dimensionResource(id = R.dimen.padding_100))
+                .background(primaryLight)
+                .padding(dimensionResource(id = R.dimen.padding_10)),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = "No chapters found. Exit back to Home.", fontSize = 20.sp)
+            Icon(
+                painter = painterResource(R.drawable.outline_x_circle_24),
+                contentDescription = "exit icon",
+                modifier = Modifier
+                    .size(dimensionResource(id = R.dimen.padding_40))
+                    .clickable{onNavigate(AppScreen.Search.route)}
+                    .testTag("exitButton")
+            )
+        }
+        //early exit if no chapters
+        return
+    }
+    //keeping track of current chapter
+    val currentChapter = chapters[currentChapterIndex]
 
-            ){
-            ReadingScreenHeader(modifier = Modifier, onNavigate = onNavigate)
-            //used this https://developer.android.com/develop/ui/views/layout/webapps/webview#kts
+    Surface(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            ReadingScreenHeader(
+                bookName = bookDir.name,
+                chapterNumber = currentChapterIndex + 1,
+                onNavigate = onNavigate
+            )
+
             AndroidView(
                 factory = { context ->
                     WebView(context).apply {
                         webViewClient = WebViewClient()
-                        //later on we'll use the url resource associated with the specific book
-                        loadUrl("https://www.gutenberg.org/cache/epub/1260/pg1260-images.html")
+                        //path of current chapter??
+//                        loadUrl("file:///${currentChapter}")
                     }
                 },
                 modifier = Modifier
@@ -59,35 +87,52 @@ fun ReadingScreen(onNavigate: (String) -> Unit) {
                     .padding(dimensionResource(id = R.dimen.padding_10))
             )
 
-            ReadingScreenFooter(modifier = Modifier)
+            ReadingScreenFooter(
+                //updating current chapter index based on which button is pressed(scrolling needs to be added)
+                currentIndex = currentChapterIndex,
+                totalChapters = chapters.size,
+                onBack = { if (currentChapterIndex > 0) currentChapterIndex-- },
+                onForward = { if (currentChapterIndex < chapters.size - 1) currentChapterIndex++ }
+            )
         }
     }
 }
 
 @Composable
-fun ReadingScreenHeader(modifier: Modifier, onNavigate: (String) -> Unit ){
-    Row(modifier = Modifier
-        .fillMaxWidth()
-        .height(dimensionResource(id = R.dimen.padding_100))
-        .background(primaryLight)
-        .padding(dimensionResource(id = R.dimen.padding_10)),
+fun ReadingScreenHeader(
+    bookName: String,
+    chapterNumber: Int,
+    onNavigate: (String) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(dimensionResource(id = R.dimen.padding_100))
+            .background(primaryLight)
+            .padding(dimensionResource(id = R.dimen.padding_10)),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center) {
-        Text(text = "Book Name: Chapter #", fontSize = 30.sp)
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Text(text = "$bookName: Chapter $chapterNumber", fontSize = 30.sp)
         Spacer(Modifier.width(dimensionResource(id = R.dimen.padding_10)))
         Icon(
             painter = painterResource(R.drawable.outline_x_circle_24),
             contentDescription = "exit icon",
             modifier = Modifier
                 .size(dimensionResource(id = R.dimen.padding_40))
-                .clickable{onNavigate(AppScreen.Search.route)}
+                .clickable { onNavigate(AppScreen.Search.route) }
                 .testTag("exitButton")
         )
     }
 }
 
 @Composable
-fun ReadingScreenFooter(modifier: Modifier ) {
+fun ReadingScreenFooter(
+    currentIndex: Int,
+    totalChapters: Int,
+    onBack: () -> Unit,
+    onForward: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -102,24 +147,34 @@ fun ReadingScreenFooter(modifier: Modifier ) {
             contentDescription = "back arrow",
             modifier = Modifier
                 .size(dimensionResource(id = R.dimen.padding_60))
+                .clickable(onClick = onBack)
                 .testTag("backArrow"),
         )
+        Text(text = "${currentIndex + 1} / $totalChapters", fontSize = 18.sp)
         Icon(
             painter = painterResource(R.drawable.outline_arrow_forward_24),
             contentDescription = "forward arrow",
             modifier = Modifier
                 .size(dimensionResource(id = R.dimen.padding_60))
+                .clickable(onClick = onForward)
                 .testTag("frontArrow"),
         )
     }
 }
 
+//method to get all the html files in the book directory if they exist
+fun getChaptersForBook(bookDir: File): List<File> {
+    return bookDir.listFiles()
+        ?.filter { it.isFile && it.extension == "html" }
+        ?: emptyList()
+}
 
-//@Preview(showBackground = true, showSystemUi = true)
-//@Composable
-//fun ReadingScreenPreview() {
-//    MobileDevProjectTheme {
-//        ReadingScreen(onNavigate = {})
-//    }
-//}
-
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun ReadingScreenPreview() {
+    val context = LocalContext.current
+    val bookDir = File(context.filesDir, "DownloadedFiles/JaneEyre")
+    MobileDevProjectTheme {
+        ReadingScreen(bookDir = bookDir, onNavigate = {})
+    }
+}
