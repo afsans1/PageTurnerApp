@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.navigation
 
+import android.util.Log
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -44,6 +45,10 @@ fun AppNavHost(
 
         composable(AppScreen.Reading.route) {
             val bookTitle = it.arguments?.getString("bookTitle")
+            //removing the spaces in the title to get the correct directory
+            val noSpaces = bookTitle?.replace(" ", "")
+            Log.d("ReadingScreen", "Loading book: $noSpaces")
+
             if (bookTitle != null) {
                 val bookDir = File(context.getExternalFilesDir("Download"), "DownloadedFiles/$bookTitle")
                 ReadingScreen(bookDir = bookDir, onNavigate = { navController.navigate(it) })
