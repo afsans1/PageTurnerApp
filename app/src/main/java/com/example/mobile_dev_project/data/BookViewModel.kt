@@ -60,4 +60,8 @@ class BookViewModel @Inject constructor(
         return repository.getBookById(id)
     }
 
+    fun getChaptersForBook(bookId: Int): Flow<List<Chapter>> {
+        return chapterRepository.getChaptersForBook(bookId)
+    }
+
 }

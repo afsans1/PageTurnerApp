@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.Book
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
@@ -55,7 +56,11 @@ fun SearchScreen(onNavigate: (String) -> Unit) {
         verticalArrangement = Arrangement.SpaceBetween,
 
         ) {
-        SearchScreenHeader(modifier = Modifier, onNavigate = onNavigate)
+        SearchScreenHeader(
+            modifier = Modifier,
+            bookId = 16, //hard coded to test
+            onNavigate = onNavigate
+        )
         Row(
             modifier = Modifier.
             horizontalScroll(rememberScrollState()).
@@ -107,7 +112,12 @@ fun CustomTextField (title: String, textState: String, onTextChange: (String) ->
 }
 
 @Composable
-fun SearchScreenHeader(modifier: Modifier, onNavigate: (String) -> Unit){
+fun SearchScreenHeader(
+    modifier: Modifier,
+    bookId: Int,
+    onNavigate: (String) -> Unit
+) {
+
     var searchText by remember { mutableStateOf("") }
 
     Row(modifier = Modifier
@@ -134,13 +144,17 @@ fun SearchScreenHeader(modifier: Modifier, onNavigate: (String) -> Unit){
             .size(dimensionResource(id = R.dimen.padding_40))
             .clickable{onNavigate(AppScreen.Reading.route)}
     )
-    Icon(
-        painter = painterResource(R.drawable.outline_menu_24),
-        contentDescription = "hamburger meun icon", modifier = Modifier
-            .size(dimensionResource(id = R.dimen.padding_40))
-            .clickable{onNavigate(AppScreen.TableOfContents.route)}
-    )
-}
+        Icon(
+            painter = painterResource(R.drawable.outline_menu_24),
+            contentDescription = "hamburger menu icon",
+            modifier = Modifier
+                .size(dimensionResource(id = R.dimen.padding_40))
+                .clickable {
+                    onNavigate(AppScreen.TableOfContents.createRoute(bookId))
+                }
+        )
+
+    }
 }
 
 @Preview(showBackground = true, showSystemUi = true)

@@ -92,8 +92,16 @@ fun AppNavHost(
             SearchScreen(onNavigate = { navController.navigate(it) })
         }
 
-        composable(AppScreen.TableOfContents.route) {
-            TableOfContentsScreen(onNavigate = { navController.navigate(it) })
+        composable("table_of_contents/{bookId}") { backStackEntry ->
+            val bookId = backStackEntry.arguments?.getString("bookId")?.toIntOrNull()
+            if (bookId != null) {
+                TableOfContentsScreen(
+                    bookId = bookId,
+                    onNavigate = { navController.navigate(it) }
+                )
+            } else {
+                Log.e("TableOfContents", "Invalid bookId in route")
+            }
         }
     }
 }

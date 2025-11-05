@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.data
 
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class ChapterRepository @Inject constructor(
@@ -10,7 +11,7 @@ class ChapterRepository @Inject constructor(
         chapterDao.insertChapter(chapter)
     }
 
-    suspend fun getChaptersForBook(bookId: Int): List<Chapter> {
+    fun getChaptersForBook(bookId: Int): Flow<List<Chapter>> {
         return chapterDao.getChaptersForBook(bookId)
     }
 }
