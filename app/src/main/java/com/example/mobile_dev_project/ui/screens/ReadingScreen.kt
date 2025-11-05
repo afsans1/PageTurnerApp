@@ -78,19 +78,24 @@ fun ReadingScreen(
                 factory = { context ->
                     WebView(context).apply {
                         webViewClient = WebViewClient()
-
-                        val htmlContent = currentChapter.readText()
-                        val baseUrl = "file://${currentChapter.parentFile?.absolutePath}/"
-                        //used https://developer.android.com/develop/ui/views/layout/webapps/webview
-                        //https://developer.android.com/reference/android/webkit/WebView#loadDataWithBaseURL(java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.String,%20java.lang.String)
-                        loadDataWithBaseURL(
-                            baseUrl,
-                            htmlContent,
-                            "text/html",
-                            "UTF-8",
-                            null
-                        )
+                        settings.allowFileAccess = true
+                        settings.allowContentAccess = true
+                        settings.javaScriptEnabled = true
                     }
+                },
+                //https://composables.com/docs/androidx.compose.ui/ui/composable-functions/AndroidView
+                //this update lambda runs multiple times due to recomposition
+                update = { webView ->
+                    val htmlContent = currentChapter.readText()
+                    val baseUrl = "file://${currentChapter.parentFile?.absolutePath}/"
+
+                    webView.loadDataWithBaseURL(
+                        baseUrl,
+                        htmlContent,
+                        "text/html",
+                        "UTF-8",
+                        null
+                    )
                 },
                 modifier = Modifier
                     .weight(1f)
