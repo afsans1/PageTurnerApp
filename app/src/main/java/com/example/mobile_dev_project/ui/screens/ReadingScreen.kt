@@ -4,13 +4,17 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -61,7 +65,7 @@ fun ReadingScreen(
     }
     //keeping track of current chapter
     val currentChapter = chapters[currentChapterIndex]
-
+    val scrollState = rememberScrollState()
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -97,6 +101,22 @@ fun ReadingScreen(
                 modifier = Modifier
                     .weight(1f)
                     .padding(dimensionResource(id = R.dimen.padding_10))
+                    .horizontalScroll(scrollState)
+                    //https://developer.android.com/develop/ui/compose/touch-input/pointer-input
+                    .pointerInput(Unit) {
+                        //https://developer.android.com/develop/ui/compose/touch-input/pointer-input/understand-gestures
+                        detectHorizontalDragGestures { change, dragAmount ->
+                            if (dragAmount > 0) {
+                                // Swiped right → go back
+                                if (currentChapterIndex > 0) currentChapterIndex--
+                            } else {
+                                // Swiped left → go forward
+                                if (currentChapterIndex < chapters.size - 1) currentChapterIndex++
+                            }
+                        }
+                    }
+
+
             )
 
 
