@@ -149,6 +149,8 @@ fun HomeScreen(
                 ) {
                     items(books) { book ->
                         BookRow(book = book) {
+                            // Update lastAccessed when book is clicked
+                            viewModel.updateLastAccessed(book.id)
                             onNavigate(AppScreen.Search.route)
                         }
                     }
@@ -216,8 +218,11 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    // TODO: Add real field when it is properly implemented
-                    text = "Last Accessed: N/A",
+                    text = if (book.lastAccessed == "N/A") {
+                        "Last Accessed: N/A"
+                    } else {
+                        "Last Accessed: ${book.lastAccessed}"
+                    },
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
