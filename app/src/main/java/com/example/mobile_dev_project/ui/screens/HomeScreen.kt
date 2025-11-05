@@ -49,7 +49,7 @@ fun HomeScreen(
     widthSizeClass: WindowWidthSizeClass
 ) {
     val books by viewModel.allBooks.collectAsState()
-    
+
     // Collect download status from Flow to observe live updates
     // Using Flow to observe live updates from DownloadViewModel as per requirements
     val downloadStatusState = downloadViewModel?.downloadStatus?.collectAsState()
@@ -66,7 +66,7 @@ fun HomeScreen(
             bookUrls.forEachIndexed { index, url ->
                 dvm.download(url, bookTitles[index])
             }
-            
+
             // Collect the downloaded book and chapters
             // Used lecture on Kotlin Flow as well as this documentation:
             // https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/collect-latest.html
@@ -153,7 +153,7 @@ fun HomeScreen(
             }
 
             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.spacer_32)))
-            
+
             // Display progress messages during auto-download
             if (downloadViewModel != null) {
                 DownloadProgressIndicator(downloadStatus = downloadStatus)
@@ -185,7 +185,7 @@ fun HomeScreen(
                         BookRow(book = book) {
                             // Update lastAccessed when book is clicked
                             viewModel.updateLastAccessed(book.id)
-                            onNavigate(AppScreen.Search.route)
+                            onNavigate(AppScreen.Reading.createRoute(book.id))
                         }
                     }
                 }
@@ -290,11 +290,11 @@ fun BookCoverImage(coverUrl: String, modifier: Modifier = Modifier) {
 @Composable
 fun DownloadProgressIndicator(downloadStatus: DownloadStatus) {
     // Only show progress during active operations, not for errors or success
-    val showProgress = downloadStatus is DownloadStatus.Downloading || 
-                      downloadStatus is DownloadStatus.Unzipping || 
-                      downloadStatus is DownloadStatus.Parsing ||
-                      downloadStatus is DownloadStatus.Saving
-    
+    val showProgress = downloadStatus is DownloadStatus.Downloading ||
+            downloadStatus is DownloadStatus.Unzipping ||
+            downloadStatus is DownloadStatus.Parsing ||
+            downloadStatus is DownloadStatus.Saving
+
     if (showProgress) {
         val statusMessage = when (downloadStatus) {
             is DownloadStatus.Downloading -> downloadStatus.message
@@ -303,9 +303,9 @@ fun DownloadProgressIndicator(downloadStatus: DownloadStatus) {
             is DownloadStatus.Saving -> downloadStatus.message
             else -> ""
         }
-        
+
         val showLoading = true // Always show loading indicator during active operations
-        
+
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.9f)
@@ -314,7 +314,7 @@ fun DownloadProgressIndicator(downloadStatus: DownloadStatus) {
             color = MaterialTheme.colorScheme.surfaceContainer,
             shape = RoundedCornerShape(dimensionResource(id = R.dimen.padding_16)),
             border = BorderStroke(
-                dimensionResource(id = R.dimen.padding_1), 
+                dimensionResource(id = R.dimen.padding_1),
                 MaterialTheme.colorScheme.outline
             )
         ) {
@@ -331,7 +331,7 @@ fun DownloadProgressIndicator(downloadStatus: DownloadStatus) {
                     )
                     Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen.padding_8)))
                 }
-                
+
                 Text(
                     text = statusMessage,
                     fontWeight = FontWeight.Bold,

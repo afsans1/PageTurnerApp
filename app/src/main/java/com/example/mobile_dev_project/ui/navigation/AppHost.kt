@@ -3,6 +3,7 @@ package com.example.mobile_dev_project.ui.navigation
 import android.util.Log
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -14,6 +15,7 @@ import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.screens.*
 import androidx.compose.ui.platform.LocalContext
 import java.io.File
+import com.example.mobile_dev_project.data.Book
 
 @Composable
 fun AppNavHost(
@@ -43,15 +45,29 @@ fun AppNavHost(
             DownloadBookScreen(bookViewModel, onNavigate = { navController.navigate(it) }, downloadViewModel)
         }
 
-        composable(AppScreen.Reading.route) {
-            val bookTitle = it.arguments?.getString("bookTitle")
-            //removing the spaces in the title to get the correct directory
-            val noSpaces = bookTitle?.replace(" ", "")
-            Log.d("ReadingScreen", "Loading book: $noSpaces")
-            if (noSpaces != null) {
-                val bookDir = File(context.getExternalFilesDir("Download"), "DownloadedFiles/$noSpaces")
-                Log.d("ReadingScreen", "Book directory path: ${bookDir.absolutePath}")
-                ReadingScreen(bookDir = bookDir, onNavigate = { navController.navigate(it) })
+        composable(AppScreen.Reading.route) { backStackEntry ->
+            val context = LocalContext.current
+            val viewModel: BookViewModel = hiltViewModel()
+            val bookId = backStackEntry.arguments?.getString("bookId")?.toIntOrNull()
+
+            if (bookId != null) {
+                val bookState = viewModel.getBookById(bookId).collectAsState(initial = null)
+                val book = bookState.value
+
+                if (book != null) {
+                    //removing the spaces
+                    val safeTitle = book.title.replace(" ", "")
+                    val bookDir = File(
+                        context.getExternalFilesDir("Download"),
+                        "DownloadedFiles/$safeTitle"
+                    )
+                    Log.d("ReadingScreen", "Resolved bookDir: ${bookDir.absolutePath}")
+                    ReadingScreen(bookDir = bookDir, onNavigate = { navController.navigate(it) })
+                } else {
+                    Log.e("ReadingScreen", "Book not found for ID: $bookId")
+                }
+            } else {
+                Log.e("ReadingScreen", "Invalid bookId in route")
             }
         }
 

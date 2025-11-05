@@ -16,9 +16,10 @@ class BookRepository @Inject constructor(
         return bookDao.getAllBooks()
     }
 
-    suspend fun getBookById(id: Int): Book? {
+    fun getBookById(id: Int): Flow<Book?> {
         return bookDao.getBookById(id)
     }
+
 
     suspend fun updateLastAccessed(bookId: Int, lastAccessed: String) {
         bookDao.updateLastAccessed(bookId, lastAccessed)

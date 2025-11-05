@@ -4,31 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="App">
         <option name="selectionMode" value="DROPDOWN" />
-<<<<<<< HEAD
-        <DropdownSelection timestamp="2025-11-05T04:31:12.016005Z">
+        <DropdownSelection timestamp="2025-11-05T17:19:29.072659600Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="PhysicalDevice" identifier="serial=HA278GSZ" />
-=======
-        <DropdownSelection timestamp="2025-11-05T11:01:38.863914900Z">
-          <Target type="DEFAULT_BOOT">
-            <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\zxale\.android\avd\Resizable_Experimental.avd" />
-            </handle>
-          </Target>
-        </DropdownSelection>
-        <DialogSelection />
-      </SelectionState>
-      <SelectionState runConfigName="ReadingScreenKtTest">
-        <option name="selectionMode" value="DROPDOWN" />
-      </SelectionState>
-      <SelectionState runConfigName="TableOfContentsScreenKtTest">
-        <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-10-17T01:20:43.320158400Z">
-          <Target type="DEFAULT_BOOT">
-            <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\zxale\.android\avd\Pixel_6.avd" />
->>>>>>> b1bcd7748731c864ea616247eaf394f5db6cda5d
+              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\afsan\.android\avd\Pixel_6.avd" />
             </handle>
           </Target>
         </DropdownSelection>
