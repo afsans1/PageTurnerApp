@@ -14,7 +14,7 @@ import java.util.Date
  */
 object ParseUtils {
 
-    fun parseFile(file: File, directoryUrl: String): List<Chapter>{
+    fun parseFile(file: File, directoryUrl: String, bookId: Int = 0): List<Chapter>{
         // Used jsoup docs to figure out how to parse a html file
         // https://jsoup.org/cookbook/input/load-document-from-file
         val doc = Jsoup.parse(file, "UTF-8")
@@ -42,13 +42,13 @@ object ParseUtils {
 
             Log.d("ParseUtils", "Created chapter file: ${newHtmlFile.name}")
 
-            Chapter(1,chapterTitle, index, chapterDirectory.absolutePath, "")
+            Chapter(0, bookId, chapterTitle, index, chapterDirectory.absolutePath, "")
         }
         return chapters
 
     }
 
-    fun getBookInfo(file: File, directoryUrl: String): Book{
+    fun getBookInfo(file: File, directoryUrl: String, downloadUrl: String): Book{
 
         val doc = Jsoup.parse(file, "UTF-8")
         // Get book info element and then title + author elements
@@ -63,7 +63,13 @@ object ParseUtils {
 
         Log.d("ParseUtils","$title by $author")
 
-        return Book(0, title, author, directoryUrl, Date().toString())
+        // Construct cover image path
+        val coverUrl = File(directoryUrl, "images/cover.jpg").absolutePath
+
+        // Set dateCreated and lastAccessed to creation date initially
+        // lastAccessed will be updated when user starts reading
+        val creationDate = Date().toString()
+        return Book(0, title, author, downloadUrl, coverUrl, directoryUrl, creationDate, creationDate)
     }
 
     /**

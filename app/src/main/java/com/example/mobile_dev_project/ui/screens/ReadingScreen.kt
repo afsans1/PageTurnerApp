@@ -91,8 +91,10 @@ fun ReadingScreen(
                         val htmlContent = chapter.readText()
                         val baseUrl = "file://${chapter.parentFile?.absolutePath}/"
                         webView.loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "UTF-8", null)
+
                     },
                     modifier = Modifier.fillMaxSize()
+
                 )
             }
             ReadingScreenFooter(

@@ -5,6 +5,8 @@ import androidx.room.Room
 import com.example.mobile_dev_project.data.BookRoomDatabase
 import com.example.mobile_dev_project.data.BookDao
 import com.example.mobile_dev_project.data.BookRepository
+import com.example.mobile_dev_project.data.ChapterDao
+import com.example.mobile_dev_project.data.ChapterRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -37,4 +39,10 @@ object DatabaseModule {
 
     @Provides
     fun provideBookRepository(bookDao: BookDao): BookRepository = BookRepository(bookDao)
+
+    @Provides
+    fun provideChapterDao(database: BookRoomDatabase): ChapterDao = database.chapterDao()
+
+    @Provides
+    fun provideChapterRepository(chapterDao: ChapterDao): ChapterRepository = ChapterRepository(chapterDao)
 }
