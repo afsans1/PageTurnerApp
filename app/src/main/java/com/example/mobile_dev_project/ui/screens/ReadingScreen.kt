@@ -1,108 +1,160 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.ui.navigation.AppScreen
+import com.example.mobile_dev_project.ui.navigation.*
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
+import kotlinx.coroutines.launch
+import java.io.File
 
 
 @Composable
-fun ReadingScreen(onNavigate: (String) -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        Column(
+fun ReadingScreen(
+    bookDir: File,
+    onNavigate: (String) -> Unit
+) {
+    //getting all the html chapters
+    val chapters = remember(bookDir) { getChaptersForBook(bookDir) }
+    //keeping track the current chapter index
+    val pagerState = rememberPagerState(pageCount = { chapters.size }, initialPage = 0)
+    val coroutineScope = rememberCoroutineScope()
+    val currentPage by remember { derivedStateOf { pagerState.currentPage } }
+
+    if (chapters.isEmpty()) {
+        //no chapters found
+        Row(
             modifier = Modifier
-                .fillMaxSize(),
+                .fillMaxWidth()
+                .height(dimensionResource(id = R.dimen.padding_100))
+                .background(primaryLight)
+                .padding(dimensionResource(id = R.dimen.padding_10)),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = "No chapters found. Exit back to Home.", fontSize = 20.sp)
+            Icon(
+                painter = painterResource(R.drawable.outline_x_circle_24),
+                contentDescription = "exit icon",
+                modifier = Modifier
+                    .size(dimensionResource(id = R.dimen.padding_40))
+                    .clickable { onNavigate(AppScreen.Home.route) }
+                    .testTag("exitButton")
+            )
+        }
+        //early return if no chapters
+        return
+    }
+    Surface(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            ReadingScreenHeader(
+                bookName = bookDir.name,
+                chapterNumber = currentPage + 1,
+                onNavigate = onNavigate
+            )
 
-            ){
-            ReadingScreenHeader(modifier = Modifier, onNavigate = onNavigate)
-            Row(
-                modifier = Modifier.
-                horizontalScroll(rememberScrollState()).
-                verticalScroll(rememberScrollState()),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center ){
-                Text(
-                    text = "Lorem ipsum dolor sit amet. \nSed autem fugiat et repudiandae quia est \nlaudantium atque cum tempore tenetur At \nnatus voluptatem. \nCum magni amet ut itaque quia qui voluptatem quisquam \na asperiores aliquid qui eveniet fugit. \n",
-                    style = MaterialTheme.typography.headlineLarge,
-                    modifier = Modifier
-                        .padding(dimensionResource(id = R.dimen.padding_30))
-                        .testTag("text1"),
-                    fontSize = 20.sp,
-                    textAlign = TextAlign.Left
-                )
+            //https://developer.android.com/develop/ui/compose/layouts/pager
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.weight(1f)
+            ) { page ->
+                val chapter = chapters[page]
+                AndroidView(
+                    factory = { context ->
+                        WebView(context).apply { webViewClient = WebViewClient() }
+                    },
+                    update = { webView ->
+                        val htmlContent = chapter.readText()
+                        val baseUrl = "file://${chapter.parentFile?.absolutePath}/"
+                        webView.loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "UTF-8", null)
 
-                Text(
-                    text =  "Et deserunt debitis eum dolor \nnon maxime iusto aut optio nisi est \nvoluptates similique. Sed porro doloremque \nsit nihil voluptate est quos fugit \nqui porro distinctio eum deleniti quae.",
-                    style = MaterialTheme.typography.headlineLarge,
-                    modifier = Modifier
-                        .padding(dimensionResource(id = R.dimen.padding_30))
-                        .testTag("text2"),
-                    fontSize = 20.sp,
-                    textAlign = TextAlign.Left
+                    },
+                    modifier = Modifier.fillMaxSize()
+
                 )
             }
-
-            ReadingScreenFooter(modifier = Modifier)
+            ReadingScreenFooter(
+                currentIndex = currentPage,
+                totalChapters = chapters.size,
+                onBack = {
+                    if (currentPage > 0) {
+                        //making the scrolling asynchronous so it doesnt block the ui
+                        coroutineScope.launch {
+                            pagerState.animateScrollToPage(currentPage - 1)
+                        }
+                    }
+                },
+                onForward = {
+                    if (currentPage < chapters.size - 1) {
+                        coroutineScope.launch {
+                            pagerState.animateScrollToPage(currentPage + 1)
+                        }
+                    }
+                }
+            )
         }
     }
 }
 
 @Composable
-fun ReadingScreenHeader(modifier: Modifier, onNavigate: (String) -> Unit ){
-    Row(modifier = Modifier
-        .fillMaxWidth()
-        .height(dimensionResource(id = R.dimen.padding_100))
-        .background(primaryLight)
-        .padding(dimensionResource(id = R.dimen.padding_10)),
+fun ReadingScreenHeader(
+    bookName: String,
+    chapterNumber: Int,
+    onNavigate: (String) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(dimensionResource(id = R.dimen.padding_100))
+            .background(primaryLight)
+            .padding(dimensionResource(id = R.dimen.padding_10)),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center) {
-        Text(text = "Book Name: Chapter #", fontSize = 30.sp)
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Text(text = "Chapter $chapterNumber", fontSize = 30.sp)
         Spacer(Modifier.width(dimensionResource(id = R.dimen.padding_10)))
         Icon(
             painter = painterResource(R.drawable.outline_x_circle_24),
             contentDescription = "exit icon",
             modifier = Modifier
                 .size(dimensionResource(id = R.dimen.padding_40))
-                .clickable{onNavigate(AppScreen.Search.route)}
+                .clickable { onNavigate(AppScreen.Search.route) }
                 .testTag("exitButton")
         )
     }
 }
 
 @Composable
-fun ReadingScreenFooter(modifier: Modifier ) {
+fun ReadingScreenFooter(
+    currentIndex: Int,
+    totalChapters: Int,
+    onBack: () -> Unit,
+    onForward: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -117,23 +169,35 @@ fun ReadingScreenFooter(modifier: Modifier ) {
             contentDescription = "back arrow",
             modifier = Modifier
                 .size(dimensionResource(id = R.dimen.padding_60))
+                .clickable(onClick = onBack)
                 .testTag("backArrow"),
         )
+        Text(text = "${currentIndex + 1} / $totalChapters", fontSize = 18.sp)
         Icon(
             painter = painterResource(R.drawable.outline_arrow_forward_24),
             contentDescription = "forward arrow",
             modifier = Modifier
                 .size(dimensionResource(id = R.dimen.padding_60))
+                .clickable(onClick = onForward)
                 .testTag("frontArrow"),
         )
     }
 }
 
+//method to get all the html files in the book directory if they exist
+fun getChaptersForBook(bookDir: File): List<File> {
+    val chaptersDir = File(bookDir, "chapters")
+    return chaptersDir.listFiles()
+        ?.filter { it.isFile && it.extension == "html" }
+        ?: emptyList()
+}
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun ReadingScreenPreview() {
+    val context = LocalContext.current
+    val bookDir = File(context.filesDir, "DownloadedFiles/JaneEyre")
     MobileDevProjectTheme {
-        ReadingScreen(onNavigate = {})
+        ReadingScreen(bookDir = bookDir, onNavigate = {})
     }
 }

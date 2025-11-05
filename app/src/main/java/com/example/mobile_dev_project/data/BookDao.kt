@@ -20,6 +20,6 @@ interface BookDao {
     @Query("SELECT * FROM book")
     fun getAllBooks(): Flow<List<Book>>
 
-    @Query("SELECT * FROM book where id = :id")
-    suspend fun getBookById(id :Int): Book?
+    @Query("SELECT * FROM book WHERE id = :id")
+    fun getBookById(id: Int): Flow<Book?>
 }

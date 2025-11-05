@@ -12,7 +12,7 @@
     </string-array>
     <string-array name="book_titles">
         <item>Botany</item>
-        <item>JaneEyre</item>
-        <item>TheGreatGatsby</item>
+        <item>JaneEyre:AnAutobiography</item>
+        <item>TheGreatGatsby:TheScienceOfPlantLife</item>
     </string-array>
 </resources>

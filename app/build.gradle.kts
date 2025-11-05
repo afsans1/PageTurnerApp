@@ -96,6 +96,6 @@ dependencies {
     kaptAndroidTest("com.google.dagger:hilt-android-compiler:2.52")
     implementation(libs.okhttp.v4110)
     implementation("org.jsoup:jsoup:1.21.2")
-
+    implementation("androidx.compose.foundation:foundation:1.5.0")
     implementation("io.coil-kt:coil-compose:2.5.0")
 }

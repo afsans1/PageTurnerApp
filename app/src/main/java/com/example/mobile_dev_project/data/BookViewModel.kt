@@ -1,18 +1,18 @@
 package com.example.mobile_dev_project.data
 
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.mobile_dev_project.R
-import kotlinx.coroutines.launch
-import javax.inject.Inject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
 
 /** A basic view model to store books
  * It has no parameters for simplicity, but some may be added later. **/
@@ -55,4 +55,9 @@ class BookViewModel @Inject constructor(
     fun changeBookUrl(newUrl: String){
         bookUrl = newUrl
     }
+
+    fun getBookById(id: Int): Flow<Book?> {
+        return repository.getBookById(id)
+    }
+
 }
