@@ -42,7 +42,7 @@ object ParseUtils {
 
             Log.d("ParseUtils", "Created chapter file: ${newHtmlFile.name}")
 
-            Chapter(0, bookId, chapterTitle, index, chapterDirectory.absolutePath, "")
+            Chapter(0, bookId, chapterTitle, index, chapterDirectory.absolutePath, 0f, 0f)
         }
         return chapters
 
@@ -76,7 +76,7 @@ object ParseUtils {
      * Returns the chapter content for each Element that is after the header
      * until it reaches another chapter header. It then returns the chapter
      */
-    fun getChapterContent(header: Element, ): String{
+    fun getChapterContent(header: Element): String{
         var chapterContent = ""
 
         header.nextElementSiblings().forEach { sibling ->
