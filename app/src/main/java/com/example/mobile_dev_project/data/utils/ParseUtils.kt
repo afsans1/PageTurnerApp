@@ -63,7 +63,8 @@ object ParseUtils {
 
         Log.d("ParseUtils","$title by $author")
 
-        return Book(0, title, author, directoryUrl, Date().toString())
+        // Set lastAccessed to "N/A" initially - will be updated when user starts reading
+        return Book(0, title, author, directoryUrl, "N/A")
     }
 
     /**
