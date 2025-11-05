@@ -1,8 +1,9 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,10 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,9 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
@@ -47,32 +45,19 @@ fun ReadingScreen(onNavigate: (String) -> Unit) {
 
             ){
             ReadingScreenHeader(modifier = Modifier, onNavigate = onNavigate)
-            Row(
-                modifier = Modifier.
-                horizontalScroll(rememberScrollState()).
-                verticalScroll(rememberScrollState()),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center ){
-                Text(
-                    text = "Lorem ipsum dolor sit amet. \nSed autem fugiat et repudiandae quia est \nlaudantium atque cum tempore tenetur At \nnatus voluptatem. \nCum magni amet ut itaque quia qui voluptatem quisquam \na asperiores aliquid qui eveniet fugit. \n",
-                    style = MaterialTheme.typography.headlineLarge,
-                    modifier = Modifier
-                        .padding(dimensionResource(id = R.dimen.padding_30))
-                        .testTag("text1"),
-                    fontSize = 20.sp,
-                    textAlign = TextAlign.Left
-                )
-
-                Text(
-                    text =  "Et deserunt debitis eum dolor \nnon maxime iusto aut optio nisi est \nvoluptates similique. Sed porro doloremque \nsit nihil voluptate est quos fugit \nqui porro distinctio eum deleniti quae.",
-                    style = MaterialTheme.typography.headlineLarge,
-                    modifier = Modifier
-                        .padding(dimensionResource(id = R.dimen.padding_30))
-                        .testTag("text2"),
-                    fontSize = 20.sp,
-                    textAlign = TextAlign.Left
-                )
-            }
+            //used this https://developer.android.com/develop/ui/views/layout/webapps/webview#kts
+            AndroidView(
+                factory = { context ->
+                    WebView(context).apply {
+                        webViewClient = WebViewClient()
+                        //later on we'll use the url resource associated with the specific book
+                        loadUrl("https://www.gutenberg.org/cache/epub/1260/pg1260-images.html")
+                    }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(dimensionResource(id = R.dimen.padding_10))
+            )
 
             ReadingScreenFooter(modifier = Modifier)
         }
@@ -130,10 +115,11 @@ fun ReadingScreenFooter(modifier: Modifier ) {
 }
 
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun ReadingScreenPreview() {
-    MobileDevProjectTheme {
-        ReadingScreen(onNavigate = {})
-    }
-}
+//@Preview(showBackground = true, showSystemUi = true)
+//@Composable
+//fun ReadingScreenPreview() {
+//    MobileDevProjectTheme {
+//        ReadingScreen(onNavigate = {})
+//    }
+//}
+
