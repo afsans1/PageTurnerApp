@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -58,7 +59,7 @@ fun SearchScreen(onNavigate: (String) -> Unit) {
         ) {
         SearchScreenHeader(
             modifier = Modifier,
-            bookId = 16, //hard coded to test
+            bookId = 1, //hard coded to test
             onNavigate = onNavigate
         )
         Row(
@@ -151,6 +152,7 @@ fun SearchScreenHeader(
                 .size(dimensionResource(id = R.dimen.padding_40))
                 .clickable {
                     onNavigate(AppScreen.TableOfContents.createRoute(bookId))
+                    Log.d("TableOfContents", "Received bookId: $bookId")
                 }
         )
 

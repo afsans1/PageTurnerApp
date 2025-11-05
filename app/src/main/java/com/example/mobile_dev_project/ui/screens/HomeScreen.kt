@@ -188,7 +188,7 @@ fun HomeScreen(
                         BookRow(book = book) {
                             // Update lastAccessed when book is clicked
                             viewModel.updateLastAccessed(book.id)
-                            onNavigate(AppScreen.Reading.createRoute(book.id))
+                            onNavigate(AppScreen.TableOfContents.createRoute(book.id))
                         }
                     }
                 }

@@ -45,45 +45,33 @@ fun AppNavHost(
             DownloadBookScreen(bookViewModel, onNavigate = { navController.navigate(it) }, downloadViewModel)
         }
 
-        composable(AppScreen.Reading.route) { backStackEntry ->
-            val context = LocalContext.current
+        composable("reading/{chapterId}") { backStackEntry ->
+            val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
             val viewModel: BookViewModel = hiltViewModel()
-            val bookId = backStackEntry.arguments?.getString("bookId")?.toIntOrNull()
 
-            if (bookId != null) {
-                val bookState = viewModel.getBookById(bookId).collectAsState(initial = null)
-                val book = bookState.value
-                if (book != null) {
-                    Log.d("ReadingScreen", "Book title: ${book.title}")
-                    Log.d("ReadingScreen", "Directory path: ${book.localDirectoryPath}")
+            if (chapterId != null) {
+                val chapterState = viewModel.getChapterById(chapterId).collectAsState(initial = null)
+                val chapter = chapterState.value
 
-                    val bookDir = File(book.localDirectoryPath)
-                    Log.d("ReadingScreen", "Directory exists: ${bookDir.exists()}")
+                if (chapter != null) {
+                    val bookState = viewModel.getBookById(chapter.bookId).collectAsState(initial = null)
+                    val book = bookState.value
 
-                    val chaptersDir = File(bookDir, "chapters")
-                    Log.d("ReadingScreen", "Chapters dir exists: ${chaptersDir.exists()}")
-                    Log.d("ReadingScreen", "Chapter files: ${chaptersDir.listFiles()?.joinToString { it.name }}")
-
-                    ReadingScreen(bookDir = bookDir, onNavigate = { navController.navigate(it) })
+                    if (book != null) {
+                        val chapterFile = File(chapter.url)
+                        ReadingScreen(
+                            chapterFile = chapterFile,
+                            bookTitle = book.title,
+                            onNavigate = { navController.navigate(it) }
+                        )
+                    } else {
+                        Log.e("ReadingScreen", "Book not found for ID: ${chapter.bookId}")
+                    }
                 } else {
-                    Log.e("ReadingScreen", "Book not found for ID: $bookId")
-                }
-
-
-                if (book != null) {
-                    //removing the spaces
-                    val safeTitle = book.title.replace(" ", "")
-                    val bookDir = File(
-                        context.getExternalFilesDir("Download"),
-                        "DownloadedFiles/$safeTitle"
-                    )
-                    Log.d("ReadingScreen", "Resolved bookDir: ${bookDir.absolutePath}")
-                    ReadingScreen(bookDir = bookDir, onNavigate = { navController.navigate(it) })
-                } else {
-                    Log.e("ReadingScreen", "Book not found for ID: $bookId")
+                    Log.e("ReadingScreen", "Chapter not found for ID: $chapterId")
                 }
             } else {
-                Log.e("ReadingScreen", "Invalid bookId in route")
+                Log.e("ReadingScreen", "Invalid chapterId in route")
             }
         }
 
@@ -105,3 +93,4 @@ fun AppNavHost(
         }
     }
 }
+

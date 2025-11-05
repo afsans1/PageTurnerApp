@@ -14,4 +14,9 @@ class ChapterRepository @Inject constructor(
     fun getChaptersForBook(bookId: Int): Flow<List<Chapter>> {
         return chapterDao.getChaptersForBook(bookId)
     }
+
+    fun getChapterById(id: Int): Flow<Chapter?> {
+        return chapterDao.getChapterById(id)
+    }
+
 }

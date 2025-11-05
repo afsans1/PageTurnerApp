@@ -12,4 +12,8 @@ interface ChapterDao {
 
     @Query("SELECT * FROM chapter WHERE bookId = :bookId ORDER BY `order` ASC")
     fun getChaptersForBook(bookId: Int): Flow<List<Chapter>>
+
+    @Query("SELECT * FROM chapter WHERE chapterId = :id")
+    fun getChapterById(id: Int): Flow<Chapter?>
 }
+

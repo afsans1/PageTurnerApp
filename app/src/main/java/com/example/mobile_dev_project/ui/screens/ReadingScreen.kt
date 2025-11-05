@@ -31,13 +31,21 @@ import java.io.File
 
 @Composable
 fun ReadingScreen(
-    bookDir: File,
+    chapterFile: File,
+    bookTitle: String,
     onNavigate: (String) -> Unit
 ) {
     //getting all the html chapters
-    val chapters = remember(bookDir) { getChaptersForBook(bookDir) }
+    val bookDir = remember(chapterFile) { chapterFile.parentFile?.parentFile }
+    val chapters = remember(bookDir) { getChaptersForBook(bookDir!!) }
     //keeping track the current chapter index
-    val pagerState = rememberPagerState(pageCount = { chapters.size }, initialPage = 0)
+    val initialPage = remember(chapterFile) {
+        chapters.indexOfFirst { it.name == chapterFile.name }.coerceAtLeast(0)
+    }
+    val pagerState = rememberPagerState(
+        pageCount = { chapters.size },
+        initialPage = initialPage
+    )
     val coroutineScope = rememberCoroutineScope()
     val currentPage by remember { derivedStateOf { pagerState.currentPage } }
 
@@ -73,11 +81,13 @@ fun ReadingScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            ReadingScreenHeader(
-                bookName = bookDir.name,
-                chapterNumber = currentPage + 1,
-                onNavigate = onNavigate
-            )
+            if (bookDir != null) {
+                ReadingScreenHeader(
+                    bookName = bookDir.name,
+                    chapterNumber = currentPage + 1,
+                    onNavigate = onNavigate
+                )
+            }
 
             //https://developer.android.com/develop/ui/compose/layouts/pager
             HorizontalPager(
@@ -195,12 +205,12 @@ fun getChaptersForBook(bookDir: File): List<File> {
         ?: emptyList()
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun ReadingScreenPreview() {
-    val context = LocalContext.current
-    val bookDir = File(context.filesDir, "DownloadedFiles/JaneEyre")
-    MobileDevProjectTheme {
-        ReadingScreen(bookDir = bookDir, onNavigate = {})
-    }
-}
+//@Preview(showBackground = true, showSystemUi = true)
+//@Composable
+//fun ReadingScreenPreview() {
+//    val context = LocalContext.current
+//    val bookDir = File(context.filesDir, "DownloadedFiles/JaneEyre")
+//    MobileDevProjectTheme {
+//        ReadingScreen(bookDir = bookDir, onNavigate = {})
+//    }
+//}

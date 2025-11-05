@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +50,7 @@ fun TableOfContentsScreen(
 ) {
     val chaptersState = viewModel.getChaptersForBook(bookId).collectAsState(initial = emptyList())
     val chapters = chaptersState.value
+    Log.d("TableOfContents", "Loaded ${chapters.size} chapters for bookId $bookId")
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
