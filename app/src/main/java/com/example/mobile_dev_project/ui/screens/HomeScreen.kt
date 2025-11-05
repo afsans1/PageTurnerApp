@@ -10,12 +10,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
+import coil.compose.AsyncImage
+import java.io.File
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.Book
 import com.example.mobile_dev_project.data.BookViewModel
@@ -196,9 +199,8 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_8)))
-                Image(
-                    painter = painterResource(R.drawable.bookplaceholder),
-                    contentDescription = "Book Cover",
+                BookCoverImage(
+                    bookUrl = book.url,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(dimensionResource(id = R.dimen.image_height_200))
@@ -221,6 +223,26 @@ fun BookRow(book: Book, onClick: () -> Unit) {
             }
         }
     }
+}
+
+/**
+ * Composable that loads and displays a book cover image from local storage using Coil
+ */
+@Composable
+fun BookCoverImage(bookUrl: String, modifier: Modifier = Modifier) {
+    // Construct the cover image path: bookUrl + /images/cover.jpg
+    val coverImagePath = File(bookUrl, "images/cover.jpg").absolutePath
+
+    /* Got from a codelab researched by me:
+    https://developer.android.com/develop/ui/compose/graphics/images/loading */
+    AsyncImage(
+        model = File(coverImagePath),
+        contentDescription = "Book Cover",
+        modifier = modifier,
+        contentScale = ContentScale.Crop,
+        error = painterResource(R.drawable.bookplaceholder),
+        placeholder = painterResource(R.drawable.bookplaceholder)
+    )
 }
 
 @Preview(showBackground = true, showSystemUi = true)

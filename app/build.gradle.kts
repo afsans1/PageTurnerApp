@@ -97,5 +97,5 @@ dependencies {
     implementation(libs.okhttp.v4110)
     implementation("org.jsoup:jsoup:1.21.2")
 
-//    implementation("io.coil-kr:coil-compose:2.4.8")
+    implementation("io.coil-kt:coil-compose:2.5.0")
 }
