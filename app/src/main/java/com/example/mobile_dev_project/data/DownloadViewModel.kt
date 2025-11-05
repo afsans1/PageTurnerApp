@@ -73,7 +73,7 @@ class DownloadViewModel(
                     var outputDir = File("${repository.getLocalStorageBooks()}/DownloadedFiles", title!!)
                     outputDir.mkdirs()
 
-                    unzipFolders(file, outputDir, title)
+                    unzipFolders(file, outputDir, title, url)
 
                 } else {
                     _downloadStatus.value = DownloadStatus.Error("Failed to download file: $fileName")
@@ -102,7 +102,7 @@ class DownloadViewModel(
         _downloadStatus.value = status
     }
 
-    private fun unzipFolders(file: File, outputDir: File, title: String){
+    private fun unzipFolders(file: File, outputDir: File, title: String, downloadUrl: String){
         try {
             // Unzip the file to the output Directory
             _downloadStatus.value = DownloadStatus.Unzipping("Unzipping $title...")
@@ -118,7 +118,7 @@ class DownloadViewModel(
                 if (outputFile.extension == "html"){
                     // Set the value of the mutable state flow vars
                     downloadedChapters.value = ParseUtils.parseFile(outputFile, outputDir.absolutePath)
-                    downloadedBook.value = ParseUtils.getBookInfo(outputFile, outputDir.absolutePath)
+                    downloadedBook.value = ParseUtils.getBookInfo(outputFile, outputDir.absolutePath, downloadUrl)
                 }
             }
 

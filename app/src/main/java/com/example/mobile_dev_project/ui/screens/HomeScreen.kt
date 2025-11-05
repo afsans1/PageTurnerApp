@@ -22,6 +22,7 @@ import java.io.File
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.Book
 import com.example.mobile_dev_project.data.BookViewModel
+import com.example.mobile_dev_project.data.Chapter
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
@@ -48,30 +49,47 @@ fun HomeScreen(
     val bookUrls = stringArrayResource(R.array.books)
     val bookTitles= stringArrayResource(R.array.book_titles)
 
-    // LaunchedEffect ensures the code runs once, copied from week 10 lecture slides
-//    LaunchedEffect(Unit){
-//        // Go through each book url and download it
-//        bookUrls.forEachIndexed { index, url ->
-//            downloadViewModel?.download(url, bookTitles[index])
-//
-//        }
-//        // Collect the downloaded book and chapters
-//        // Used lecture on Kotlin Flow as well as this documentation:
-//        // https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/collect-latest.html
-//        downloadViewModel?.downloadedBook?.collectLatest { downloadedBook ->
-//            downloadedBook?.let { book ->
-//                val chapters = downloadViewModel.downloadedChapters.value
-//                if (chapters.isNotEmpty()) {
-//                    // Save to the database
-//                    Log.i("HomeScreen", "Adding to database: ${book.id} - ${book.title} - ${book.author} - ${book.url} - ${book.lastAccessed}")
-//                    viewModel.addBook(book)
-//
-//                    // Clear so that there are no duplicates added
-//                    downloadViewModel.clearDownload()
-//                }
-//            }
-//        }
-//    }
+    // LaunchedEffect ensures the code runs once - auto-downloads books on first launch
+    LaunchedEffect(Unit){
+        downloadViewModel?.let { dvm ->
+            // Go through each book url and download it
+            bookUrls.forEachIndexed { index, url ->
+                dvm.download(url, bookTitles[index])
+            }
+            
+            // Collect the downloaded book and chapters
+            // Used lecture on Kotlin Flow as well as this documentation:
+            // https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/collect-latest.html
+            dvm.downloadedBook.collectLatest { downloadedBook ->
+                downloadedBook?.let { book ->
+                    val chapters = dvm.downloadedChapters.value
+                    if (chapters.isNotEmpty()) {
+                        // Save book to database first to get the book ID
+                        Log.i("HomeScreen", "Adding book to database: ${book.title} - ${book.author} - ${book.url}")
+                        val bookId = viewModel.addBook(book)
+
+                        // Update chapters with the book ID and save to database
+                        val bookIdInt = bookId.toInt()
+                        Log.i("HomeScreen", "Adding ${chapters.size} chapters to database for book ID: $bookIdInt")
+                        val chaptersWithBookId = chapters.map { chapter ->
+                            Chapter(
+                                chapterId = chapter.chapterId,
+                                bookId = bookIdInt,
+                                title = chapter.title,
+                                order = chapter.order,
+                                url = chapter.url,
+                                lastReadingPosition = chapter.lastReadingPosition
+                            )
+                        }
+                        viewModel.addChapters(chaptersWithBookId)
+
+                        // Clear so that there are no duplicates added
+                        dvm.clearDownload()
+                    }
+                }
+            }
+        }
+    }
 
 
     val columns = when (widthSizeClass) {
@@ -202,7 +220,7 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.padding_8)))
                 BookCoverImage(
-                    bookUrl = book.url,
+                    coverUrl = book.coverUrl,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(dimensionResource(id = R.dimen.image_height_200))
@@ -234,14 +252,11 @@ fun BookRow(book: Book, onClick: () -> Unit) {
  * Composable that loads and displays a book cover image from local storage using Coil
  */
 @Composable
-fun BookCoverImage(bookUrl: String, modifier: Modifier = Modifier) {
-    // Construct the cover image path: bookUrl + /images/cover.jpg
-    val coverImagePath = File(bookUrl, "images/cover.jpg").absolutePath
-
+fun BookCoverImage(coverUrl: String, modifier: Modifier = Modifier) {
     /* Got from a codelab researched by me:
     https://developer.android.com/develop/ui/compose/graphics/images/loading */
     AsyncImage(
-        model = File(coverImagePath),
+        model = File(coverUrl),
         contentDescription = "Book Cover",
         modifier = modifier,
         contentScale = ContentScale.Crop,
