@@ -71,4 +71,47 @@ class BookRepositoryTest {
         // Mockk testing
         coVerify(exactly = 1) { fakeBookDao.insertBook(book) }
     }
+
+    @Test
+    fun insertBook_returnsIdFromDao() = runBlocking {
+        // A book and DAO returns a specific ID
+        val book = createTestBook(title = "1984")
+        val expectedId = 42L
+        coEvery { fakeBookDao.insertBook(any()) } returns expectedId
+
+        // Inserting through repository
+        val result = bookRepository.insertBook(book)
+
+        // Should return the ID from DAO
+        assertEquals("Should return ID from DAO", expectedId, result)
+    }
+
+    @Test
+    fun getAllBooks_delegatesToDao() = runBlocking {
+        val books = listOf(
+            createTestBook(id = 1, title = "Book 1"),
+            createTestBook(id = 2, title = "Book 2")
+        )
+        every { fakeBookDao.getAllBooks() } returns flowOf(books)
+
+        // Getting all books through repository
+        val result = bookRepository.getAllBooks().first()
+
+        // Repository should return the Flow from DAO
+        assertEquals("Should return 2 books", 2, result.size)
+        assertEquals("First book title should match", "Book 1", result[0].title)
+        assertEquals("Second book title should match", "Book 2", result[1].title)
+    }
+
+    @Test
+    fun getAllBooks_returnsEmptyListWhenDaoReturnsEmpty() = runBlocking {
+        every { fakeBookDao.getAllBooks() } returns flowOf(emptyList())
+
+        // When: Getting all books through repository
+        val result = bookRepository.getAllBooks().first()
+
+        // Then: Should return empty list
+        assertTrue("Should return empty list", result.isEmpty())
+    }
+
 }
