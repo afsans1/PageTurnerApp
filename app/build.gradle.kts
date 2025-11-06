@@ -106,7 +106,6 @@ dependencies {
     androidTestImplementation("com.google.dagger:hilt-android-testing:2.52")
     kaptAndroidTest("com.google.dagger:hilt-android-compiler:2.52")
     
-    // Use MockK for Android instrumentation tests - it's designed for Kotlin and can mock final classes
     androidTestImplementation("io.mockk:mockk-android:1.13.10")
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     
