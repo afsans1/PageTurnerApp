@@ -109,6 +109,7 @@ class DownloadViewModel(
             Log.i("DownloadViewModel", "Unzipping to ${outputDir.absolutePath}")
             UnzipUtils.unzip(file, outputDir.absolutePath)
 
+
             // delete the zip file
             file.delete()
 
@@ -120,9 +121,10 @@ class DownloadViewModel(
                     val chapters = ParseUtils.parseFile(outputFile, outputDir.absolutePath)
                     allChapters.addAll(chapters)
                     if (downloadedBook.value == null) {
-                        downloadedBook.value = ParseUtils.getBookInfo(outputFile, outputFile.absolutePath, downloadUrl)
+                        downloadedBook.value = ParseUtils.getBookInfo(outputFile, outputDir.absolutePath, downloadUrl)
                     }
                 }
+
             }
             downloadedChapters.value = allChapters
 

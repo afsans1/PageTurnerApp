@@ -50,7 +50,10 @@ object ParseUtils {
     }
 
     fun getBookInfo(file: File, directoryUrl: String, downloadUrl: String): Book{
-
+        // Construct cover image path
+        val coverUrl = File(directoryUrl, "images/cover.jpg").absolutePath
+        Log.d("CoverCheck", "directory url ${directoryUrl}")
+        Log.d("CoverCheck", "Cover path: ${coverUrl}, Exists: ${File(coverUrl).exists()}")
         val doc = Jsoup.parse(file, "UTF-8")
         // Get book info element and then title + author elements
         val bookInfoElement = doc.selectFirst("#pg-machine-header")
@@ -64,8 +67,6 @@ object ParseUtils {
 
         Log.d("ParseUtils","$title by $author")
 
-        // Construct cover image path
-        val coverUrl = File(directoryUrl, "images/cover.jpg").absolutePath
 
         // Set dateCreated and lastAccessed to creation date initially
         // lastAccessed will be updated when user starts reading
