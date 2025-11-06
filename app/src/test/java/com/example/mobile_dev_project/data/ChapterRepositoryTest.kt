@@ -111,4 +111,19 @@ class ChapterRepositoryTest {
         assertTrue("Should return empty list", result.isEmpty())
         coVerify { fakeChapterDao.getChaptersForBook(bookId) }
     }
+
+    @Test
+    fun getChaptersForBook_callsDaoWithCorrectBookId() = runBlocking {
+        // Specific book ID
+        val bookId = 42
+        val chapters = listOf(createTestChapter(bookId = bookId))
+        coEvery { fakeChapterDao.getChaptersForBook(any()) } returns chapters
+
+        // Getting chapters through repository
+        val result = chapterRepository.getChaptersForBook(bookId)
+
+        // DAO should be called with correct book ID
+        coVerify { fakeChapterDao.getChaptersForBook(bookId) }
+        assertEquals("Should return chapters for correct book", bookId, result[0].bookId)
+    }
 }
