@@ -42,7 +42,7 @@ object ParseUtils {
 
             Log.d("ParseUtils", "Created chapter file: ${newHtmlFile.name}")
 
-            Chapter(0, bookId, chapterTitle, index, chapterDirectory.absolutePath, 0f, 0f)
+            Chapter(0, bookId, chapterTitle, index, newHtmlFile.absolutePath, 0f, 0f)
         }
         return chapters
 
