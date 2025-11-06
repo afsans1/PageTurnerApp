@@ -31,24 +31,23 @@ class ReadingScreenKtTest {
         // A book directory with no chapters
         val emptyBookDir = File("/test/path/empty")
 
-        // When: ReadingScreen is set up
         composeTestRule.setContent {
             MobileDevProjectTheme {
                 ReadingScreen(bookDir = emptyBookDir, onNavigate = {})
             }
         }
 
-        // Then: ReadingScreen should be displayed (shows "No chapters found" message)
+        // ReadingScreen should be displayed (shows "No chapters found" message)
         composeTestRule.onNodeWithTag("ReadingScreen")
             .assertExists()
             .assertIsDisplayed()
 
-        // And: Exit button should be visible
+        // Exit button should be visible
         composeTestRule.onNodeWithTag("exitButton")
             .assertExists()
             .assertIsDisplayed()
 
-        // And: "No chapters found" message should be visible
+        // "No chapters found" message should be visible
         composeTestRule.onNodeWithText("No chapters found. Exit back to Home.")
             .assertExists()
             .assertIsDisplayed()
@@ -83,13 +82,13 @@ class ReadingScreenKtTest {
             }
         }
 
-        // When: User clicks the exit button (in empty state)
+        // User clicks the exit button (in empty state)
         composeTestRule.onNodeWithTag("exitButton")
             .assertExists()
             .assertIsDisplayed()
             .performClick()
 
-        // Then: HomeScreen should be displayed
+        // HomeScreen should be displayed
         composeTestRule.onNodeWithTag("HomeScreenTag")
             .assertExists()
             .assertIsDisplayed()
@@ -103,12 +102,12 @@ class ReadingScreenKtTest {
     fun readingScreen_exitButtonReadingMode_navigatesToSearchScreen() {
         // test directory structure with a mock chapter file
         // This allows us to test the header exit button behavior (when chapters exist)
-        val testDir = java.io.File.createTempFile("test_book", null)
+        val testDir = File.createTempFile("test_book", null)
         testDir.delete()
         testDir.mkdirs()
-        val chaptersDir = java.io.File(testDir, "chapters")
+        val chaptersDir = File(testDir, "chapters")
         chaptersDir.mkdirs()
-        val chapterFile = java.io.File(chaptersDir, "chapter1.html")
+        val chapterFile = File(chaptersDir, "chapter1.html")
         chapterFile.writeText("<html><body>Test chapter</body></html>")
         
         try {
@@ -129,13 +128,13 @@ class ReadingScreenKtTest {
                 }
             }
 
-            // When: User clicks the exit button (in header when chapters exist)
+            // User clicks the exit button (in header when chapters exist)
             composeTestRule.onNodeWithTag("exitButton")
                 .assertExists()
                 .assertIsDisplayed()
                 .performClick()
 
-            // Then: SearchScreen should be displayed (indicated by SearchFooter)
+            // SearchScreen should be displayed (indicated by SearchFooter)
             composeTestRule.onNodeWithTag("SearchFooter")
                 .assertExists()
                 .assertIsDisplayed()

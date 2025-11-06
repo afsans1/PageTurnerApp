@@ -104,20 +104,19 @@ class DownloadBookScreenKtTest {
      */
     @Test
     fun downloadBookScreen_surfaceColumnExit_areDisplayed() {
-        // Given: DownloadBookScreen is set up
         setDownloadBookScreen()
 
-        // Then: Download surface should be visible
+        // Download surface should be visible
         composeTestRule.onNodeWithTag("DownloadSurface")
             .assertExists()
             .assertIsDisplayed()
         
-        // And: Download column should be visible
+        // Download column should be visible
         composeTestRule.onNodeWithTag("DownloadColumn")
             .assertExists()
             .assertIsDisplayed()
 
-        // And: Exit button should be visible
+        // Exit button should be visible
         composeTestRule.onNodeWithTag("exitButton")
             .assertExists()
             .assertIsDisplayed()
@@ -128,21 +127,20 @@ class DownloadBookScreenKtTest {
      */
     @Test
     fun downloadBookScreen_headerSection_isDisplayed() {
-        // Given: DownloadBookScreen is set up
         setDownloadBookScreen()
 
-        // Then: Header row should be visible
+        // Header row should be visible
         composeTestRule.onNodeWithTag("DownloadHeaderRow")
             .assertExists()
             .assertIsDisplayed()
 
-        // And: Header text should be visible with correct text
+        // Header text should be visible with correct text
         val headerText = composeTestRule.onNodeWithTag("DownloadHeaderText")
         headerText.assertExists()
         headerText.assertIsDisplayed()
         headerText.assertTextEquals("Page Turner App")
 
-        // And: Header image should be visible
+        // Header image should be visible
         composeTestRule.onNodeWithTag("DownloadHeaderImage")
             .assertExists()
             .assertIsDisplayed()
@@ -153,16 +151,15 @@ class DownloadBookScreenKtTest {
      */
     @Test
     fun downloadBookScreen_bookUrlInput_isDisplayed() {
-        // Given: DownloadBookScreen is set up
         setDownloadBookScreen()
 
-        // Then: URL instruction text should be visible
+        // URL instruction text should be visible
         val urlText = composeTestRule.onNodeWithText("Enter a url for a HTML-formatted book:")
         urlText.assertExists()
         urlText.assertIsDisplayed()
         urlText.assertTextEquals("Enter a url for a HTML-formatted book:")
 
-        // And: URL text field should be visible
+        // URL text field should be visible
         composeTestRule.onNodeWithTag("UrlTextField")
             .assertExists()
             .assertIsDisplayed()
@@ -173,15 +170,14 @@ class DownloadBookScreenKtTest {
      */
     @Test
     fun downloadBookScreen_outputLog_isDisplayed() {
-        // Given: DownloadBookScreen is set up
         setDownloadBookScreen()
 
-        // Then: Output log surface should be visible
+        // Output log surface should be visible
         composeTestRule.onNodeWithTag("OutputLogSurface")
             .assertExists()
             .assertIsDisplayed()
 
-        // And: Output log text should be visible
+        // Output log text should be visible
         val outputText = composeTestRule.onNodeWithText("Output Log")
         outputText.assertExists()
         outputText.assertIsDisplayed()
@@ -193,16 +189,15 @@ class DownloadBookScreenKtTest {
      */
     @Test
     fun downloadBookScreen_exitButtonPressed_navigatesToHomePage() {
-        // Given: DownloadBookScreen is set up
         setDownloadBookScreen()
 
-        // When: User clicks the exit button
+        // User clicks the exit button
         composeTestRule.onNodeWithTag("exitButton")
             .assertExists()
             .assertIsDisplayed()
             .performClick()
 
-        // Then: HomeScreen should be displayed (indicated by "Add Book" button)
+        // HomeScreen should be displayed (indicated by "Add Book" button)
         composeTestRule.onNodeWithText("Add Book")
             .assertExists()
             .assertIsDisplayed()

@@ -106,16 +106,15 @@ class HomeScreenKtTest {
      */
     @Test
     fun homeScreen_appTitleAndLogo_areVisible() {
-        // Given: HomeScreen is set up
         setHomeScreen()
 
-        // Then: App title should be visible with correct text
+        // App title should be visible with correct text
         composeTestRule.onNodeWithTag("AppTitle")
             .assertExists()
             .assertIsDisplayed()
             .assertTextEquals("Page Turner App")
 
-        // And: Logo image should be visible
+        // Logo image should be visible
         composeTestRule.onNodeWithTag("LogoImage")
             .assertExists()
             .assertIsDisplayed()
@@ -126,10 +125,9 @@ class HomeScreenKtTest {
      */
     @Test
     fun homeScreen_bookshelfGrid_isDisplayed() {
-        // Given: HomeScreen is set up
         setHomeScreen()
 
-        // Then: Bookshelf grid should be visible
+        // Bookshelf grid should be visible
         composeTestRule.onNodeWithTag("BookshelfGrid")
             .assertExists()
             .assertIsDisplayed()
@@ -140,21 +138,20 @@ class HomeScreenKtTest {
      */
     @Test
     fun homeScreen_bookRow_containsTitleImageAndLastAccessedText() {
-        // Given: HomeScreen is set up with test books
         setHomeScreen()
 
-        // Then: Book title should be visible
+        // Book title should be visible
         composeTestRule.onNodeWithText("Moby Dick")
             .assertExists()
             .assertIsDisplayed()
 
-        // And: Book cover image should be visible
+        // Book cover image should be visible
         composeTestRule.onAllNodesWithContentDescription("Book Cover")
             .onFirst()
             .assertExists()
             .assertIsDisplayed()
 
-        // And: Last accessed text should be visible
+        // Last accessed text should be visible
         composeTestRule.onAllNodesWithText("Last Accessed: N/A")
             .onFirst()
             .assertExists()
@@ -166,10 +163,9 @@ class HomeScreenKtTest {
      */
     @Test
     fun homeScreen_addBookButton_isVisibleAndClickable() {
-        // Given: HomeScreen is set up
         setHomeScreen()
 
-        // Then: Add book button should be visible and clickable
+        // Add book button should be visible and clickable
         composeTestRule.onNodeWithTag("AddBookButton")
             .assertExists()
             .assertIsDisplayed()
@@ -181,10 +177,9 @@ class HomeScreenKtTest {
      */
     @Test
     fun homeScreen_clickingBook_navigatesToReadingScreen() {
-        // Given: Mock the book lookup - return the test book when getBookById is called
+        // Mock the book lookup - return the test book when getBookById is called
         every { mockBookViewModel.getBookById(1) } returns flowOf(sampleBooks.first())
-        
-        // And: HomeScreen is set up with navigation
+
         composeTestRule.setContent {
             val navController = rememberNavController()
             val context = androidx.compose.ui.platform.LocalContext.current
@@ -219,11 +214,11 @@ class HomeScreenKtTest {
             }
         }
 
-        // When: User clicks on a book
+        // User clicks on a book
         composeTestRule.onNodeWithText("Moby Dick")
             .performClick()
 
-        // Then: ReadingScreen should be displayed
+        // ReadingScreen should be displayed
         composeTestRule.onNodeWithTag("ReadingScreen")
             .assertExists()
             .assertIsDisplayed()
@@ -234,7 +229,6 @@ class HomeScreenKtTest {
      */
     @Test
     fun homeScreen_clickingAddBookButton_navigatesToDownloadBookScreen() {
-        // Given: HomeScreen is set up with navigation
         composeTestRule.setContent {
             val navController = rememberNavController()
 
@@ -260,12 +254,12 @@ class HomeScreenKtTest {
             }
         }
 
-        // When: User clicks the add book button
+        // User clicks the add book button
         composeTestRule.onNodeWithTag("AddBookButton")
             .assertExists()
             .performClick()
 
-        // Then: DownloadBookScreen should be displayed (indicated by DownloadHeaderRow)
+        // DownloadBookScreen should be displayed (indicated by DownloadHeaderRow)
         composeTestRule.onNodeWithTag("DownloadHeaderRow")
             .assertExists()
             .assertIsDisplayed()
