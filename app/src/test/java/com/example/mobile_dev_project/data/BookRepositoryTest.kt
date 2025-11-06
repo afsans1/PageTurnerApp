@@ -54,4 +54,21 @@ class BookRepositoryTest {
             lastAccessed = lastAccessed
         )
     }
+
+    @Test
+    fun insertBook_delegatesToDao() = runBlocking {
+        // A book to insert and fake DAO returns an ID
+        val book = createTestBook()
+        val expectedId = 1L
+        // Mockk Testing
+        coEvery { fakeBookDao.insertBook(book) } returns expectedId
+
+        // Inserting the book through repository
+        val result = bookRepository.insertBook(book)
+
+        // Repository should delegate to DAO and return the ID
+        assertEquals("Should return the ID from DAO", expectedId, result)
+        // Mockk testing
+        coVerify(exactly = 1) { fakeBookDao.insertBook(book) }
+    }
 }
