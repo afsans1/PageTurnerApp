@@ -7,10 +7,24 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.mobile_dev_project.data.Book
 import com.example.mobile_dev_project.data.BookViewModel
+import com.example.mobile_dev_project.data.DownloadStatus
+import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.junit.Rule
 import org.junit.Test
+import org.mockito.Mockito
+import org.mockito.kotlin.mock
+
+/*
+Using mockito for mocking the view model
+Code found from: 
+ - https://jossypaul.medium.com/writing-unit-tests-for-viewmodel-7dd55793d04c
+ - https://marco-cattaneo.medium.com/unit-testing-with-mockito-on-kotlin-android-project-with-architecture-components-2059eb637912
+*/
 
 class HomeScreenKtTest {
     private val HOME = "home"
@@ -20,11 +34,46 @@ class HomeScreenKtTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    private fun createMockBookViewModel(): BookViewModel {
+        val mockViewModel = mock<BookViewModel>()
+        
+        // Create sample books for testing
+        val sampleBooks = listOf(
+            Book(
+                id = 1,
+                title = "Moby Dick",
+                author = "Herman Melville",
+                url = "https://example.com/book1",
+                coverUrl = "/path/to/cover1.jpg",
+                localDirectoryPath = "/path/to/book1",
+                dateCreated = "2024-01-01",
+                lastAccessed = "N/A"
+            )
+        )
+        
+        val booksFlow = MutableStateFlow(sampleBooks).asStateFlow()
+        Mockito.`when`(mockViewModel.allBooks).thenReturn(booksFlow)
+        
+        return mockViewModel
+    }
+
+    private fun createMockDownloadViewModel(): DownloadViewModel {
+        val mockViewModel = mock<DownloadViewModel>()
+        val downloadStatusFlow = MutableStateFlow<DownloadStatus>(DownloadStatus.Idle).asStateFlow()
+        Mockito.`when`(mockViewModel.downloadStatus).thenReturn(downloadStatusFlow)
+        return mockViewModel
+    }
+
     private fun setHomeScreen() {
+        val mockBookViewModel = createMockBookViewModel()
+        val mockDownloadViewModel = createMockDownloadViewModel()
+        
         composeTestRule.setContent {
             MobileDevProjectTheme {
                 HomeScreen(
                     onNavigate = {},
+                    downloadViewModel = mockDownloadViewModel,
+                    viewModel = mockBookViewModel,
                     widthSizeClass = WindowWidthSizeClass.Compact
                 )
             }
@@ -84,6 +133,9 @@ class HomeScreenKtTest {
 
     @Test
     fun clickingBookNavigatesToSearchScreen() {
+        val mockBookViewModel = createMockBookViewModel()
+        val mockDownloadViewModel = createMockDownloadViewModel()
+        
         composeTestRule.setContent {
             val navController = rememberNavController()
 
@@ -94,6 +146,8 @@ class HomeScreenKtTest {
                 composable(HOME) {
                     HomeScreen(
                         onNavigate = { route -> navController.navigate(route) },
+                        downloadViewModel = mockDownloadViewModel,
+                        viewModel = mockBookViewModel,
                         widthSizeClass = WindowWidthSizeClass.Compact
                     )
                 }
@@ -113,9 +167,11 @@ class HomeScreenKtTest {
 
     @Test
     fun clickingAddBookNavigatesToDownloadBookScreen() {
+        val mockBookViewModel = createMockBookViewModel()
+        val mockDownloadViewModel = createMockDownloadViewModel()
+        
         composeTestRule.setContent {
             val navController = rememberNavController()
-            val mockViewModel = BookViewModel()
 
             NavHost(
                 navController = navController,
@@ -124,14 +180,16 @@ class HomeScreenKtTest {
                 composable(HOME) {
                     HomeScreen(
                         onNavigate = { route -> navController.navigate(route) },
+                        downloadViewModel = mockDownloadViewModel,
+                        viewModel = mockBookViewModel,
                         widthSizeClass = WindowWidthSizeClass.Compact
                     )
                 }
                 composable(DOWNLOAD) {
                     DownloadBookScreen(
-                        mockViewModel,
+                        bookViewModel = mockBookViewModel,
                         onNavigate = {},
-                        downloadViewModel = TODO()
+                        downloadViewModel = mockDownloadViewModel
                     )
                 }
             }
