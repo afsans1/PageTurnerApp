@@ -77,4 +77,24 @@ class ChapterRepositoryTest {
         // DAO should be called with the correct chapter
         coVerify { fakeChapterDao.insertChapter(chapter) }
     }
+
+    @Test
+    fun getChaptersForBook_delegatesToDao() = runBlocking {
+        // Fake DAO returns a list of chapters
+        val chapters = listOf(
+            createTestChapter(chapterId = 1, bookId = 1, title = "Chapter 1", order = 1),
+            createTestChapter(chapterId = 2, bookId = 1, title = "Chapter 2", order = 2)
+        )
+        val bookId = 1
+        coEvery { fakeChapterDao.getChaptersForBook(bookId) } returns chapters
+
+        // Getting chapters through repository
+        val result = chapterRepository.getChaptersForBook(bookId)
+
+        // Repository should return the list from DAO
+        assertEquals("Should return 2 chapters", 2, result.size)
+        assertEquals("First chapter title should match", "Chapter 1", result[0].title)
+        assertEquals("Second chapter title should match", "Chapter 2", result[1].title)
+        coVerify(exactly = 1) { fakeChapterDao.getChaptersForBook(bookId) }
+    }
 }
