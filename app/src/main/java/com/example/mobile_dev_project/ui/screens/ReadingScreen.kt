@@ -96,26 +96,40 @@ fun ReadingScreen(
                     onNavigate = onNavigate
                 )
             }
+            //added to make choose when the user can scroll
+            var pagerScrollEnabled by remember { mutableStateOf(true) }
 
             //https://developer.android.com/develop/ui/compose/layouts/pager
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                userScrollEnabled = pagerScrollEnabled
             ) { page ->
                 val chapter = chapters[page]
+
                 AndroidView(
                     factory = { context ->
-                        WebView(context).apply { webViewClient = WebViewClient() }
+                        WebView(context).apply {
+                            webViewClient = WebViewClient()
+                        }
                     },
                     update = { webView ->
                         val htmlContent = chapter.readText()
                         val baseUrl = "file://${chapter.parentFile?.absolutePath}/"
                         webView.loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "UTF-8", null)
+                        //https://developer.android.com/reference/android/view/View for listeners
+                        //disables pager swipe while scrolling
+                        webView.setOnScrollChangeListener { _, _, _, _, _ ->
+                            pagerScrollEnabled = false
+                        }
 
+                        // Re-enable swipe after a delay or when scroll stops
+                        webView.setOnTouchListener { _, _ ->
+                            pagerScrollEnabled = true
+                            false
+                        }
                     },
                     modifier = Modifier.fillMaxSize()
-
-
                 )
             }
             ReadingScreenFooter(
