@@ -158,4 +158,37 @@ class ChapterDaoTest {
         assertNotEquals("Chapter 1 and Chapter 3 should have different IDs",
             chapters[0].chapterId, chapters[2].chapterId)
     }
+
+    @Test
+    fun getChaptersForBook_separatesChaptersByBookId() = runBlocking {
+        // Inserting chapters for multiple books
+        val book1Chapter1 = createTestChapter(bookId = 1, title = "Book 1 - Chapter 1", order = 1)
+        val book1Chapter2 = createTestChapter(bookId = 1, title = "Book 1 - Chapter 2", order = 2)
+        val book2Chapter1 = createTestChapter(bookId = 2, title = "Book 2 - Chapter 1", order = 1)
+        val book2Chapter2 = createTestChapter(bookId = 2, title = "Book 2 - Chapter 2", order = 2)
+        val book3Chapter1 = createTestChapter(bookId = 3, title = "Book 3 - Chapter 1", order = 1)
+
+        chapterDao.insertChapter(book1Chapter1)
+        chapterDao.insertChapter(book1Chapter2)
+        chapterDao.insertChapter(book2Chapter1)
+        chapterDao.insertChapter(book2Chapter2)
+        chapterDao.insertChapter(book3Chapter1)
+
+        // Getting chapters for each book
+        val book1Chapters = chapterDao.getChaptersForBook(1)
+        val book2Chapters = chapterDao.getChaptersForBook(2)
+        val book3Chapters = chapterDao.getChaptersForBook(3)
+
+        // Each book should only get its own chapters
+        assertEquals("Book 1 should have 2 chapters", 2, book1Chapters.size)
+        assertEquals("Book 2 should have 2 chapters", 2, book2Chapters.size)
+        assertEquals("Book 3 should have 1 chapter", 1, book3Chapters.size)
+
+        assertTrue("Book 1 should contain its chapters",
+            book1Chapters.all { it.bookId == 1 })
+        assertTrue("Book 2 should contain its chapters",
+            book2Chapters.all { it.bookId == 2 })
+        assertTrue("Book 3 should contain its chapters",
+            book3Chapters.all { it.bookId == 3 })
+    }
 }
