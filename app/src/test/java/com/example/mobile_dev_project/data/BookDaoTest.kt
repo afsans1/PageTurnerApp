@@ -20,7 +20,6 @@ import org.robolectric.annotation.Config
  * - https://developer.android.com/codelabs/basic-android-kotlin-compose-coroutines-android-studio
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28])
 class BookDaoTest {
 
     private lateinit var database: BookRoomDatabase
@@ -151,4 +150,34 @@ class BookDaoTest {
         // Should return null
         assertNull("Should return null for non-existent book", retrievedBook)
     }
+
+    @Test
+    fun updateBook_updatesExistingBook() = runBlocking {
+        val originalBook = createTestBook(
+            title = "Original Title",
+            author = "Original Author"
+        )
+        val insertedId = bookDao.insertBook(originalBook)
+
+        // Updating the book
+        val updatedBook = createTestBook(
+            id = insertedId.toInt(),
+            title = "Updated Title",
+            author = "Updated Author",
+            url = originalBook.url,
+            coverUrl = originalBook.coverUrl,
+            localDirectoryPath = originalBook.localDirectoryPath,
+            dateCreated = originalBook.dateCreated,
+            lastAccessed = originalBook.lastAccessed
+        )
+        bookDao.updateBook(updatedBook)
+
+        // The book should be updated in the database
+        val retrievedBook = bookDao.getBookById(insertedId.toInt()).first()
+        assertNotNull("Book should still exist", retrievedBook)
+        assertEquals("Title should be updated", "Updated Title", retrievedBook?.title)
+        assertEquals("Author should be updated", "Updated Author", retrievedBook?.author)
+    }
+
+
 }
