@@ -56,15 +56,12 @@ fun AppNavHost(
                 if (chapter != null) {
                     val chapterFile = File(chapter.url) //use url field from Chapter
 
-                    // Access repositories from the ViewModel
-                    val bookRepository = bookViewModel.bookRepositoryPublic
+                    // Access repository from the ViewModel
                     val chapterRepository = bookViewModel.chapterRepositoryPublic
 
                     ReadingScreen(
                         chapterFile = chapterFile,
-                        bookTitle = "Chapter: ${chapter.title}",
                         chapter = chapter,
-                        bookRepository = bookRepository,
                         chapterRepository = chapterRepository,
                         onNavigate = { navController.navigate(it) }
                     )

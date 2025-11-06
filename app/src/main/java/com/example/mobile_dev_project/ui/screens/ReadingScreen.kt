@@ -1,6 +1,5 @@
 package com.example.mobile_dev_project.ui.screens
 
-import android.util.Log
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -8,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -19,25 +17,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.BookRepository
 import com.example.mobile_dev_project.data.Chapter
+import com.example.mobile_dev_project.data.ChapterRepository
 import com.example.mobile_dev_project.ui.navigation.*
-import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import kotlinx.coroutines.launch
 import java.io.File
-import com.example.mobile_dev_project.data.BookRepository
-import com.example.mobile_dev_project.data.ChapterRepository
 
 @Composable
 fun ReadingScreen(
     chapterFile: File,
-    bookTitle: String,
     chapter: Chapter,
-    bookRepository: BookRepository,
     chapterRepository: ChapterRepository,
     onNavigate: (String) -> Unit
 ) {
@@ -51,7 +45,6 @@ fun ReadingScreen(
 
     val initialPage = chapterFileList.indexOfFirst { it.name == chapterFile.name }.coerceAtLeast(0)
     val pagerState = rememberPagerState(pageCount = { chapterFileList.size }, initialPage = initialPage)
-
     val coroutineScope = rememberCoroutineScope()
     val currentPage by remember { derivedStateOf { pagerState.currentPage } }
 
@@ -93,46 +86,55 @@ fun ReadingScreen(
                 )
             }
 
-            // track scroll restoration per chapter
+            //tracks scroll restoration per chapter
             val restoredScrollMap = remember { mutableStateMapOf<Int, Boolean>() }
 
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f),
                 userScrollEnabled = true
-            ){ page ->
+            ) { page ->
                 val currentChapterFile = chapters[page]
                 val currentChapter = findChapterByFile(currentChapterFile, listOf(chapter)) ?: chapter
                 val htmlContent = currentChapterFile.readText()
                 val baseUrl = "file://${currentChapterFile.parentFile?.absolutePath}/"
                 val chapterId = currentChapter.chapterId
 
-                // remember WebView per chapter to preserve scroll and gestures
                 val context = LocalContext.current
+                val lastScrollUpdateTime = remember { mutableStateOf(0L) }
+
+                //remember one WebView per chapter (fixes scroll & horizontal swiping)
                 val webView = remember(chapterId) {
                     WebView(context).apply {
-                        webViewClient = WebViewClient()
                         settings.builtInZoomControls = true
                         settings.displayZoomControls = false
+
+                        webViewClient = object : WebViewClient() {
+                            override fun onPageFinished(view: WebView?, url: String?) {
+                                super.onPageFinished(view, url)
+                                if (!restoredScrollMap.getOrDefault(chapterId, false)) {
+                                    coroutineScope.launch {
+                                        val saved = chapterRepository.getChapterByIdOnce(chapterId)
+                                        val x = saved?.lastReadingPositionX ?: 0f
+                                        val y = saved?.lastReadingPositionY ?: 0f
+                                        view?.postDelayed({
+                                            view.evaluateJavascript(
+                                                "window.scrollTo(${x.toInt()}, ${y.toInt()});",
+                                                null
+                                            )
+                                            restoredScrollMap[chapterId] = true
+                                        }, 300) //delay 300ms to wait for DOM render
+                                    }
+                                }
+                            }
+                        }
+
+                        //loads HTML
                         loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "UTF-8", null)
                     }
                 }
 
-                // restore scroll position once
-                LaunchedEffect(chapterId) {
-                    if (!restoredScrollMap.getOrDefault(chapterId, false)) {
-                        val saved = chapterRepository.getChapterByIdOnce(chapterId)
-                        val x = saved?.lastReadingPositionX ?: 0f
-                        val y = saved?.lastReadingPositionY ?: 0f
-                        webView.post {
-                            webView.scrollTo(x.toInt(), y.toInt())
-                            restoredScrollMap[chapterId] = true
-                        }
-                    }
-                }
-
-                // throttle scroll saving every 300ms
-                val lastScrollUpdateTime = remember { mutableStateOf(0L) }
+                //saves scroll position (throttled every 300ms)
                 DisposableEffect(chapterId) {
                     webView.setOnScrollChangeListener { _, scrollX, scrollY, _, _ ->
                         val now = System.currentTimeMillis()
@@ -152,18 +154,11 @@ fun ReadingScreen(
                     }
                 }
 
+                //uses the remembered WebView directly (no duplicates)
                 AndroidView(
-                    factory = { context ->
-                        WebView(context).apply {
-                            webViewClient = WebViewClient()
-                            settings.builtInZoomControls = true
-                            settings.displayZoomControls = false
-                            loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "UTF-8", null)
-                        }
-                    },
+                    factory = { webView },
                     modifier = Modifier.fillMaxSize()
                 )
-
             }
 
             ReadingScreenFooter(
@@ -268,14 +263,3 @@ fun getChaptersForBook(bookDir: File): List<File> {
 fun findChapterByFile(file: File, chapters: List<Chapter>): Chapter? {
     return chapters.firstOrNull { it.url == file.absolutePath }
 }
-
-
-//@Preview(showBackground = true, showSystemUi = true)
-//@Composable
-//fun ReadingScreenPreview() {
-//    val context = LocalContext.current
-//    val bookDir = File(context.filesDir, "DownloadedFiles/JaneEyre")
-//    MobileDevProjectTheme {
-//        ReadingScreen(bookDir = bookDir, onNavigate = {})
-//    }
-//}
