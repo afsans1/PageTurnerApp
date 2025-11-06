@@ -114,4 +114,30 @@ class BookRepositoryTest {
         assertTrue("Should return empty list", result.isEmpty())
     }
 
+    @Test
+    fun getBookById_delegatesToDao() = runBlocking {
+        val bookId = 1
+        val book = createTestBook(id = bookId, title = "1984")
+        every { fakeBookDao.getBookById(bookId) } returns flowOf(book)
+
+        // Getting book by ID through repository
+        val result = bookRepository.getBookById(bookId).first()
+
+        // Repository should return the book from DAO
+        assertNotNull("Book should be found", result)
+        assertEquals("Book ID should match", bookId, result?.id)
+        assertEquals("Book title should match", "1984", result?.title)
+    }
+
+    @Test
+    fun getBookById_returnsNullWhenDaoReturnsNull() = runBlocking {
+        val bookId = 999
+        every { fakeBookDao.getBookById(bookId) } returns flowOf(null)
+
+        // Getting book by ID through repository
+        val result = bookRepository.getBookById(bookId).first()
+
+        // Should return null
+        assertNull("Should return null for non-existent book", result)
+    }
 }
