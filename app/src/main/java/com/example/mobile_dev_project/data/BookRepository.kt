@@ -20,9 +20,16 @@ class BookRepository @Inject constructor(
         return bookDao.getBookById(id)
     }
 
-
-
     suspend fun updateLastAccessed(bookId: Int, lastAccessed: String) {
         bookDao.updateLastAccessed(bookId, lastAccessed)
     }
+
+    suspend fun setLastChapterViewed(bookId: Int, chapterId: Int) {
+        bookDao.updateLastChapterViewed(bookId, chapterId)
+    }
+
+    suspend fun getBookByIdOnce(id: Int): Book? {
+        return bookDao.getBookByIdOnce(id)
+    }
+
 }

@@ -11,8 +11,8 @@
         <item>https://www.gutenberg.org/cache/epub/64317/pg64317-h.zip</item>
     </string-array>
     <string-array name="book_titles">
-        <item>Botany</item>
+        <item>Botany:TheScienceOfPlantLife</item>
         <item>JaneEyre:AnAutobiography</item>
-        <item>TheGreatGatsby:TheScienceOfPlantLife</item>
+        <item>TheGreatGatsby</item>
     </string-array>
 </resources>

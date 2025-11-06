@@ -45,29 +45,27 @@ fun AppNavHost(
             DownloadBookScreen(bookViewModel, onNavigate = { navController.navigate(it) }, downloadViewModel)
         }
 
-        composable(AppScreen.Reading.route) { backStackEntry ->
-            val context = LocalContext.current
-            val viewModel: BookViewModel = hiltViewModel()
-            val bookId = backStackEntry.arguments?.getString("bookId")?.toIntOrNull()
+        composable("reading/{chapterId}") { backStackEntry ->
+            val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
+            val bookViewModel: BookViewModel = hiltViewModel()
 
-            if (bookId != null) {
-                val bookState = viewModel.getBookById(bookId).collectAsState(initial = null)
-                val book = bookState.value
+            if (chapterId != null) {
+                val chapterState = bookViewModel.getChapterById(chapterId).collectAsState(initial = null)
+                val chapter = chapterState.value
 
-                if (book != null) {
-                    //removing the spaces
-                    val safeTitle = book.title.replace(" ", "")
-                    val bookDir = File(
-                        context.getExternalFilesDir("Download"),
-                        "DownloadedFiles/$safeTitle"
+                if (chapter != null) {
+                    val chapterFile = File(chapter.url) //use url field from Chapter
+
+                    // Access repository from the ViewModel
+                    val chapterRepository = bookViewModel.chapterRepositoryPublic
+
+                    ReadingScreen(
+                        chapterFile = chapterFile,
+                        chapter = chapter,
+                        chapterRepository = chapterRepository,
+                        onNavigate = { navController.navigate(it) }
                     )
-                    Log.d("ReadingScreen", "Resolved bookDir: ${bookDir.absolutePath}")
-                    ReadingScreen(bookDir = bookDir, onNavigate = { navController.navigate(it) })
-                } else {
-                    Log.e("ReadingScreen", "Book not found for ID: $bookId")
                 }
-            } else {
-                Log.e("ReadingScreen", "Invalid bookId in route")
             }
         }
 
@@ -76,8 +74,17 @@ fun AppNavHost(
             SearchScreen(onNavigate = { navController.navigate(it) })
         }
 
-        composable(AppScreen.TableOfContents.route) {
-            TableOfContentsScreen(onNavigate = { navController.navigate(it) })
+        composable("table_of_contents/{bookId}") { backStackEntry ->
+            val bookId = backStackEntry.arguments?.getString("bookId")?.toIntOrNull()
+            if (bookId != null) {
+                TableOfContentsScreen(
+                    bookId = bookId,
+                    onNavigate = { navController.navigate(it) }
+                )
+            } else {
+                Log.e("TableOfContents", "Invalid bookId in route")
+            }
         }
     }
 }
+

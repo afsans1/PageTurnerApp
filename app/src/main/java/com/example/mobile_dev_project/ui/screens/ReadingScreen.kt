@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.util.Log
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -7,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,31 +18,33 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.ui.navigation.*
-import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import com.example.mobile_dev_project.data.Chapter
+import com.example.mobile_dev_project.data.ChapterRepository
+import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import kotlinx.coroutines.launch
 import java.io.File
 
-
 @Composable
 fun ReadingScreen(
-    bookDir: File,
+    chapterFile: File,
+    chapter: Chapter,
+    chapterRepository: ChapterRepository,
     onNavigate: (String) -> Unit
 ) {
-    //getting all the html chapters
-    val chapters = remember(bookDir) { getChaptersForBook(bookDir) }
-    //keeping track the current chapter index
-    val pagerState = rememberPagerState(pageCount = { chapters.size }, initialPage = 0)
+    val bookDir = remember(chapterFile) { chapterFile.parentFile?.parentFile }
+    val chapters = remember(bookDir) { getChaptersForBook(bookDir!!) }
+
+    val chapterFileList = remember(chapterFile) { getChaptersForBook(bookDir!!) }
+    val initialPage = chapterFileList.indexOfFirst { it.name == chapterFile.name }.coerceAtLeast(0)
+    val pagerState = rememberPagerState(pageCount = { chapterFileList.size }, initialPage = initialPage)
     val coroutineScope = rememberCoroutineScope()
     val currentPage by remember { derivedStateOf { pagerState.currentPage } }
 
     if (chapters.isEmpty()) {
-        //no chapters found
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -63,58 +65,122 @@ fun ReadingScreen(
                     .testTag("exitButton")
             )
         }
-        //early return if no chapters
         return
     }
-    Surface(modifier = Modifier.fillMaxSize().testTag("ReadingScreen")) {
+
+    Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            ReadingScreenHeader(
-                bookName = bookDir.name,
-                chapterNumber = currentPage + 1,
-                onNavigate = onNavigate
-            )
-
-            //https://developer.android.com/develop/ui/compose/layouts/pager
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.weight(1f)
-            ) { page ->
-                val chapter = chapters[page]
-                AndroidView(
-                    factory = { context ->
-                        WebView(context).apply { webViewClient = WebViewClient() }
-                    },
-                    update = { webView ->
-                        val htmlContent = chapter.readText()
-                        val baseUrl = "file://${chapter.parentFile?.absolutePath}/"
-                        webView.loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "UTF-8", null)
-
-                    },
-                    modifier = Modifier.fillMaxSize()
-
+            bookDir?.let {
+                ReadingScreenHeader(
+                    bookName = it.name,
+                    chapterNumber = currentPage + 1,
+                    onNavigate = onNavigate
                 )
             }
+
+            // Track scroll save timestamps per chapter
+            val lastScrollUpdateTime = remember { mutableStateMapOf<Int, Long>() }
+
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.weight(1f),
+                userScrollEnabled = true
+            ) { page ->
+                val currentChapterFile = chapters[page]
+                val currentChapter = findChapterByFile(currentChapterFile, listOf(chapter)) ?: chapter
+                val htmlContent = currentChapterFile.readText()
+                val baseUrl = "file://${currentChapterFile.parentFile?.absolutePath}/"
+                val chapterId = currentChapter.chapterId
+                val context = LocalContext.current
+
+                // One WebView per chapter
+                val webView = remember(chapterId) {
+                    WebView(context).apply {
+                        settings.builtInZoomControls = true
+                        settings.displayZoomControls = false
+
+                        webViewClient = object : WebViewClient() {
+                            override fun onPageFinished(view: WebView?, url: String?) {
+                                super.onPageFinished(view, url)
+                                coroutineScope.launch {
+                                    val saved = chapterRepository.getChapterByIdOnce(chapterId)
+                                    val x = saved?.lastReadingPositionX ?: 0f
+                                    val y = saved?.lastReadingPositionY ?: 0f
+
+                                    view?.post {
+                                        view.evaluateJavascript(
+                                            """
+                                            (function() {
+                                                const targetY = ${y.toInt()};
+                                                const targetX = ${x.toInt()};
+                                                const tryScroll = () => {
+                                                    if (document.readyState === "complete" && document.body.scrollHeight > targetY) {
+                                                        window.scrollTo(targetX, targetY);
+                                                    } else {
+                                                        setTimeout(tryScroll, 100);
+                                                    }
+                                                };
+                                                tryScroll();
+                                            })();
+                                            """.trimIndent(), null
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "UTF-8", null)
+                    }
+                }
+
+                DisposableEffect(chapterId) {
+                    webView.setOnScrollChangeListener { _, scrollX, scrollY, _, _ ->
+                        val lastTime = lastScrollUpdateTime.getOrPut(chapterId) { 0L }
+                        val now = System.currentTimeMillis()
+                        if (now - lastTime > 300) {
+                            lastScrollUpdateTime[chapterId] = now
+                            coroutineScope.launch {
+                                chapterRepository.saveChapterScrollPosition(
+                                    chapterId,
+                                    scrollX.toFloat(),
+                                    scrollY.toFloat()
+                                )
+                                Log.d("ReadingScreen", "Saved scroll for chapter $chapterId: $scrollX, $scrollY")
+                            }
+                        }
+                    }
+
+                    onDispose {
+                        coroutineScope.launch {
+                            chapterRepository.saveChapterScrollPosition(
+                                chapterId,
+                                webView.scrollX.toFloat(),
+                                webView.scrollY.toFloat()
+                            )
+                            Log.d("ReadingScreen", "Final save for chapter $chapterId: ${webView.scrollX}, ${webView.scrollY}")
+                        }
+                        webView.setOnScrollChangeListener(null)
+                    }
+                }
+
+                AndroidView(
+                    factory = { webView },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
             ReadingScreenFooter(
                 currentIndex = currentPage,
                 totalChapters = chapters.size,
                 onBack = {
-                    if (currentPage > 0) {
-                        //making the scrolling asynchronous so it doesnt block the ui
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(currentPage - 1)
-                        }
-                    }
+                    if (currentPage > 0) coroutineScope.launch { pagerState.animateScrollToPage(currentPage - 1) }
                 },
                 onForward = {
-                    if (currentPage < chapters.size - 1) {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(currentPage + 1)
-                        }
-                    }
+                    if (currentPage < chapters.size - 1) coroutineScope.launch { pagerState.animateScrollToPage(currentPage + 1) }
                 }
             )
         }
@@ -185,20 +251,11 @@ fun ReadingScreenFooter(
     }
 }
 
-//method to get all the html files in the book directory if they exist
 fun getChaptersForBook(bookDir: File): List<File> {
     val chaptersDir = File(bookDir, "chapters")
-    return chaptersDir.listFiles()
-        ?.filter { it.isFile && it.extension == "html" }
-        ?: emptyList()
+    return chaptersDir.listFiles()?.filter { it.isFile && it.extension == "html" } ?: emptyList()
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun ReadingScreenPreview() {
-    val context = LocalContext.current
-    val bookDir = File(context.filesDir, "DownloadedFiles/JaneEyre")
-    MobileDevProjectTheme {
-        ReadingScreen(bookDir = bookDir, onNavigate = {})
-    }
+fun findChapterByFile(file: File, chapters: List<Chapter>): Chapter? {
+    return chapters.firstOrNull { it.url == file.absolutePath }
 }

@@ -1,12 +1,12 @@
 {
   "formatVersion": 1,
   "database": {
-    "version": 1,
-    "identityHash": "fe1d596f3a88c3cee3e255d3fbaca93f",
+    "version": 4,
+    "identityHash": "ea0560d6ed8bc5dcf18428f2aa8f19ea",
     "entities": [
       {
         "tableName": "book",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `author` TEXT NOT NULL, `url` TEXT NOT NULL, `coverUrl` TEXT NOT NULL, `localDirectoryPath` TEXT NOT NULL, `dateCreated` TEXT NOT NULL, `lastAccessed` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `author` TEXT NOT NULL, `url` TEXT NOT NULL, `coverUrl` TEXT NOT NULL, `localDirectoryPath` TEXT NOT NULL, `dateCreated` TEXT NOT NULL, `lastAccessed` TEXT NOT NULL, `lastChapterViewedId` INTEGER)",
         "fields": [
           {
             "fieldPath": "id",
@@ -55,6 +55,12 @@
             "columnName": "lastAccessed",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "lastChapterViewedId",
+            "columnName": "lastChapterViewedId",
+            "affinity": "INTEGER",
+            "notNull": false
           }
         ],
         "primaryKey": {
@@ -68,7 +74,7 @@
       },
       {
         "tableName": "chapter",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`chapterId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bookId` INTEGER NOT NULL, `title` TEXT NOT NULL, `order` INTEGER NOT NULL, `url` TEXT NOT NULL, `lastReadingPosition` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`chapterId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bookId` INTEGER NOT NULL, `title` TEXT NOT NULL, `order` INTEGER NOT NULL, `url` TEXT NOT NULL, `lastReadingPositionX` REAL NOT NULL, `lastReadingPositionY` REAL NOT NULL)",
         "fields": [
           {
             "fieldPath": "chapterId",
@@ -101,9 +107,15 @@
             "notNull": true
           },
           {
-            "fieldPath": "lastReadingPosition",
-            "columnName": "lastReadingPosition",
-            "affinity": "TEXT",
+            "fieldPath": "lastReadingPositionX",
+            "columnName": "lastReadingPositionX",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastReadingPositionY",
+            "columnName": "lastReadingPositionY",
+            "affinity": "REAL",
             "notNull": true
           }
         ],
@@ -120,7 +132,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'fe1d596f3a88c3cee3e255d3fbaca93f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ea0560d6ed8bc5dcf18428f2aa8f19ea')"
     ]
   }
 }
