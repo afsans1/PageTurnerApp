@@ -18,5 +18,13 @@ class ChapterRepository @Inject constructor(
     fun getChapterById(id: Int): Flow<Chapter?> {
         return chapterDao.getChapterById(id)
     }
+    suspend fun saveChapterScrollPosition(chapterId: Int, x: Float, y: Float) {
+        chapterDao.updateLastReadingPosition(chapterId, x, y)
+    }
+
+    suspend fun getChapterByIdOnce(id: Int): Chapter? {
+        return chapterDao.getChapterByIdOnce(id)
+    }
+
 
 }

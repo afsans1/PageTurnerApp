@@ -25,7 +25,7 @@ sealed class DownloadStatus {
 
 class DownloadViewModel(
     private val repository: FileRepository
-    ) : ViewModel() {
+) : ViewModel() {
 
     // Using StateFlow instead of LiveData
     private val _directoryContents = MutableStateFlow<List<String>>(emptyList())
@@ -109,7 +109,6 @@ class DownloadViewModel(
             Log.i("DownloadViewModel", "Unzipping to ${outputDir.absolutePath}")
             UnzipUtils.unzip(file, outputDir.absolutePath)
 
-
             // delete the zip file
             file.delete()
 
@@ -124,7 +123,6 @@ class DownloadViewModel(
                         downloadedBook.value = ParseUtils.getBookInfo(outputFile, outputDir.absolutePath, downloadUrl)
                     }
                 }
-
             }
             downloadedChapters.value = allChapters
 

@@ -37,6 +37,7 @@ object ParseUtils {
             // write to file and save it under chapters directory
             val newHtmlFile = File("$directoryUrl/chapters/", "${chapterTitle}.html")
             newHtmlFile.createNewFile()
+            Log.d("ParseUtils", "Writing chapter to: ${newHtmlFile.absolutePath}")
 
             newHtmlFile.appendText(chapterContent)
 
@@ -65,6 +66,8 @@ object ParseUtils {
 
         // Construct cover image path
         val coverUrl = File(directoryUrl, "images/cover.jpg").absolutePath
+        Log.d("cover",coverUrl)
+        Log.d("coverdir", directoryUrl)
 
         // Set dateCreated and lastAccessed to creation date initially
         // lastAccessed will be updated when user starts reading
@@ -76,7 +79,7 @@ object ParseUtils {
      * Returns the chapter content for each Element that is after the header
      * until it reaches another chapter header. It then returns the chapter
      */
-    fun getChapterContent(header: Element): String{
+    fun getChapterContent(header: Element, ): String{
         var chapterContent = ""
 
         header.nextElementSiblings().forEach { sibling ->

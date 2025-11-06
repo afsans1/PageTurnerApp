@@ -19,5 +19,9 @@ interface ChapterDao {
     @Query("SELECT * FROM chapter WHERE chapterId = :id")
     fun getChapterById(id: Int): Flow<Chapter?>
 
+    @Query("SELECT * FROM chapter WHERE chapterId = :chapterId")
+    suspend fun getChapterByIdOnce(chapterId: Int): Chapter?
+
+
 }
 
