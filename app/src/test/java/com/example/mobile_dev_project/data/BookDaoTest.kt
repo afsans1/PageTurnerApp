@@ -179,5 +179,21 @@ class BookDaoTest {
         assertEquals("Author should be updated", "Updated Author", retrievedBook?.author)
     }
 
+    @Test
+    fun updateLastAccessed_updatesTimestamp() = runBlocking {
+        val book = createTestBook(
+            title = "Test Book",
+            lastAccessed = "2024-01-01"
+        )
+        val insertedId = bookDao.insertBook(book)
 
+        // Updating the lastAccessed timestamp
+        val newTimestamp = "2024-12-31"
+        bookDao.updateLastAccessed(insertedId.toInt(), newTimestamp)
+
+        // The lastAccessed field should be updated
+        val retrievedBook = bookDao.getBookById(insertedId.toInt()).first()
+        assertNotNull("Book should exist", retrievedBook)
+        assertEquals("lastAccessed should be updated", newTimestamp, retrievedBook?.lastAccessed)
+    }
 }
