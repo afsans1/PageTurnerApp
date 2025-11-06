@@ -108,8 +108,9 @@ fun ReadingScreen(
                 val chapterId = currentChapter.chapterId
 
                 // remember WebView per chapter to preserve scroll and gestures
+                val context = LocalContext.current
                 val webView = remember(chapterId) {
-                    WebView(LocalContext.current).apply {
+                    WebView(context).apply {
                         webViewClient = WebViewClient()
                         settings.builtInZoomControls = true
                         settings.displayZoomControls = false
