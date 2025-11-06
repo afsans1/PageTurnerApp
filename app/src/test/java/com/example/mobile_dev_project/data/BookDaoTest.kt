@@ -2,8 +2,11 @@ package com.example.mobile_dev_project.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.*
 import org.junit.Before
+import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -63,5 +66,17 @@ class BookDaoTest {
             dateCreated = dateCreated,
             lastAccessed = lastAccessed
         )
+    }
+
+    @Test
+    fun insertBook_returnsGeneratedId() = runBlocking {
+        // Given: A new book
+        val book = createTestBook(id = 0) // id = 0 for auto-generate
+
+        // When: Inserting the book
+        val insertedId = bookDao.insertBook(book)
+
+        // Then: The returned ID should be greater than 0 (auto-generated)
+        assertTrue("Inserted ID should be greater than 0", insertedId > 0)
     }
 }
