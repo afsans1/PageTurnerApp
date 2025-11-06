@@ -99,8 +99,8 @@ fun ReadingScreen(
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f),
-                userScrollEnabled = false // disable swipe gestures; navigation via arrows
-            ) { page ->
+                userScrollEnabled = true
+            ){ page ->
                 val currentChapterFile = chapters[page]
                 val currentChapter = findChapterByFile(currentChapterFile, listOf(chapter)) ?: chapter
                 val htmlContent = currentChapterFile.readText()
