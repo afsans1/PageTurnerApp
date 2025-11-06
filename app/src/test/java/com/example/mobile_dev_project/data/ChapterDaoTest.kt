@@ -134,4 +134,28 @@ class ChapterDaoTest {
         assertEquals("Second chapter order should be 2", 2, chapters[1].order)
         assertEquals("Third chapter order should be 3", 3, chapters[2].order)
     }
+
+    @Test
+    fun insertMultipleChapters_assignsUniqueIds() = runBlocking {
+        // Inserting multiple chapters
+        val chapter1 = createTestChapter(title = "Chapter 1", order = 1)
+        val chapter2 = createTestChapter(title = "Chapter 2", order = 2)
+        val chapter3 = createTestChapter(title = "Chapter 3", order = 3)
+
+        chapterDao.insertChapter(chapter1)
+        chapterDao.insertChapter(chapter2)
+        chapterDao.insertChapter(chapter3)
+
+        // Getting all chapters
+        val chapters = chapterDao.getChaptersForBook(1)
+
+        // Each chapter should have a unique ID
+        assertEquals("Should have 3 chapters", 3, chapters.size)
+        val chapterIds = chapters.map { it.chapterId }
+        assertEquals("Should have 3 unique IDs", 3, chapterIds.distinct().size)
+        assertNotEquals("Chapter 1 and Chapter 2 should have different IDs",
+            chapters[0].chapterId, chapters[1].chapterId)
+        assertNotEquals("Chapter 1 and Chapter 3 should have different IDs",
+            chapters[0].chapterId, chapters[2].chapterId)
+    }
 }
