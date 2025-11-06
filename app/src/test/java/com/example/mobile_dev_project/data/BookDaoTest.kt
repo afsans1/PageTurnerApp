@@ -116,4 +116,11 @@ class BookDaoTest {
         assertTrue("Should contain Book 2", allBooks.any { it.title == "Book 2" })
         assertTrue("Should contain Book 3", allBooks.any { it.title == "Book 3" })
     }
+
+    @Test
+    fun getAllBooks_returnsEmptyListWhenNoBooks() = runBlocking {
+        val allBooks = bookDao.getAllBooks().first()
+
+        assertTrue("Should return empty list", allBooks.isEmpty())
+    }
 }
