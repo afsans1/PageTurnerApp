@@ -24,6 +24,12 @@ class BookViewModel @Inject constructor(
     ) : ViewModel() {
         private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
         val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
+        //added to use them in reading screen
+        val bookRepositoryPublic: BookRepository
+            get() = repository
+
+        val chapterRepositoryPublic: ChapterRepository
+            get() = chapterRepository
 
     init {
         viewModelScope.launch {

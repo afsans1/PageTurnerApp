@@ -46,19 +46,26 @@ fun AppNavHost(
         }
 
         composable("reading/{chapterId}") { backStackEntry ->
-
             val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
-            val viewModel: BookViewModel = hiltViewModel()
+            val bookViewModel: BookViewModel = hiltViewModel()
 
             if (chapterId != null) {
-                val chapterState = viewModel.getChapterById(chapterId).collectAsState(initial = null)
+                val chapterState = bookViewModel.getChapterById(chapterId).collectAsState(initial = null)
                 val chapter = chapterState.value
 
                 if (chapter != null) {
-                    val chapterFile = File(chapter.url) // Use `url` field from Chapter entity
+                    val chapterFile = File(chapter.url) //use url field from Chapter
+
+                    // Access repositories from the ViewModel
+                    val bookRepository = bookViewModel.bookRepositoryPublic
+                    val chapterRepository = bookViewModel.chapterRepositoryPublic
+
                     ReadingScreen(
                         chapterFile = chapterFile,
                         bookTitle = "Chapter: ${chapter.title}",
+                        chapter = chapter,
+                        bookRepository = bookRepository,
+                        chapterRepository = chapterRepository,
                         onNavigate = { navController.navigate(it) }
                     )
                 }

@@ -23,34 +23,32 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
+import com.example.mobile_dev_project.data.Chapter
 import com.example.mobile_dev_project.ui.navigation.*
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import kotlinx.coroutines.launch
 import java.io.File
-
+import com.example.mobile_dev_project.data.BookRepository
+import com.example.mobile_dev_project.data.ChapterRepository
 
 @Composable
 fun ReadingScreen(
     chapterFile: File,
     bookTitle: String,
+    chapter: Chapter,
+    bookRepository: BookRepository,
+    chapterRepository: ChapterRepository,
     onNavigate: (String) -> Unit
 ) {
     val bookDir = remember(chapterFile) { chapterFile.parentFile?.parentFile }
     val chapters = remember(bookDir) { getChaptersForBook(bookDir!!) }
-    LaunchedEffect(chapterFile) {
-        val bookDir = chapterFile.parentFile?.parentFile
-        Log.d("ReadingScreen", "Resolved bookDir: ${bookDir?.absolutePath}")
-        val chaptersDir = File(bookDir, "chapters")
-        Log.d("ReadingScreen", "Looking for chapters in: ${chaptersDir.absolutePath}")
-        val files = chaptersDir.listFiles()
-        Log.d("ReadingScreen", "Found ${files?.size ?: 0} files")
-    }
 
     val chapterFileList = remember(chapterFile) {
         val bookDir = chapterFile.parentFile?.parentFile
         getChaptersForBook(bookDir!!)
     }
+
     val initialPage = chapterFileList.indexOfFirst { it.name == chapterFile.name }.coerceAtLeast(0)
     val pagerState = rememberPagerState(pageCount = { chapterFileList.size }, initialPage = initialPage)
 
@@ -58,7 +56,7 @@ fun ReadingScreen(
     val currentPage by remember { derivedStateOf { pagerState.currentPage } }
 
     if (chapters.isEmpty()) {
-        //no chapters found
+        // no chapters found
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -78,10 +76,8 @@ fun ReadingScreen(
                     .testTag("exitButton")
             )
         }
-        //early return if no chapters
-        return
+        return // early return if no chapters
     }
-
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -96,48 +92,84 @@ fun ReadingScreen(
                     onNavigate = onNavigate
                 )
             }
-            //added to make choose when the user can scroll
-            var pagerScrollEnabled by remember { mutableStateOf(true) }
 
-            //https://developer.android.com/develop/ui/compose/layouts/pager
+            // track scroll restoration per chapter
+            val restoredScrollMap = remember { mutableStateMapOf<Int, Boolean>() }
+
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f),
-                userScrollEnabled = pagerScrollEnabled
+                userScrollEnabled = false // disable swipe gestures; navigation via arrows
             ) { page ->
-                val chapter = chapters[page]
+                val currentChapterFile = chapters[page]
+                val currentChapter = findChapterByFile(currentChapterFile, listOf(chapter)) ?: chapter
+                val htmlContent = currentChapterFile.readText()
+                val baseUrl = "file://${currentChapterFile.parentFile?.absolutePath}/"
+                val chapterId = currentChapter.chapterId
+
+                // remember WebView per chapter to preserve scroll and gestures
+                val webView = remember(chapterId) {
+                    WebView(LocalContext.current).apply {
+                        webViewClient = WebViewClient()
+                        settings.builtInZoomControls = true
+                        settings.displayZoomControls = false
+                        loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "UTF-8", null)
+                    }
+                }
+
+                // restore scroll position once
+                LaunchedEffect(chapterId) {
+                    if (!restoredScrollMap.getOrDefault(chapterId, false)) {
+                        val saved = chapterRepository.getChapterByIdOnce(chapterId)
+                        val x = saved?.lastReadingPositionX ?: 0f
+                        val y = saved?.lastReadingPositionY ?: 0f
+                        webView.post {
+                            webView.scrollTo(x.toInt(), y.toInt())
+                            restoredScrollMap[chapterId] = true
+                        }
+                    }
+                }
+
+                // throttle scroll saving every 300ms
+                val lastScrollUpdateTime = remember { mutableStateOf(0L) }
+                DisposableEffect(chapterId) {
+                    webView.setOnScrollChangeListener { _, scrollX, scrollY, _, _ ->
+                        val now = System.currentTimeMillis()
+                        if (now - lastScrollUpdateTime.value > 300) {
+                            lastScrollUpdateTime.value = now
+                            coroutineScope.launch {
+                                chapterRepository.saveChapterScrollPosition(
+                                    chapterId,
+                                    scrollX.toFloat(),
+                                    scrollY.toFloat()
+                                )
+                            }
+                        }
+                    }
+                    onDispose {
+                        webView.setOnScrollChangeListener(null)
+                    }
+                }
 
                 AndroidView(
                     factory = { context ->
                         WebView(context).apply {
                             webViewClient = WebViewClient()
-                        }
-                    },
-                    update = { webView ->
-                        val htmlContent = chapter.readText()
-                        val baseUrl = "file://${chapter.parentFile?.absolutePath}/"
-                        webView.loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "UTF-8", null)
-                        //https://developer.android.com/reference/android/view/View for listeners
-                        //disables pager swipe while scrolling
-                        webView.setOnScrollChangeListener { _, _, _, _, _ ->
-                            pagerScrollEnabled = false
-                        }
-
-                        // Re-enable swipe after a delay or when scroll stops
-                        webView.setOnTouchListener { _, _ ->
-                            pagerScrollEnabled = true
-                            false
+                            settings.builtInZoomControls = true
+                            settings.displayZoomControls = false
+                            loadDataWithBaseURL(baseUrl, htmlContent, "text/html", "UTF-8", null)
                         }
                     },
                     modifier = Modifier.fillMaxSize()
                 )
+
             }
+
             ReadingScreenFooter(
                 currentIndex = currentPage,
                 totalChapters = chapters.size,
                 onBack = {
                     if (currentPage > 0) {
-                        //making the scrolling asynchronous so it doesnt block the ui
                         coroutineScope.launch {
                             pagerState.animateScrollToPage(currentPage - 1)
                         }
@@ -219,13 +251,23 @@ fun ReadingScreenFooter(
     }
 }
 
-//method to get all the html files in the book directory if they exist
+// Returns a list of all HTML chapter files from the given book directory.
+// Assumes chapters are stored in a subdirectory named "chapters".
+// Filters out non-HTML files and directories.
 fun getChaptersForBook(bookDir: File): List<File> {
     val chaptersDir = File(bookDir, "chapters")
     return chaptersDir.listFiles()
         ?.filter { it.isFile && it.extension == "html" }
         ?: emptyList()
 }
+
+// Matches a given chapter file to its corresponding Chapter object from the database.
+// Compares using the absolute file path stored in Chapter.url.
+// Returns null if no match is found.
+fun findChapterByFile(file: File, chapters: List<Chapter>): Chapter? {
+    return chapters.firstOrNull { it.url == file.absolutePath }
+}
+
 
 //@Preview(showBackground = true, showSystemUi = true)
 //@Composable

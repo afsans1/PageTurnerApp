@@ -26,7 +26,7 @@ interface BookDao {
     @Query("SELECT * FROM book WHERE id = :id")
     fun getBookById(id: Int): Flow<Book?>
 
-    @Query("SELECT * FROM book WHERE id = :id")
+    @Query("SELECT * FROM book WHERE id = :id LIMIT 1")
     suspend fun getBookByIdOnce(id: Int): Book?
 
 
