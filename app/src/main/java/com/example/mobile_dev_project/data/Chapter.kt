@@ -10,5 +10,6 @@ data class Chapter (
     val title: String,
     val order: Int, // Maybe the order of chapter of the book? so Chapter No.?
     val url: String, // Url to Local Storage for the chapter
-    val lastReadingPosition: String
+    val lastReadingPositionX: Float = 0f, // X position of last reading position
+    val lastReadingPositionY: Float = 0f // Y position of last reading position
 )

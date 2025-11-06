@@ -55,7 +55,8 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
                             title = chapter.title,
                             order = chapter.order,
                             url = chapter.url,
-                            lastReadingPosition = chapter.lastReadingPosition
+                            lastReadingPositionX = chapter.lastReadingPositionX,
+                            lastReadingPositionY = chapter.lastReadingPositionY
                         )
                     }
                     bookViewModel.addChapters(chaptersWithBookId)

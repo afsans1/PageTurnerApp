@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.data
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -23,6 +24,12 @@ class BookViewModel @Inject constructor(
     ) : ViewModel() {
         private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
         val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
+        //added to use them in reading screen
+        val bookRepositoryPublic: BookRepository
+            get() = repository
+
+        val chapterRepositoryPublic: ChapterRepository
+            get() = chapterRepository
 
     init {
         viewModelScope.launch {
@@ -36,9 +43,10 @@ class BookViewModel @Inject constructor(
         return repository.insertBook(newBook)
     }
 
-    fun addChapters(chapters: List<Chapter>){
+    fun addChapters(chapters: List<Chapter>) {
         viewModelScope.launch {
             chapters.forEach { chapter ->
+                Log.d("InsertChapters", "Inserting chapter '${chapter.title}' for bookId: ${chapter.bookId}")
                 chapterRepository.insertChapter(chapter)
             }
         }
@@ -58,6 +66,14 @@ class BookViewModel @Inject constructor(
 
     fun getBookById(id: Int): Flow<Book?> {
         return repository.getBookById(id)
+    }
+
+    fun getChaptersForBook(bookId: Int): Flow<List<Chapter>> {
+        return chapterRepository.getChaptersForBook(bookId)
+    }
+
+    fun getChapterById(id: Int): Flow<Chapter?> {
+        return chapterRepository.getChapterById(id)
     }
 
 }

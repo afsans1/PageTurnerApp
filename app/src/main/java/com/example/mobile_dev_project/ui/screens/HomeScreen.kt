@@ -49,6 +49,9 @@ fun HomeScreen(
     widthSizeClass: WindowWidthSizeClass
 ) {
     val books by viewModel.allBooks.collectAsState()
+    books.forEach { book ->
+        Log.d("BookList", "Book ID: ${book.id}, Title: ${book.title}")
+    }
 
     // Collect download status from Flow to observe live updates
     // Using Flow to observe live updates from DownloadViewModel as per requirements
@@ -88,7 +91,8 @@ fun HomeScreen(
                                 title = chapter.title,
                                 order = chapter.order,
                                 url = chapter.url,
-                                lastReadingPosition = chapter.lastReadingPosition
+                                lastReadingPositionX = chapter.lastReadingPositionX,
+                                lastReadingPositionY = chapter.lastReadingPositionY
                             )
                         }
                         viewModel.addChapters(chaptersWithBookId)
@@ -185,7 +189,7 @@ fun HomeScreen(
                         BookRow(book = book) {
                             // Update lastAccessed when book is clicked
                             viewModel.updateLastAccessed(book.id)
-                            onNavigate(AppScreen.Reading.createRoute(book.id))
+                            onNavigate(AppScreen.TableOfContents.createRoute(book.id))
                         }
                     }
                 }

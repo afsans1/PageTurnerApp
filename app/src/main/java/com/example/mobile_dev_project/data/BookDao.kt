@@ -17,9 +17,17 @@ interface BookDao {
     @Query("UPDATE book SET lastAccessed = :lastAccessed WHERE id = :bookId")
     suspend fun updateLastAccessed(bookId: Int, lastAccessed: String)
 
+    @Query("UPDATE book SET lastChapterViewedId = :chapterId WHERE id = :bookId")
+    suspend fun updateLastChapterViewed(bookId: Int, chapterId: Int?)
+
     @Query("SELECT * FROM book")
     fun getAllBooks(): Flow<List<Book>>
 
     @Query("SELECT * FROM book WHERE id = :id")
     fun getBookById(id: Int): Flow<Book?>
+
+    @Query("SELECT * FROM book WHERE id = :id LIMIT 1")
+    suspend fun getBookByIdOnce(id: Int): Book?
+
+
 }
