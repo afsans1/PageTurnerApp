@@ -147,4 +147,54 @@ class ChapterRepositoryTest {
         assertEquals("Second chapter order should be 2", 2, result[1].order)
         assertEquals("Third chapter order should be 3", 3, result[2].order)
     }
+
+    // For 100% coverage
+    @Test
+    fun repository_methods_useCorrectDaoMethods() = runBlocking {
+        // Various test data
+        val chapter = createTestChapter()
+        val bookId = 1
+        val chapters = listOf(chapter)
+
+        // Setup fake DAO responses
+        coEvery { fakeChapterDao.insertChapter(any()) } returns Unit
+        coEvery { fakeChapterDao.getChaptersForBook(any()) } returns chapters
+
+        // Calling all repository methods
+        chapterRepository.insertChapter(chapter)
+        chapterRepository.getChaptersForBook(bookId)
+
+        // All DAO methods should be called
+        coVerify { fakeChapterDao.insertChapter(chapter) }
+        coVerify { fakeChapterDao.getChaptersForBook(bookId) }
+    }
+
+    @Test
+    fun insertChapter_preservesAllChapterFields() = runBlocking {
+        // A chapter with all fields specified
+        val chapter = createTestChapter(
+            bookId = 1,
+            title = "Test Chapter",
+            order = 5,
+            url = "/storage/books/test/chapter5.html",
+            lastReadingPosition = "150"
+        )
+        coEvery { fakeChapterDao.insertChapter(any()) } returns Unit
+
+        // Inserting through repository
+        chapterRepository.insertChapter(chapter)
+
+        // DAO should receive chapter with all fields
+        coVerify {
+            fakeChapterDao.insertChapter(
+                match {
+                    it.bookId == 1 &&
+                            it.title == "Test Chapter" &&
+                            it.order == 5 &&
+                            it.url == "/storage/books/test/chapter5.html" &&
+                            it.lastReadingPosition == "150"
+                }
+            )
+        }
+    }
 }
