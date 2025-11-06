@@ -196,4 +196,25 @@ class BookDaoTest {
         assertNotNull("Book should exist", retrievedBook)
         assertEquals("lastAccessed should be updated", newTimestamp, retrievedBook?.lastAccessed)
     }
+
+    @Test
+    fun insertMultipleBooks_assignsUniqueIds() = runBlocking {
+        val book1 = createTestBook(title = "Book 1")
+        val book2 = createTestBook(title = "Book 2")
+        val book3 = createTestBook(title = "Book 3")
+
+        // Inserting all books
+        val id1 = bookDao.insertBook(book1)
+        val id2 = bookDao.insertBook(book2)
+        val id3 = bookDao.insertBook(book3)
+
+        // Each book should have a unique ID
+        assertNotEquals("Book 1 and Book 2 should have different IDs", id1, id2)
+        assertNotEquals("Book 1 and Book 3 should have different IDs", id1, id3)
+        assertNotEquals("Book 2 and Book 3 should have different IDs", id2, id3)
+
+        // All books should be retrievable
+        val allBooks = bookDao.getAllBooks().first()
+        assertEquals("Should have 3 books", 3, allBooks.size)
+    }
 }
