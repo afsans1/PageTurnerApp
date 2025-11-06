@@ -48,7 +48,8 @@ fun ReadingScreen(
                 .fillMaxWidth()
                 .height(dimensionResource(id = R.dimen.padding_100))
                 .background(primaryLight)
-                .padding(dimensionResource(id = R.dimen.padding_10)),
+                .padding(dimensionResource(id = R.dimen.padding_10))
+                .testTag("ReadingScreen"),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -65,7 +66,7 @@ fun ReadingScreen(
         //early return if no chapters
         return
     }
-    Surface(modifier = Modifier.fillMaxSize()) {
+    Surface(modifier = Modifier.fillMaxSize().testTag("ReadingScreen")) {
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
