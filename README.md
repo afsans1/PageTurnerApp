@@ -21,7 +21,7 @@
     To run the app you can either open the project in android studio and run the code or run it on a compatible android device.
 
 ## Known Bugs
---
+The scrolling back to the last reading position doesn't work.
 
 ## Sources
     The source for our logo is Canvas. We found this image on the free images sections of the website.
