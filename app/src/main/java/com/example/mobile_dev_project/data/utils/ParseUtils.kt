@@ -37,23 +37,19 @@ object ParseUtils {
             // write to file and save it under chapters directory
             val newHtmlFile = File("$directoryUrl/chapters/", "${chapterTitle}.html")
             newHtmlFile.createNewFile()
-            Log.d("ParseUtils", "Writing chapter to: ${newHtmlFile.absolutePath}")
 
             newHtmlFile.appendText(chapterContent)
 
             Log.d("ParseUtils", "Created chapter file: ${newHtmlFile.name}")
 
-            Chapter(0, bookId, chapterTitle, index, newHtmlFile.absolutePath, "")
+            Chapter(0, bookId, chapterTitle, index, chapterDirectory.absolutePath, 0f, 0f)
         }
         return chapters
 
     }
 
     fun getBookInfo(file: File, directoryUrl: String, downloadUrl: String): Book{
-        // Construct cover image path
-        val coverUrl = File(directoryUrl, "images/cover.jpg").absolutePath
-        Log.d("CoverCheck", "directory url ${directoryUrl}")
-        Log.d("CoverCheck", "Cover path: ${coverUrl}, Exists: ${File(coverUrl).exists()}")
+
         val doc = Jsoup.parse(file, "UTF-8")
         // Get book info element and then title + author elements
         val bookInfoElement = doc.selectFirst("#pg-machine-header")
@@ -67,6 +63,8 @@ object ParseUtils {
 
         Log.d("ParseUtils","$title by $author")
 
+        // Construct cover image path
+        val coverUrl = File(directoryUrl, "images/cover.jpg").absolutePath
 
         // Set dateCreated and lastAccessed to creation date initially
         // lastAccessed will be updated when user starts reading
@@ -78,7 +76,7 @@ object ParseUtils {
      * Returns the chapter content for each Element that is after the header
      * until it reaches another chapter header. It then returns the chapter
      */
-    fun getChapterContent(header: Element, ): String{
+    fun getChapterContent(header: Element): String{
         var chapterContent = ""
 
         header.nextElementSiblings().forEach { sibling ->
