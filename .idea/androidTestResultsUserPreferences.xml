@@ -10,6 +10,7 @@
                 <map>
                   <entry key="Duration" value="90" />
                   <entry key="Medium_Phone_API_36.0" value="120" />
+                  <entry key="Pixel_6" value="120" />
                   <entry key="Resizable_Experimental" value="120" />
                   <entry key="Tests" value="360" />
                 </map>
@@ -23,6 +24,7 @@
               <option name="preferredColumnWidths">
                 <map>
                   <entry key="Duration" value="90" />
+                  <entry key="Pixel_6" value="120" />
                   <entry key="Resizable_Experimental" value="120" />
                   <entry key="Tests" value="360" />
                 </map>
@@ -62,6 +64,7 @@
               <option name="preferredColumnWidths">
                 <map>
                   <entry key="Duration" value="90" />
+                  <entry key="Pixel_6" value="120" />
                   <entry key="Resizable_Experimental" value="120" />
                   <entry key="Tests" value="360" />
                 </map>
@@ -88,6 +91,7 @@
               <option name="preferredColumnWidths">
                 <map>
                   <entry key="Duration" value="90" />
+                  <entry key="Pixel_6" value="120" />
                   <entry key="Resizable_Experimental" value="120" />
                   <entry key="Tests" value="360" />
                 </map>
@@ -115,6 +119,7 @@
               <option name="preferredColumnWidths">
                 <map>
                   <entry key="Duration" value="90" />
+                  <entry key="Pixel_6" value="120" />
                   <entry key="Resizable_Experimental" value="120" />
                   <entry key="Tests" value="360" />
                 </map>
@@ -131,6 +136,19 @@
                   <entry key="Medium_Phone_API_36.0" value="120" />
                   <entry key="Pixel_6" value="120" />
                   <entry key="Resizable_Experimental" value="120" />
+                  <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
+        <entry key="1047448763">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Pixel_6" value="120" />
                   <entry key="Tests" value="360" />
                 </map>
               </option>
@@ -169,7 +187,21 @@
               <option name="preferredColumnWidths">
                 <map>
                   <entry key="Duration" value="90" />
+                  <entry key="Pixel_6" value="120" />
                   <entry key="Resizable_Experimental" value="120" />
+                  <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
+        <entry key="2081740244">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Pixel_6" value="120" />
                   <entry key="Tests" value="360" />
                 </map>
               </option>
