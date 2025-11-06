@@ -140,4 +140,30 @@ class BookRepositoryTest {
         // Should return null
         assertNull("Should return null for non-existent book", result)
     }
+
+    @Test
+    fun updateLastAccessed_delegatesToDao() = runBlocking {
+        val bookId = 1
+        val timestamp = "2024-12-31"
+        coEvery { fakeBookDao.updateLastAccessed(bookId, timestamp) } returns Unit
+
+        // Updating lastAccessed through repository
+        bookRepository.updateLastAccessed(bookId, timestamp)
+
+        // Repository should delegate to DAO
+        coVerify(exactly = 1) { fakeBookDao.updateLastAccessed(bookId, timestamp) }
+    }
+
+    @Test
+    fun updateLastAccessed_callsDaoWithCorrectParameters() = runBlocking {
+        val bookId = 42
+        val timestamp = "2024-06-15"
+        coEvery { fakeBookDao.updateLastAccessed(any(), any()) } returns Unit
+
+        // Updating through repository
+        bookRepository.updateLastAccessed(bookId, timestamp)
+
+        // DAO should be called with correct parameters
+        coVerify { fakeBookDao.updateLastAccessed(bookId, timestamp) }
+    }
 }
