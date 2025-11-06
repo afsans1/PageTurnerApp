@@ -48,4 +48,33 @@ class ChapterRepositoryTest {
         )
     }
 
+    @Test
+    fun insertChapter_delegatesToDao() = runBlocking {
+        // A chapter to insert
+        val chapter = createTestChapter()
+        coEvery { fakeChapterDao.insertChapter(chapter) } returns Unit
+
+        // Inserting the chapter through repository
+        chapterRepository.insertChapter(chapter)
+
+        // Repository should delegate to DAO
+        coVerify(exactly = 1) { fakeChapterDao.insertChapter(chapter) }
+    }
+
+    @Test
+    fun insertChapter_callsDaoWithCorrectChapter() = runBlocking {
+        // A chapter with specific data
+        val chapter = createTestChapter(
+            bookId = 1,
+            title = "Introduction",
+            order = 1
+        )
+        coEvery { fakeChapterDao.insertChapter(any()) } returns Unit
+
+        // Inserting through repository
+        chapterRepository.insertChapter(chapter)
+
+        // DAO should be called with the correct chapter
+        coVerify { fakeChapterDao.insertChapter(chapter) }
+    }
 }
