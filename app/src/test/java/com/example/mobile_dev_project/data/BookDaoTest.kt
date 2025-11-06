@@ -123,4 +123,26 @@ class BookDaoTest {
 
         assertTrue("Should return empty list", allBooks.isEmpty())
     }
+
+    @Test
+    fun getBookById_returnsCorrectBook() = runBlocking {
+        val book = createTestBook(
+            title = "1984",
+            author = "George Orwell",
+            url = "https://example.com/1984.zip"
+        )
+        val insertedId = bookDao.insertBook(book)
+
+        // Getting book by ID
+        val retrievedBook = bookDao.getBookById(insertedId.toInt()).first()
+
+        // The correct book should be returned
+        assertNotNull("Book should be found", retrievedBook)
+        assertEquals("ID should match", insertedId.toInt(), retrievedBook?.id)
+        assertEquals("Title should match", "1984", retrievedBook?.title)
+        assertEquals("Author should match", "George Orwell", retrievedBook?.author)
+        assertEquals("URL should match", "https://example.com/1984.zip", retrievedBook?.url)
+    }
+
+
 }
