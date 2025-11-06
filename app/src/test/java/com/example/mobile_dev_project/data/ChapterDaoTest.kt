@@ -191,4 +191,54 @@ class ChapterDaoTest {
         assertTrue("Book 3 should contain its chapters",
             book3Chapters.all { it.bookId == 3 })
     }
+
+    @Test
+    fun insertChapter_storesAllChapterFields() = runBlocking {
+        // Inserting a chapter with all fields specified
+        val chapter = createTestChapter(
+            bookId = 1,
+            title = "Test Chapter",
+            order = 5,
+            url = "/storage/books/test/chapter5.html",
+            lastReadingPosition = "150"
+        )
+
+        chapterDao.insertChapter(chapter)
+
+        // All fields should be stored correctly
+        val chapters = chapterDao.getChaptersForBook(1)
+        assertEquals("Should return 1 chapter", 1, chapters.size)
+
+        val retrievedChapter = chapters[0]
+        assertEquals("Book ID should match", 1, retrievedChapter.bookId)
+        assertEquals("Title should match", "Test Chapter", retrievedChapter.title)
+        assertEquals("Order should match", 5, retrievedChapter.order)
+        assertEquals("URL should match", "/storage/books/test/chapter5.html", retrievedChapter.url)
+        assertEquals("Last reading position should match", "150", retrievedChapter.lastReadingPosition)
+    }
+
+    @Test
+    fun getChaptersForBook_maintainsOrderWithMultipleBooks() = runBlocking {
+        // Inserting chapters for multiple books in mixed order
+        val book1Chapter3 = createTestChapter(bookId = 1, title = "Book 1 - Ch 3", order = 3)
+        val book2Chapter1 = createTestChapter(bookId = 2, title = "Book 2 - Ch 1", order = 1)
+        val book1Chapter1 = createTestChapter(bookId = 1, title = "Book 1 - Ch 1", order = 1)
+        val book1Chapter2 = createTestChapter(bookId = 1, title = "Book 1 - Ch 2", order = 2)
+        val book2Chapter2 = createTestChapter(bookId = 2, title = "Book 2 - Ch 2", order = 2)
+
+        chapterDao.insertChapter(book1Chapter3)
+        chapterDao.insertChapter(book2Chapter1)
+        chapterDao.insertChapter(book1Chapter1)
+        chapterDao.insertChapter(book1Chapter2)
+        chapterDao.insertChapter(book2Chapter2)
+
+        // Getting chapters for book 1
+        val book1Chapters = chapterDao.getChaptersForBook(1)
+
+        // Should return chapters in correct order
+        assertEquals("Should return 3 chapters for book 1", 3, book1Chapters.size)
+        assertEquals("First chapter should be Ch 1", "Book 1 - Ch 1", book1Chapters[0].title)
+        assertEquals("Second chapter should be Ch 2", "Book 1 - Ch 2", book1Chapters[1].title)
+        assertEquals("Third chapter should be Ch 3", "Book 1 - Ch 3", book1Chapters[2].title)
+    }
 }
