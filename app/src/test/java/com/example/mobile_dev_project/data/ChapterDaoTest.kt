@@ -62,4 +62,22 @@ class ChapterDaoTest {
         )
     }
 
+    @Test
+    fun insertChapter_storesChapterInDatabase() = runBlocking {
+        // Inserting a chapter
+        val chapter = createTestChapter(
+            title = "Introduction",
+            bookId = 1,
+            order = 1
+        )
+
+        chapterDao.insertChapter(chapter)
+
+        // The chapter should be retrievable from the database
+        val chapters = chapterDao.getChaptersForBook(1)
+        assertEquals("Should return 1 chapter", 1, chapters.size)
+        assertEquals("Title should match", "Introduction", chapters[0].title)
+        assertEquals("Book ID should match", 1, chapters[0].bookId)
+        assertEquals("Order should match", 1, chapters[0].order)
+    }
 }
