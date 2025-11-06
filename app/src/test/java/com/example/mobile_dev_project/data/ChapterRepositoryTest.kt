@@ -97,4 +97,18 @@ class ChapterRepositoryTest {
         assertEquals("Second chapter title should match", "Chapter 2", result[1].title)
         coVerify(exactly = 1) { fakeChapterDao.getChaptersForBook(bookId) }
     }
+
+    @Test
+    fun getChaptersForBook_returnsEmptyListWhenDaoReturnsEmpty() = runBlocking {
+        // Fake DAO returns empty list
+        val bookId = 999
+        coEvery { fakeChapterDao.getChaptersForBook(bookId) } returns emptyList()
+
+        // Getting chapters through repository
+        val result = chapterRepository.getChaptersForBook(bookId)
+
+        // Should return empty list
+        assertTrue("Should return empty list", result.isEmpty())
+        coVerify { fakeChapterDao.getChaptersForBook(bookId) }
+    }
 }
