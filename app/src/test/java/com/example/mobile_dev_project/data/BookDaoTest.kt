@@ -144,5 +144,11 @@ class BookDaoTest {
         assertEquals("URL should match", "https://example.com/1984.zip", retrievedBook?.url)
     }
 
+    @Test
+    fun getBookById_returnsNullForNonExistentBook() = runBlocking {
+        val retrievedBook = bookDao.getBookById(999).first()
 
+        // Should return null
+        assertNull("Should return null for non-existent book", retrievedBook)
+    }
 }
