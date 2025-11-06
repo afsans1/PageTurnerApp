@@ -37,12 +37,13 @@ object ParseUtils {
             // write to file and save it under chapters directory
             val newHtmlFile = File("$directoryUrl/chapters/", "${chapterTitle}.html")
             newHtmlFile.createNewFile()
+            Log.d("ParseUtils", "Writing chapter to: ${newHtmlFile.absolutePath}")
 
             newHtmlFile.appendText(chapterContent)
 
             Log.d("ParseUtils", "Created chapter file: ${newHtmlFile.name}")
 
-            Chapter(0, bookId, chapterTitle, index, chapterDirectory.absolutePath, "")
+            Chapter(0, bookId, chapterTitle, index, newHtmlFile.absolutePath, 0f, 0f)
         }
         return chapters
 
@@ -65,6 +66,8 @@ object ParseUtils {
 
         // Construct cover image path
         val coverUrl = File(directoryUrl, "images/cover.jpg").absolutePath
+        Log.d("cover",coverUrl)
+        Log.d("coverdir", directoryUrl)
 
         // Set dateCreated and lastAccessed to creation date initially
         // lastAccessed will be updated when user starts reading
