@@ -80,4 +80,58 @@ class ChapterDaoTest {
         assertEquals("Book ID should match", 1, chapters[0].bookId)
         assertEquals("Order should match", 1, chapters[0].order)
     }
+
+    @Test
+    fun getChaptersForBook_returnsChaptersForSpecificBook() = runBlocking {
+        // Inserting chapters for different books
+        val chapter1 = createTestChapter(bookId = 1, title = "Book 1 Chapter 1", order = 1)
+        val chapter2 = createTestChapter(bookId = 1, title = "Book 1 Chapter 2", order = 2)
+        val chapter3 = createTestChapter(bookId = 2, title = "Book 2 Chapter 1", order = 1)
+
+        chapterDao.insertChapter(chapter1)
+        chapterDao.insertChapter(chapter2)
+        chapterDao.insertChapter(chapter3)
+
+        // Getting chapters for book 1
+        val book1Chapters = chapterDao.getChaptersForBook(1)
+
+        // Should return only chapters for book 1
+        assertEquals("Should return 2 chapters for book 1", 2, book1Chapters.size)
+        assertTrue("Should contain Book 1 Chapter 1", book1Chapters.any { it.title == "Book 1 Chapter 1" })
+        assertTrue("Should contain Book 1 Chapter 2", book1Chapters.any { it.title == "Book 1 Chapter 2" })
+        assertFalse("Should not contain Book 2 chapters", book1Chapters.any { it.title == "Book 2 Chapter 1" })
+    }
+
+    @Test
+    fun getChaptersForBook_returnsEmptyListWhenNoChapters() = runBlocking {
+        // Getting chapters for a book with no chapters
+        val chapters = chapterDao.getChaptersForBook(999)
+
+        // Should return empty list
+        assertTrue("Should return empty list", chapters.isEmpty())
+    }
+
+    @Test
+    fun getChaptersForBook_returnsChaptersInOrder() = runBlocking {
+        // Inserting chapters in non-sequential order
+        val chapter3 = createTestChapter(bookId = 1, title = "Chapter 3", order = 3)
+        val chapter1 = createTestChapter(bookId = 1, title = "Chapter 1", order = 1)
+        val chapter2 = createTestChapter(bookId = 1, title = "Chapter 2", order = 2)
+
+        chapterDao.insertChapter(chapter3)
+        chapterDao.insertChapter(chapter1)
+        chapterDao.insertChapter(chapter2)
+
+        // Getting chapters for book 1
+        val chapters = chapterDao.getChaptersForBook(1)
+
+        // Should return chapters in ascending order by 'order' field
+        assertEquals("Should return 3 chapters", 3, chapters.size)
+        assertEquals("First chapter should be Chapter 1", "Chapter 1", chapters[0].title)
+        assertEquals("Second chapter should be Chapter 2", "Chapter 2", chapters[1].title)
+        assertEquals("Third chapter should be Chapter 3", "Chapter 3", chapters[2].title)
+        assertEquals("First chapter order should be 1", 1, chapters[0].order)
+        assertEquals("Second chapter order should be 2", 2, chapters[1].order)
+        assertEquals("Third chapter order should be 3", 3, chapters[2].order)
+    }
 }
