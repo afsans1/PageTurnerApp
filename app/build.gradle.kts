@@ -48,6 +48,17 @@ android {
     buildFeatures {
         compose = true
     }
+    
+    packaging {
+        resources {
+            // Exclude duplicate license files from JUnit Jupiter dependencies
+            excludes += "/META-INF/LICENSE.md"
+            excludes += "/META-INF/LICENSE.txt"
+            excludes += "/META-INF/LICENSE-notice.md"
+            excludes += "/META-INF/NOTICE.md"
+            excludes += "/META-INF/NOTICE.txt"
+        }
+    }
 }
 
 dependencies {
@@ -95,9 +106,8 @@ dependencies {
     androidTestImplementation("com.google.dagger:hilt-android-testing:2.52")
     kaptAndroidTest("com.google.dagger:hilt-android-compiler:2.52")
     
-    androidTestImplementation("org.mockito:mockito-android:5.11.0")
-    androidTestImplementation("org.mockito:mockito-core:5.11.0")
-    androidTestImplementation("org.mockito.kotlin:mockito-kotlin:5.2.1")
+    // Use MockK for Android instrumentation tests - it's designed for Kotlin and can mock final classes
+    androidTestImplementation("io.mockk:mockk-android:1.13.10")
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     
     implementation(libs.okhttp.v4110)
