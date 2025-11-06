@@ -126,4 +126,25 @@ class ChapterRepositoryTest {
         coVerify { fakeChapterDao.getChaptersForBook(bookId) }
         assertEquals("Should return chapters for correct book", bookId, result[0].bookId)
     }
+
+    @Test
+    fun getChaptersForBook_returnsChaptersInCorrectOrder() = runBlocking {
+        // Fake DAO returns chapters (should be ordered by DAO)
+        val chapters = listOf(
+            createTestChapter(chapterId = 1, bookId = 1, title = "Chapter 1", order = 1),
+            createTestChapter(chapterId = 2, bookId = 1, title = "Chapter 2", order = 2),
+            createTestChapter(chapterId = 3, bookId = 1, title = "Chapter 3", order = 3)
+        )
+        val bookId = 1
+        coEvery { fakeChapterDao.getChaptersForBook(bookId) } returns chapters
+
+        // Getting chapters through repository
+        val result = chapterRepository.getChaptersForBook(bookId)
+
+        // Should return chapters in order
+        assertEquals("Should return 3 chapters", 3, result.size)
+        assertEquals("First chapter order should be 1", 1, result[0].order)
+        assertEquals("Second chapter order should be 2", 2, result[1].order)
+        assertEquals("Third chapter order should be 3", 3, result[2].order)
+    }
 }
