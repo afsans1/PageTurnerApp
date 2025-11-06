@@ -114,13 +114,18 @@ class DownloadViewModel(
 
             // Parse the file
             _downloadStatus.value = DownloadStatus.Parsing("Parsing book content...")
+            val allChapters = mutableListOf<Chapter>()
             outputDir.listFiles()?.forEach { outputFile ->
-                if (outputFile.extension == "html"){
-                    // Set the value of the mutable state flow vars
-                    downloadedChapters.value = ParseUtils.parseFile(outputFile, outputDir.absolutePath)
-                    downloadedBook.value = ParseUtils.getBookInfo(outputFile, outputDir.absolutePath, downloadUrl)
+                if (outputFile.extension == "html") {
+                    val chapters = ParseUtils.parseFile(outputFile, outputDir.absolutePath)
+                    allChapters.addAll(chapters)
+                    if (downloadedBook.value == null) {
+                        downloadedBook.value = ParseUtils.getBookInfo(outputFile, outputFile.absolutePath, downloadUrl)
+                    }
                 }
             }
+            downloadedChapters.value = allChapters
+
 
             // Indicate that parsing is complete and saving will happen in the UI
             _downloadStatus.value = DownloadStatus.Saving("Saving to database...")

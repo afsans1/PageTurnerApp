@@ -46,6 +46,7 @@ fun AppNavHost(
         }
 
         composable("reading/{chapterId}") { backStackEntry ->
+
             val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
             val viewModel: BookViewModel = hiltViewModel()
 
@@ -54,24 +55,13 @@ fun AppNavHost(
                 val chapter = chapterState.value
 
                 if (chapter != null) {
-                    val bookState = viewModel.getBookById(chapter.bookId).collectAsState(initial = null)
-                    val book = bookState.value
-
-                    if (book != null) {
-                        val chapterFile = File(chapter.url)
-                        ReadingScreen(
-                            chapterFile = chapterFile,
-                            bookTitle = book.title,
-                            onNavigate = { navController.navigate(it) }
-                        )
-                    } else {
-                        Log.e("ReadingScreen", "Book not found for ID: ${chapter.bookId}")
-                    }
-                } else {
-                    Log.e("ReadingScreen", "Chapter not found for ID: $chapterId")
+                    val chapterFile = File(chapter.url) // Use `url` field from Chapter entity
+                    ReadingScreen(
+                        chapterFile = chapterFile,
+                        bookTitle = "Chapter: ${chapter.title}",
+                        onNavigate = { navController.navigate(it) }
+                    )
                 }
-            } else {
-                Log.e("ReadingScreen", "Invalid chapterId in route")
             }
         }
 

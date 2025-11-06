@@ -37,12 +37,13 @@ object ParseUtils {
             // write to file and save it under chapters directory
             val newHtmlFile = File("$directoryUrl/chapters/", "${chapterTitle}.html")
             newHtmlFile.createNewFile()
+            Log.d("ParseUtils", "Writing chapter to: ${newHtmlFile.absolutePath}")
 
             newHtmlFile.appendText(chapterContent)
 
             Log.d("ParseUtils", "Created chapter file: ${newHtmlFile.name}")
 
-            Chapter(0, bookId, chapterTitle, index, chapterDirectory.absolutePath, "")
+            Chapter(0, bookId, chapterTitle, index, newHtmlFile.absolutePath, "")
         }
         return chapters
 

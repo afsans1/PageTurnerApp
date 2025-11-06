@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.util.Log
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -35,17 +36,24 @@ fun ReadingScreen(
     bookTitle: String,
     onNavigate: (String) -> Unit
 ) {
-    //getting all the html chapters
     val bookDir = remember(chapterFile) { chapterFile.parentFile?.parentFile }
     val chapters = remember(bookDir) { getChaptersForBook(bookDir!!) }
-    //keeping track the current chapter index
-    val initialPage = remember(chapterFile) {
-        chapters.indexOfFirst { it.name == chapterFile.name }.coerceAtLeast(0)
+    LaunchedEffect(chapterFile) {
+        val bookDir = chapterFile.parentFile?.parentFile
+        Log.d("ReadingScreen", "Resolved bookDir: ${bookDir?.absolutePath}")
+        val chaptersDir = File(bookDir, "chapters")
+        Log.d("ReadingScreen", "Looking for chapters in: ${chaptersDir.absolutePath}")
+        val files = chaptersDir.listFiles()
+        Log.d("ReadingScreen", "Found ${files?.size ?: 0} files")
     }
-    val pagerState = rememberPagerState(
-        pageCount = { chapters.size },
-        initialPage = initialPage
-    )
+
+    val chapterFileList = remember(chapterFile) {
+        val bookDir = chapterFile.parentFile?.parentFile
+        getChaptersForBook(bookDir!!)
+    }
+    val initialPage = chapterFileList.indexOfFirst { it.name == chapterFile.name }.coerceAtLeast(0)
+    val pagerState = rememberPagerState(pageCount = { chapterFileList.size }, initialPage = initialPage)
+
     val coroutineScope = rememberCoroutineScope()
     val currentPage by remember { derivedStateOf { pagerState.currentPage } }
 
