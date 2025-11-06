@@ -2,6 +2,7 @@ package com.example.mobile_dev_project.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -70,13 +71,49 @@ class BookDaoTest {
 
     @Test
     fun insertBook_returnsGeneratedId() = runBlocking {
-        // Given: A new book
         val book = createTestBook(id = 0) // id = 0 for auto-generate
 
-        // When: Inserting the book
+        // Inserting the book
         val insertedId = bookDao.insertBook(book)
 
-        // Then: The returned ID should be greater than 0 (auto-generated)
+        // The returned ID should be greater than 0 (auto-generated)
         assertTrue("Inserted ID should be greater than 0", insertedId > 0)
+    }
+
+    @Test
+    fun insertBook_storesBookInDatabase() = runBlocking {
+        val book = createTestBook(
+            title = "The Great Gatsby",
+            author = "F. Scott Fitzgerald"
+        )
+
+        // Inserting the book
+        val insertedId = bookDao.insertBook(book)
+
+        // The book should be retrievable from the database
+        val retrievedBook = bookDao.getBookById(insertedId.toInt()).first()
+        assertNotNull("Book should be found in database", retrievedBook)
+        assertEquals("Title should match", "The Great Gatsby", retrievedBook?.title)
+        assertEquals("Author should match", "F. Scott Fitzgerald", retrievedBook?.author)
+    }
+
+    @Test
+    fun getAllBooks_returnsAllBooks() = runBlocking {
+        val book1 = createTestBook(title = "Book 1", author = "Author 1")
+        val book2 = createTestBook(title = "Book 2", author = "Author 2")
+        val book3 = createTestBook(title = "Book 3", author = "Author 3")
+
+        bookDao.insertBook(book1)
+        bookDao.insertBook(book2)
+        bookDao.insertBook(book3)
+
+        // Getting all books
+        val allBooks = bookDao.getAllBooks().first()
+
+        // All books should be returned
+        assertEquals("Should return 3 books", 3, allBooks.size)
+        assertTrue("Should contain Book 1", allBooks.any { it.title == "Book 1" })
+        assertTrue("Should contain Book 2", allBooks.any { it.title == "Book 2" })
+        assertTrue("Should contain Book 3", allBooks.any { it.title == "Book 3" })
     }
 }
