@@ -50,7 +50,8 @@ fun ReadingScreen(
                 .fillMaxWidth()
                 .height(dimensionResource(id = R.dimen.padding_100))
                 .background(primaryLight)
-                .padding(dimensionResource(id = R.dimen.padding_10)),
+                .padding(dimensionResource(id = R.dimen.padding_10))
+                .testTag("ReadingScreen"),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
