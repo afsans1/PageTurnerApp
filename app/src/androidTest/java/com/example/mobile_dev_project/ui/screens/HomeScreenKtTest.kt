@@ -26,7 +26,7 @@ import androidx.compose.runtime.collectAsState
  * - https://developer.android.com/codelabs/basic-android-kotlin-compose-test-viewmodel
  * - https://developer.android.com/codelabs/basic-android-kotlin-compose-coroutines-android-studio
  * 
- * Using MockK for mocking ViewModels - designed for Kotlin and can mock final classes
+ * Using MockK for mocking ViewModels
  */
 class HomeScreenKtTest {
     // Navigation routes
@@ -65,7 +65,6 @@ class HomeScreenKtTest {
 
     /**
      * Creates a mock BookViewModel with test data
-     * Following patterns from Android codelabs
      */
     private fun createMockBookViewModel(): BookViewModel {
         val mockViewModel = mockk<BookViewModel>(relaxed = true)
@@ -78,7 +77,6 @@ class HomeScreenKtTest {
 
     /**
      * Creates a mock DownloadViewModel with idle status
-     * Following patterns from Android codelabs
      */
     private fun createMockDownloadViewModel(): DownloadViewModel {
         val mockViewModel = mockk<DownloadViewModel>(relaxed = true)
@@ -89,7 +87,6 @@ class HomeScreenKtTest {
 
     /**
      * Sets up the HomeScreen composable for testing
-     * Following the setup pattern from Android codelabs
      */
     private fun setHomeScreen() {
         composeTestRule.setContent {
@@ -106,7 +103,6 @@ class HomeScreenKtTest {
 
     /**
      * Test: App title and logo should be visible when HomeScreen is displayed
-     * Following naming convention: component_action_result
      */
     @Test
     fun homeScreen_appTitleAndLogo_areVisible() {
@@ -127,7 +123,6 @@ class HomeScreenKtTest {
 
     /**
      * Test: Bookshelf grid should be displayed
-     * Following patterns from Android codelabs
      */
     @Test
     fun homeScreen_bookshelfGrid_isDisplayed() {
@@ -142,7 +137,6 @@ class HomeScreenKtTest {
 
     /**
      * Test: Book row should contain title, image, and last accessed text
-     * Following patterns from Android codelabs
      */
     @Test
     fun homeScreen_bookRow_containsTitleImageAndLastAccessedText() {
@@ -169,7 +163,6 @@ class HomeScreenKtTest {
 
     /**
      * Test: Add book button should be visible and clickable
-     * Following patterns from Android codelabs
      */
     @Test
     fun homeScreen_addBookButton_isVisibleAndClickable() {
@@ -185,7 +178,6 @@ class HomeScreenKtTest {
 
     /**
      * Test: Clicking a book should navigate to ReadingScreen
-     * Following navigation testing patterns from Android codelabs
      */
     @Test
     fun homeScreen_clickingBook_navigatesToReadingScreen() {
@@ -239,7 +231,6 @@ class HomeScreenKtTest {
 
     /**
      * Test: Clicking add book button should navigate to DownloadBookScreen
-     * Following navigation testing patterns from Android codelabs
      */
     @Test
     fun homeScreen_clickingAddBookButton_navigatesToDownloadBookScreen() {

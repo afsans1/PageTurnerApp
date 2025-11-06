@@ -17,6 +17,9 @@
       <SelectionState runConfigName="homeScreen_clickingBook_navigatesToReadingScreen()">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
+      <SelectionState runConfigName="DownloadBookScreenKtTest">
+        <option name="selectionMode" value="DROPDOWN" />
+      </SelectionState>
     </selectionStates>
   </component>
 </project>
