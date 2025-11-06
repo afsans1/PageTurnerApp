@@ -118,7 +118,9 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
                     Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_8)))
                 }
                 Text(
-                    text= if (isDownloading) "Downloading..." else "Download Book",
+                    text= if (isDownloading) stringResource(R.string.downloading) else stringResource(
+                        R.string.download_book
+                    ),
                     fontWeight = FontWeight.Bold)
             }
             Icon(
@@ -126,7 +128,7 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
                 contentDescription = "exit icon",
                 modifier = Modifier
                     .size(dimensionResource(R.dimen.padding_40))
-                    .clickable{onNavigate(AppScreen.Home.route)}
+                    .clickable { onNavigate(AppScreen.Home.route) }
                     .testTag("exitButton")
             )
         }
