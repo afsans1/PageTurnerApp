@@ -2,6 +2,7 @@ package com.example.mobile_dev_project.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -50,7 +51,8 @@ class ChapterDaoTest {
         title: String = "Chapter 1",
         order: Int = 1,
         url: String = "/path/to/chapter1.html",
-        lastReadingPosition: String = "0"
+        lastReadingPositionX: Float = 0f,
+        lastReadingPositionY: Float = 0f
     ): Chapter {
         return Chapter(
             chapterId = chapterId,
@@ -58,7 +60,8 @@ class ChapterDaoTest {
             title = title,
             order = order,
             url = url,
-            lastReadingPosition = lastReadingPosition
+            lastReadingPositionX = lastReadingPositionX,
+            lastReadingPositionY = lastReadingPositionY
         )
     }
 
@@ -74,7 +77,7 @@ class ChapterDaoTest {
         chapterDao.insertChapter(chapter)
 
         // The chapter should be retrievable from the database
-        val chapters = chapterDao.getChaptersForBook(1)
+        val chapters = chapterDao.getChaptersForBook(1).first()
         assertEquals("Should return 1 chapter", 1, chapters.size)
         assertEquals("Title should match", "Introduction", chapters[0].title)
         assertEquals("Book ID should match", 1, chapters[0].bookId)
@@ -93,7 +96,7 @@ class ChapterDaoTest {
         chapterDao.insertChapter(chapter3)
 
         // Getting chapters for book 1
-        val book1Chapters = chapterDao.getChaptersForBook(1)
+        val book1Chapters = chapterDao.getChaptersForBook(1).first()
 
         // Should return only chapters for book 1
         assertEquals("Should return 2 chapters for book 1", 2, book1Chapters.size)
@@ -105,7 +108,7 @@ class ChapterDaoTest {
     @Test
     fun getChaptersForBook_returnsEmptyListWhenNoChapters() = runBlocking {
         // Getting chapters for a book with no chapters
-        val chapters = chapterDao.getChaptersForBook(999)
+        val chapters = chapterDao.getChaptersForBook(999).first()
 
         // Should return empty list
         assertTrue("Should return empty list", chapters.isEmpty())
@@ -123,7 +126,7 @@ class ChapterDaoTest {
         chapterDao.insertChapter(chapter2)
 
         // Getting chapters for book 1
-        val chapters = chapterDao.getChaptersForBook(1)
+        val chapters = chapterDao.getChaptersForBook(1).first()
 
         // Should return chapters in ascending order by 'order' field
         assertEquals("Should return 3 chapters", 3, chapters.size)
@@ -147,7 +150,7 @@ class ChapterDaoTest {
         chapterDao.insertChapter(chapter3)
 
         // Getting all chapters
-        val chapters = chapterDao.getChaptersForBook(1)
+        val chapters = chapterDao.getChaptersForBook(1).first()
 
         // Each chapter should have a unique ID
         assertEquals("Should have 3 chapters", 3, chapters.size)
@@ -175,9 +178,9 @@ class ChapterDaoTest {
         chapterDao.insertChapter(book3Chapter1)
 
         // Getting chapters for each book
-        val book1Chapters = chapterDao.getChaptersForBook(1)
-        val book2Chapters = chapterDao.getChaptersForBook(2)
-        val book3Chapters = chapterDao.getChaptersForBook(3)
+        val book1Chapters = chapterDao.getChaptersForBook(1).first()
+        val book2Chapters = chapterDao.getChaptersForBook(2).first()
+        val book3Chapters = chapterDao.getChaptersForBook(3).first()
 
         // Each book should only get its own chapters
         assertEquals("Book 1 should have 2 chapters", 2, book1Chapters.size)
@@ -200,13 +203,14 @@ class ChapterDaoTest {
             title = "Test Chapter",
             order = 5,
             url = "/storage/books/test/chapter5.html",
-            lastReadingPosition = "150"
+            lastReadingPositionX = 150f,
+            lastReadingPositionY = 200f
         )
 
         chapterDao.insertChapter(chapter)
 
         // All fields should be stored correctly
-        val chapters = chapterDao.getChaptersForBook(1)
+        val chapters = chapterDao.getChaptersForBook(1).first()
         assertEquals("Should return 1 chapter", 1, chapters.size)
 
         val retrievedChapter = chapters[0]
@@ -214,7 +218,8 @@ class ChapterDaoTest {
         assertEquals("Title should match", "Test Chapter", retrievedChapter.title)
         assertEquals("Order should match", 5, retrievedChapter.order)
         assertEquals("URL should match", "/storage/books/test/chapter5.html", retrievedChapter.url)
-        assertEquals("Last reading position should match", "150", retrievedChapter.lastReadingPosition)
+        assertEquals("Last reading position X should match", 150f, retrievedChapter.lastReadingPositionX)
+        assertEquals("Last reading position Y should match", 200f, retrievedChapter.lastReadingPositionY)
     }
 
     @Test
@@ -233,12 +238,104 @@ class ChapterDaoTest {
         chapterDao.insertChapter(book2Chapter2)
 
         // Getting chapters for book 1
-        val book1Chapters = chapterDao.getChaptersForBook(1)
+        val book1Chapters = chapterDao.getChaptersForBook(1).first()
 
         // Should return chapters in correct order
         assertEquals("Should return 3 chapters for book 1", 3, book1Chapters.size)
         assertEquals("First chapter should be Ch 1", "Book 1 - Ch 1", book1Chapters[0].title)
         assertEquals("Second chapter should be Ch 2", "Book 1 - Ch 2", book1Chapters[1].title)
         assertEquals("Third chapter should be Ch 3", "Book 1 - Ch 3", book1Chapters[2].title)
+    }
+
+    @Test
+    fun updateLastReadingPosition_updatesPosition() = runBlocking {
+        // Insert a chapter
+        val chapter = createTestChapter(
+            chapterId = 0,
+            bookId = 1,
+            title = "Test Chapter",
+            lastReadingPositionX = 0f,
+            lastReadingPositionY = 0f
+        )
+        chapterDao.insertChapter(chapter)
+
+        // Get the chapter ID (auto-generated)
+        val insertedChapters = chapterDao.getChaptersForBook(1).first()
+        val chapterId = insertedChapters[0].chapterId
+
+        // Update reading position
+        chapterDao.updateLastReadingPosition(chapterId, 150f, 200f)
+
+        // Verify the position was updated
+        val updatedChapter = chapterDao.getChapterById(chapterId).first()
+        assertNotNull("Chapter should exist", updatedChapter)
+        assertEquals("X position should be updated", 150f, updatedChapter?.lastReadingPositionX)
+        assertEquals("Y position should be updated", 200f, updatedChapter?.lastReadingPositionY)
+    }
+
+    @Test
+    fun getChapterById_returnsChapter() = runBlocking {
+        // Insert a chapter
+        val chapter = createTestChapter(
+            chapterId = 0,
+            bookId = 1,
+            title = "Test Chapter",
+            order = 1
+        )
+        chapterDao.insertChapter(chapter)
+
+        // Get the chapter ID (auto-generated)
+        val insertedChapters = chapterDao.getChaptersForBook(1).first()
+        val chapterId = insertedChapters[0].chapterId
+
+        // Get chapter by ID
+        val retrievedChapter = chapterDao.getChapterById(chapterId).first()
+
+        // Should return the chapter
+        assertNotNull("Chapter should be found", retrievedChapter)
+        assertEquals("Chapter ID should match", chapterId, retrievedChapter?.chapterId)
+        assertEquals("Title should match", "Test Chapter", retrievedChapter?.title)
+    }
+
+    @Test
+    fun getChapterById_returnsNullWhenNotFound() = runBlocking {
+        // Get chapter with non-existent ID
+        val retrievedChapter = chapterDao.getChapterById(999).first()
+
+        // Should return null
+        assertNull("Should return null for non-existent chapter", retrievedChapter)
+    }
+
+    @Test
+    fun getChapterByIdOnce_returnsChapter() = runBlocking {
+        // Insert a chapter
+        val chapter = createTestChapter(
+            chapterId = 0,
+            bookId = 1,
+            title = "Test Chapter",
+            order = 1
+        )
+        chapterDao.insertChapter(chapter)
+
+        // Get the chapter ID (auto-generated)
+        val insertedChapters = chapterDao.getChaptersForBook(1).first()
+        val chapterId = insertedChapters[0].chapterId
+
+        // Get chapter by ID once
+        val retrievedChapter = chapterDao.getChapterByIdOnce(chapterId)
+
+        // Should return the chapter
+        assertNotNull("Chapter should be found", retrievedChapter)
+        assertEquals("Chapter ID should match", chapterId, retrievedChapter?.chapterId)
+        assertEquals("Title should match", "Test Chapter", retrievedChapter?.title)
+    }
+
+    @Test
+    fun getChapterByIdOnce_returnsNullWhenNotFound() = runBlocking {
+        // Get chapter with non-existent ID
+        val retrievedChapter = chapterDao.getChapterByIdOnce(999)
+
+        // Should return null
+        assertNull("Should return null for non-existent chapter", retrievedChapter)
     }
 }
