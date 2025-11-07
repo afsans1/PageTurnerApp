@@ -3,6 +3,8 @@ package com.example.mobile_dev_project.data
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Before
@@ -36,7 +38,8 @@ class ChapterRepositoryTest {
         title: String = "Test Chapter",
         order: Int = 1,
         url: String = "/path/to/chapter.html",
-        lastReadingPosition: String = "0"
+        lastReadingPositionX: Float = 0f,
+        lastReadingPositionY: Float = 0f
     ): Chapter {
         return Chapter(
             chapterId = chapterId,
@@ -44,7 +47,8 @@ class ChapterRepositoryTest {
             title = title,
             order = order,
             url = url,
-            lastReadingPosition = lastReadingPosition
+            lastReadingPositionX = lastReadingPositionX,
+            lastReadingPositionY = lastReadingPositionY
         )
     }
 
@@ -80,16 +84,16 @@ class ChapterRepositoryTest {
 
     @Test
     fun getChaptersForBook_delegatesToDao() = runBlocking {
-        // Fake DAO returns a list of chapters
+        // Fake DAO returns a Flow of chapters
         val chapters = listOf(
             createTestChapter(chapterId = 1, bookId = 1, title = "Chapter 1", order = 1),
             createTestChapter(chapterId = 2, bookId = 1, title = "Chapter 2", order = 2)
         )
         val bookId = 1
-        coEvery { fakeChapterDao.getChaptersForBook(bookId) } returns chapters
+        coEvery { fakeChapterDao.getChaptersForBook(bookId) } returns flowOf(chapters)
 
-        // Getting chapters through repository
-        val result = chapterRepository.getChaptersForBook(bookId)
+        // Getting chapters through repository (returns Flow)
+        val result = chapterRepository.getChaptersForBook(bookId).first()
 
         // Repository should return the list from DAO
         assertEquals("Should return 2 chapters", 2, result.size)
@@ -100,12 +104,12 @@ class ChapterRepositoryTest {
 
     @Test
     fun getChaptersForBook_returnsEmptyListWhenDaoReturnsEmpty() = runBlocking {
-        // Fake DAO returns empty list
+        // Fake DAO returns empty Flow
         val bookId = 999
-        coEvery { fakeChapterDao.getChaptersForBook(bookId) } returns emptyList()
+        coEvery { fakeChapterDao.getChaptersForBook(bookId) } returns flowOf(emptyList())
 
-        // Getting chapters through repository
-        val result = chapterRepository.getChaptersForBook(bookId)
+        // Getting chapters through repository (returns Flow)
+        val result = chapterRepository.getChaptersForBook(bookId).first()
 
         // Should return empty list
         assertTrue("Should return empty list", result.isEmpty())
@@ -117,10 +121,10 @@ class ChapterRepositoryTest {
         // Specific book ID
         val bookId = 42
         val chapters = listOf(createTestChapter(bookId = bookId))
-        coEvery { fakeChapterDao.getChaptersForBook(any()) } returns chapters
+        coEvery { fakeChapterDao.getChaptersForBook(any()) } returns flowOf(chapters)
 
-        // Getting chapters through repository
-        val result = chapterRepository.getChaptersForBook(bookId)
+        // Getting chapters through repository (returns Flow)
+        val result = chapterRepository.getChaptersForBook(bookId).first()
 
         // DAO should be called with correct book ID
         coVerify { fakeChapterDao.getChaptersForBook(bookId) }
@@ -136,10 +140,10 @@ class ChapterRepositoryTest {
             createTestChapter(chapterId = 3, bookId = 1, title = "Chapter 3", order = 3)
         )
         val bookId = 1
-        coEvery { fakeChapterDao.getChaptersForBook(bookId) } returns chapters
+        coEvery { fakeChapterDao.getChaptersForBook(bookId) } returns flowOf(chapters)
 
-        // Getting chapters through repository
-        val result = chapterRepository.getChaptersForBook(bookId)
+        // Getting chapters through repository (returns Flow)
+        val result = chapterRepository.getChaptersForBook(bookId).first()
 
         // Should return chapters in order
         assertEquals("Should return 3 chapters", 3, result.size)
@@ -155,18 +159,28 @@ class ChapterRepositoryTest {
         val chapter = createTestChapter()
         val bookId = 1
         val chapters = listOf(chapter)
+        val chapterId = 1
 
         // Setup fake DAO responses
         coEvery { fakeChapterDao.insertChapter(any()) } returns Unit
-        coEvery { fakeChapterDao.getChaptersForBook(any()) } returns chapters
+        coEvery { fakeChapterDao.getChaptersForBook(any()) } returns flowOf(chapters)
+        coEvery { fakeChapterDao.getChapterById(any()) } returns flowOf(chapter)
+        coEvery { fakeChapterDao.updateLastReadingPosition(any(), any(), any()) } returns Unit
+        coEvery { fakeChapterDao.getChapterByIdOnce(any()) } returns chapter
 
         // Calling all repository methods
         chapterRepository.insertChapter(chapter)
-        chapterRepository.getChaptersForBook(bookId)
+        chapterRepository.getChaptersForBook(bookId).first()
+        chapterRepository.getChapterById(chapterId).first()
+        chapterRepository.saveChapterScrollPosition(chapterId, 100f, 200f)
+        chapterRepository.getChapterByIdOnce(chapterId)
 
         // All DAO methods should be called
         coVerify { fakeChapterDao.insertChapter(chapter) }
         coVerify { fakeChapterDao.getChaptersForBook(bookId) }
+        coVerify { fakeChapterDao.getChapterById(chapterId) }
+        coVerify { fakeChapterDao.updateLastReadingPosition(chapterId, 100f, 200f) }
+        coVerify { fakeChapterDao.getChapterByIdOnce(chapterId) }
     }
 
     @Test
@@ -177,7 +191,8 @@ class ChapterRepositoryTest {
             title = "Test Chapter",
             order = 5,
             url = "/storage/books/test/chapter5.html",
-            lastReadingPosition = "150"
+            lastReadingPositionX = 150f,
+            lastReadingPositionY = 200f
         )
         coEvery { fakeChapterDao.insertChapter(any()) } returns Unit
 
@@ -192,9 +207,87 @@ class ChapterRepositoryTest {
                             it.title == "Test Chapter" &&
                             it.order == 5 &&
                             it.url == "/storage/books/test/chapter5.html" &&
-                            it.lastReadingPosition == "150"
+                            it.lastReadingPositionX == 150f &&
+                            it.lastReadingPositionY == 200f
                 }
             )
         }
+    }
+
+    @Test
+    fun getChapterById_delegatesToDao() = runBlocking {
+        // A chapter and chapter ID
+        val chapterId = 1
+        val chapter = createTestChapter(chapterId = chapterId, title = "Test Chapter")
+        coEvery { fakeChapterDao.getChapterById(chapterId) } returns flowOf(chapter)
+
+        // Getting chapter by ID through repository
+        val result = chapterRepository.getChapterById(chapterId).first()
+
+        // Should return chapter from DAO
+        assertNotNull("Chapter should be found", result)
+        assertEquals("Chapter ID should match", chapterId, result?.chapterId)
+        assertEquals("Title should match", "Test Chapter", result?.title)
+        coVerify(exactly = 1) { fakeChapterDao.getChapterById(chapterId) }
+    }
+
+    @Test
+    fun getChapterById_returnsNullWhenDaoReturnsNull() = runBlocking {
+        // Non-existent chapter ID
+        val chapterId = 999
+        coEvery { fakeChapterDao.getChapterById(chapterId) } returns flowOf(null)
+
+        // Getting chapter by ID through repository
+        val result = chapterRepository.getChapterById(chapterId).first()
+
+        // Should return null
+        assertNull("Should return null for non-existent chapter", result)
+        coVerify(exactly = 1) { fakeChapterDao.getChapterById(chapterId) }
+    }
+
+    @Test
+    fun saveChapterScrollPosition_delegatesToDao() = runBlocking {
+        // Chapter ID and position
+        val chapterId = 1
+        val x = 150f
+        val y = 200f
+        coEvery { fakeChapterDao.updateLastReadingPosition(chapterId, x, y) } returns Unit
+
+        // Saving scroll position through repository
+        chapterRepository.saveChapterScrollPosition(chapterId, x, y)
+
+        // Should call DAO with correct parameters
+        coVerify(exactly = 1) { fakeChapterDao.updateLastReadingPosition(chapterId, x, y) }
+    }
+
+    @Test
+    fun getChapterByIdOnce_delegatesToDao() = runBlocking {
+        // A chapter and chapter ID
+        val chapterId = 1
+        val chapter = createTestChapter(chapterId = chapterId, title = "Test Chapter")
+        coEvery { fakeChapterDao.getChapterByIdOnce(chapterId) } returns chapter
+
+        // Getting chapter by ID once through repository
+        val result = chapterRepository.getChapterByIdOnce(chapterId)
+
+        // Should return chapter from DAO
+        assertNotNull("Chapter should be found", result)
+        assertEquals("Chapter ID should match", chapterId, result?.chapterId)
+        assertEquals("Title should match", "Test Chapter", result?.title)
+        coVerify(exactly = 1) { fakeChapterDao.getChapterByIdOnce(chapterId) }
+    }
+
+    @Test
+    fun getChapterByIdOnce_returnsNullWhenDaoReturnsNull() = runBlocking {
+        // Non-existent chapter ID
+        val chapterId = 999
+        coEvery { fakeChapterDao.getChapterByIdOnce(chapterId) } returns null
+
+        // Getting chapter by ID once through repository
+        val result = chapterRepository.getChapterByIdOnce(chapterId)
+
+        // Should return null
+        assertNull("Should return null for non-existent chapter", result)
+        coVerify(exactly = 1) { fakeChapterDao.getChapterByIdOnce(chapterId) }
     }
 }
