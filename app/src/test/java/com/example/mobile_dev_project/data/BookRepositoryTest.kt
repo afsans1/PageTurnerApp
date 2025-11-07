@@ -55,6 +55,9 @@ class BookRepositoryTest {
         )
     }
 
+    /**
+     * Test: Repository should delegate insertBook to DAO
+     */
     @Test
     fun insertBook_delegatesToDao() = runBlocking {
         // A book to insert and fake DAO returns an ID
@@ -72,6 +75,9 @@ class BookRepositoryTest {
         coVerify(exactly = 1) { fakeBookDao.insertBook(book) }
     }
 
+    /**
+     * Test: Repository should return ID from DAO when inserting book
+     */
     @Test
     fun insertBook_returnsIdFromDao() = runBlocking {
         // A book and DAO returns a specific ID
@@ -86,6 +92,9 @@ class BookRepositoryTest {
         assertEquals("Should return ID from DAO", expectedId, result)
     }
 
+    /**
+     * Test: Repository should delegate getAllBooks to DAO
+     */
     @Test
     fun getAllBooks_delegatesToDao() = runBlocking {
         val books = listOf(
@@ -103,6 +112,9 @@ class BookRepositoryTest {
         assertEquals("Second book title should match", "Book 2", result[1].title)
     }
 
+    /**
+     * Test: Repository should return empty list when DAO returns empty
+     */
     @Test
     fun getAllBooks_returnsEmptyListWhenDaoReturnsEmpty() = runBlocking {
         every { fakeBookDao.getAllBooks() } returns flowOf(emptyList())
@@ -114,6 +126,9 @@ class BookRepositoryTest {
         assertTrue("Should return empty list", result.isEmpty())
     }
 
+    /**
+     * Test: Repository should delegate getBookById to DAO
+     */
     @Test
     fun getBookById_delegatesToDao() = runBlocking {
         val bookId = 1
@@ -129,6 +144,9 @@ class BookRepositoryTest {
         assertEquals("Book title should match", "1984", result?.title)
     }
 
+    /**
+     * Test: Repository should return null when DAO returns null
+     */
     @Test
     fun getBookById_returnsNullWhenDaoReturnsNull() = runBlocking {
         val bookId = 999
@@ -141,6 +159,9 @@ class BookRepositoryTest {
         assertNull("Should return null for non-existent book", result)
     }
 
+    /**
+     * Test: Repository should delegate updateLastAccessed to DAO
+     */
     @Test
     fun updateLastAccessed_delegatesToDao() = runBlocking {
         val bookId = 1
@@ -154,6 +175,9 @@ class BookRepositoryTest {
         coVerify(exactly = 1) { fakeBookDao.updateLastAccessed(bookId, timestamp) }
     }
 
+    /**
+     * Test: Repository should call DAO with correct parameters for updateLastAccessed
+     */
     @Test
     fun updateLastAccessed_callsDaoWithCorrectParameters() = runBlocking {
         val bookId = 42
