@@ -12,12 +12,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.data.Book
 import com.example.mobile_dev_project.data.BookViewModel
+import com.example.mobile_dev_project.data.Chapter
 import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -35,6 +37,15 @@ class TableOfContentsScreenKtTest {
 
     // Test data
     private val sampleBooks = emptyList<Book>()
+    private val sampleChapters = listOf(
+        Chapter(chapterId = 1, bookId = 1, title = "Chapter 1", order = 1, url = "/test/chapter1.html"),
+        Chapter(chapterId = 2, bookId = 1, title = "Chapter 2", order = 2, url = "/test/chapter2.html"),
+        Chapter(chapterId = 3, bookId = 1, title = "Chapter 3", order = 3, url = "/test/chapter3.html"),
+        Chapter(chapterId = 4, bookId = 1, title = "Chapter 4", order = 4, url = "/test/chapter4.html"),
+        Chapter(chapterId = 5, bookId = 1, title = "Chapter 5", order = 5, url = "/test/chapter5.html"),
+        Chapter(chapterId = 6, bookId = 1, title = "Chapter 6", order = 6, url = "/test/chapter6.html"),
+        Chapter(chapterId = 7, bookId = 1, title = "Chapter 7", order = 7, url = "/test/chapter7.html")
+    )
 
     @Before
     fun setup() {
@@ -52,6 +63,9 @@ class TableOfContentsScreenKtTest {
         val booksFlow = MutableStateFlow(sampleBooks).asStateFlow()
         every { mockViewModel.allBooks } returns booksFlow
         
+        // Mock getChaptersForBook to return test chapters
+        every { mockViewModel.getChaptersForBook(1) } returns flowOf(sampleChapters)
+        
         return mockViewModel
     }
 
@@ -61,7 +75,11 @@ class TableOfContentsScreenKtTest {
     private fun setTableOfContentsScreen() {
         composeTestRule.setContent {
             MobileDevProjectTheme {
-                TableOfContentsScreen(onNavigate = {})
+                TableOfContentsScreen(
+                    bookId = 1,
+                    viewModel = mockBookViewModel,
+                    onNavigate = {}
+                )
             }
         }
     }
@@ -106,7 +124,11 @@ class TableOfContentsScreenKtTest {
                 val navController = rememberNavController()
                 NavHost(navController, startDestination = "table_of_contents") {
                     composable("table_of_contents") {
-                        TableOfContentsScreen(onNavigate = { route -> navController.navigate(route) })
+                        TableOfContentsScreen(
+                            bookId = 1,
+                            viewModel = mockBookViewModel,
+                            onNavigate = { route -> navController.navigate(route) }
+                        )
                     }
                     composable("search") {
                         SearchScreen(onNavigate = {})
@@ -138,7 +160,11 @@ class TableOfContentsScreenKtTest {
                 val navController = rememberNavController()
                 NavHost(navController, startDestination = "table_of_contents") {
                     composable("table_of_contents") {
-                        TableOfContentsScreen(onNavigate = { route -> navController.navigate(route) })
+                        TableOfContentsScreen(
+                            bookId = 1,
+                            viewModel = mockBookViewModel,
+                            onNavigate = { route -> navController.navigate(route) }
+                        )
                     }
                     composable("home") {
                         HomeScreen(
