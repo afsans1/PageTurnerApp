@@ -35,7 +35,8 @@ class HomeScreenKtTest {
     private val HOME = "home"
     private val SEARCH = "search"
     private val DOWNLOAD = "download_book"
-    private val READING = "reading/{bookId}"
+    private val READING = "reading/{chapterId}"
+    private val TABLE_OF_CONTENTS = "table_of_contents/{bookId}"
 
     @get:Rule
     val composeTestRule = createComposeRule()
@@ -175,13 +176,10 @@ class HomeScreenKtTest {
     }
 
     /**
-     * Test: Clicking a book should navigate to ReadingScreen
+     * Test: Clicking a book should navigate to TableOfContentsScreen
      */
     @Test
-    fun homeScreen_clickingBook_navigatesToReadingScreen() {
-        // Mock the book lookup - return the test book when getBookById is called
-        every { mockBookViewModel.getBookById(1) } returns flowOf(sampleBooks.first())
-
+    fun homeScreen_clickingBook_navigatesToTableOfContentsScreen() {
         composeTestRule.setContent {
             val navController = rememberNavController()
 
@@ -197,26 +195,13 @@ class HomeScreenKtTest {
                         widthSizeClass = WindowWidthSizeClass.Compact
                     )
                 }
-                composable(READING) { backStackEntry ->
-                    val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
-                    if (chapterId != null) {
-                        // Mock chapter and repository for ReadingScreen
-                        val mockChapter = Chapter(
-                            chapterId = chapterId,
-                            bookId = 1,
-                            title = "Chapter 1",
-                            order = 1,
-                            url = "/test/chapter1.html"
-                        )
-                        val mockChapterRepository = mockk<ChapterRepository>(relaxed = true)
-                        val chapterFile = java.io.File("/test/chapter1.html")
-                        ReadingScreen(
-                            chapterFile = chapterFile,
-                            chapter = mockChapter,
-                            chapterRepository = mockChapterRepository,
-                            onNavigate = { navController.navigate(it) }
-                        )
-                    }
+                composable(TABLE_OF_CONTENTS) { backStackEntry ->
+                    val bookId = backStackEntry.arguments?.getString("bookId")?.toIntOrNull() ?: 1
+                    TableOfContentsScreen(
+                        bookId = bookId,
+                        viewModel = mockBookViewModel,
+                        onNavigate = { navController.navigate(it) }
+                    )
                 }
             }
         }
@@ -225,8 +210,8 @@ class HomeScreenKtTest {
         composeTestRule.onNodeWithText("Moby Dick")
             .performClick()
 
-        // ReadingScreen should be displayed
-        composeTestRule.onNodeWithTag("ReadingScreen")
+        // TableOfContentsScreen should be displayed (indicated by home icon or chapter rows)
+        composeTestRule.onNodeWithContentDescription("home icon")
             .assertExists()
             .assertIsDisplayed()
     }
