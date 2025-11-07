@@ -89,10 +89,9 @@ class TableOfContentsScreenKtTest {
      */
     @Test
     fun tableOfContentsScreen_chapterRows_areDisplayed() {
-        // Given: TableOfContentsScreen is set up
         setTableOfContentsScreen()
 
-        // Then: All chapter rows should be displayed
+        // All chapter rows should be displayed
         val chapters: List<String> = listOf("Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7")
         chapters.forEachIndexed { index, chapter ->
             // Found the useUnmergedTree by the error kotlin gave me and used the example here:
@@ -105,7 +104,7 @@ class TableOfContentsScreenKtTest {
                 .assertExists()
                 .assertTextEquals(chapter)
 
-            // And: Go to button should be visible and clickable
+            // Go to button should be visible and clickable
             val goToButton = composeTestRule.onNodeWithTag("goToButton$index", useUnmergedTree = true)
             goToButton.assertExists()
             goToButton.assertIsDisplayed()
@@ -118,7 +117,6 @@ class TableOfContentsScreenKtTest {
      */
     @Test
     fun tableOfContentsScreen_exitButton_navigatesToSearchScreen() {
-        // Given: TableOfContentsScreen is set up with navigation
         composeTestRule.setContent {
             MobileDevProjectTheme {
                 val navController = rememberNavController()
@@ -137,13 +135,13 @@ class TableOfContentsScreenKtTest {
             }
         }
 
-        // When: User clicks the exit button
+        // User clicks the exit button
         composeTestRule.onNodeWithTag("exitButton")
             .assertExists()
             .assertIsDisplayed()
             .performClick()
 
-        // Then: SearchScreen should be displayed (indicated by SearchFooter)
+        // SearchScreen should be displayed (indicated by SearchFooter)
         composeTestRule.onNodeWithTag("SearchFooter")
             .assertExists()
             .assertIsDisplayed()
@@ -154,7 +152,7 @@ class TableOfContentsScreenKtTest {
      */
     @Test
     fun tableOfContentsScreen_homeButton_navigatesToHomeScreen() {
-        // Given: TableOfContentsScreen is set up with navigation
+        // TableOfContentsScreen is set up with navigation
         composeTestRule.setContent {
             MobileDevProjectTheme {
                 val navController = rememberNavController()
@@ -178,13 +176,13 @@ class TableOfContentsScreenKtTest {
             }
         }
 
-        // When: User clicks the home button
+        // User clicks the home button
         composeTestRule.onNodeWithTag("homeButton")
             .assertExists()
             .assertIsDisplayed()
             .performClick()
 
-        // Then: HomeScreen should be displayed (indicated by app title)
+        // HomeScreen should be displayed (indicated by app title)
         composeTestRule.onNodeWithText("Page Turner App")
             .assertExists()
             .assertIsDisplayed()

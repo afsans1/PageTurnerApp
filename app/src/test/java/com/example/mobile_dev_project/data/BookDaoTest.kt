@@ -67,6 +67,9 @@ class BookDaoTest {
         )
     }
 
+    /**
+    *  Test: Inserting a book should return its id
+    */
     @Test
     fun insertBook_returnsGeneratedId() = runBlocking {
         val book = createTestBook(id = 0) // id = 0 for auto-generate
@@ -78,6 +81,9 @@ class BookDaoTest {
         assertTrue("Inserted ID should be greater than 0", insertedId > 0)
     }
 
+    /**
+     * Test: Inserted book should be in the database
+     */
     @Test
     fun insertBook_storesBookInDatabase() = runBlocking {
         val book = createTestBook(
@@ -95,6 +101,9 @@ class BookDaoTest {
         assertEquals("Author should match", "F. Scott Fitzgerald", retrievedBook?.author)
     }
 
+    /**
+     * Test: GetAllBooks should return all books
+     */
     @Test
     fun getAllBooks_returnsAllBooks() = runBlocking {
         val book1 = createTestBook(title = "Book 1", author = "Author 1")
@@ -115,6 +124,9 @@ class BookDaoTest {
         assertTrue("Should contain Book 3", allBooks.any { it.title == "Book 3" })
     }
 
+    /**
+     * Test: GetAllBooks should return an empty list when theres no books
+     */
     @Test
     fun getAllBooks_returnsEmptyListWhenNoBooks() = runBlocking {
         val allBooks = bookDao.getAllBooks().first()
@@ -122,6 +134,9 @@ class BookDaoTest {
         assertTrue("Should return empty list", allBooks.isEmpty())
     }
 
+    /**
+     * Test: GetBookById should return correct book
+     */
     @Test
     fun getBookById_returnsCorrectBook() = runBlocking {
         val book = createTestBook(
@@ -142,6 +157,9 @@ class BookDaoTest {
         assertEquals("URL should match", "https://example.com/1984.zip", retrievedBook?.url)
     }
 
+    /**
+     * Test: GetBookById should return nothing if the book doesn't exist
+     */
     @Test
     fun getBookById_returnsNullForNonExistentBook() = runBlocking {
         val retrievedBook = bookDao.getBookById(999).first()
@@ -150,6 +168,9 @@ class BookDaoTest {
         assertNull("Should return null for non-existent book", retrievedBook)
     }
 
+    /**
+     * Test: Update book should update the existing book
+     */
     @Test
     fun updateBook_updatesExistingBook() = runBlocking {
         val originalBook = createTestBook(
@@ -178,6 +199,9 @@ class BookDaoTest {
         assertEquals("Author should be updated", "Updated Author", retrievedBook?.author)
     }
 
+    /**
+     * Test: UpdateLastAccessed should update the timestamp
+     */
     @Test
     fun updateLastAccessed_updatesTimestamp() = runBlocking {
         val book = createTestBook(
@@ -196,6 +220,9 @@ class BookDaoTest {
         assertEquals("lastAccessed should be updated", newTimestamp, retrievedBook?.lastAccessed)
     }
 
+    /**
+     * Test: Inserting multiple books should function normally
+     */
     @Test
     fun insertMultipleBooks_assignsUniqueIds() = runBlocking {
         val book1 = createTestBook(title = "Book 1")
