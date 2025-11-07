@@ -11,7 +11,14 @@ import androidx.compose.ui.test.performClick
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.mobile_dev_project.data.Book
+import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -23,6 +30,17 @@ class SearchScreenKtTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    // Mock ViewModel
+    private lateinit var mockBookViewModel: BookViewModel
+
+    @Before
+    fun setup() {
+        // Create mock BookViewModel
+        mockBookViewModel = mockk<BookViewModel>(relaxed = true)
+        val booksFlow = MutableStateFlow<List<Book>>(emptyList()).asStateFlow()
+        every { mockBookViewModel.allBooks } returns booksFlow
+    }
 
     /**
      * Sets up the SearchScreen composable for testing
@@ -99,7 +117,7 @@ class SearchScreenKtTest {
         fullscreenIcon.assertIsDisplayed()
 
         // Hamburger menu icon should be visible
-        val hamburgerMenuIcon = composeTestRule.onNodeWithContentDescription("hamburger meun icon")
+        val hamburgerMenuIcon = composeTestRule.onNodeWithContentDescription("hamburger menu icon")
         hamburgerMenuIcon.assertExists()
         hamburgerMenuIcon.assertIsDisplayed()
     }
@@ -116,15 +134,20 @@ class SearchScreenKtTest {
                     composable("search") {
                         SearchScreen(onNavigate = { route -> navController.navigate(route) })
                     }
-                    composable("table_of_contents") {
-                        TableOfContentsScreen(onNavigate = {})
+                    composable("table_of_contents/{bookId}") { backStackEntry ->
+                        val bookId = backStackEntry.arguments?.getString("bookId")?.toIntOrNull() ?: 1
+                        TableOfContentsScreen(
+                            bookId = bookId,
+                            viewModel = mockBookViewModel,
+                            onNavigate = {}
+                        )
                     }
                 }
             }
         }
 
         // User clicks the hamburger menu icon
-        composeTestRule.onNodeWithContentDescription("hamburger meun icon")
+        composeTestRule.onNodeWithContentDescription("hamburger menu icon")
             .assertExists()
             .assertIsDisplayed()
             .performClick()
