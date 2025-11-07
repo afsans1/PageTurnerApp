@@ -52,6 +52,9 @@ class ChapterRepositoryTest {
         )
     }
 
+    /**
+     * Test: Repository should delegate insertChapter to DAO
+     */
     @Test
     fun insertChapter_delegatesToDao() = runBlocking {
         // A chapter to insert
@@ -65,6 +68,9 @@ class ChapterRepositoryTest {
         coVerify(exactly = 1) { fakeChapterDao.insertChapter(chapter) }
     }
 
+    /**
+     * Test: Repository should call DAO with correct chapter when inserting
+     */
     @Test
     fun insertChapter_callsDaoWithCorrectChapter() = runBlocking {
         // A chapter with specific data
@@ -82,6 +88,9 @@ class ChapterRepositoryTest {
         coVerify { fakeChapterDao.insertChapter(chapter) }
     }
 
+    /**
+     * Test: Repository should delegate getChaptersForBook to DAO
+     */
     @Test
     fun getChaptersForBook_delegatesToDao() = runBlocking {
         // Fake DAO returns a Flow of chapters
@@ -102,6 +111,9 @@ class ChapterRepositoryTest {
         coVerify(exactly = 1) { fakeChapterDao.getChaptersForBook(bookId) }
     }
 
+    /**
+     * Test: Repository should return empty list when DAO returns empty
+     */
     @Test
     fun getChaptersForBook_returnsEmptyListWhenDaoReturnsEmpty() = runBlocking {
         // Fake DAO returns empty Flow
@@ -116,6 +128,9 @@ class ChapterRepositoryTest {
         coVerify { fakeChapterDao.getChaptersForBook(bookId) }
     }
 
+    /**
+     * Test: Repository should call DAO with correct book ID
+     */
     @Test
     fun getChaptersForBook_callsDaoWithCorrectBookId() = runBlocking {
         // Specific book ID
@@ -131,6 +146,9 @@ class ChapterRepositoryTest {
         assertEquals("Should return chapters for correct book", bookId, result[0].bookId)
     }
 
+    /**
+     * Test: Repository should return chapters in correct order
+     */
     @Test
     fun getChaptersForBook_returnsChaptersInCorrectOrder() = runBlocking {
         // Fake DAO returns chapters (should be ordered by DAO)
@@ -152,7 +170,9 @@ class ChapterRepositoryTest {
         assertEquals("Third chapter order should be 3", 3, result[2].order)
     }
 
-    // For 100% coverage
+    /**
+     * Test: Repository methods should use correct DAO methods
+     */
     @Test
     fun repository_methods_useCorrectDaoMethods() = runBlocking {
         // Various test data
@@ -183,6 +203,9 @@ class ChapterRepositoryTest {
         coVerify { fakeChapterDao.getChapterByIdOnce(chapterId) }
     }
 
+    /**
+     * Test: Repository should preserve all chapter fields when inserting
+     */
     @Test
     fun insertChapter_preservesAllChapterFields() = runBlocking {
         // A chapter with all fields specified
@@ -214,6 +237,9 @@ class ChapterRepositoryTest {
         }
     }
 
+    /**
+     * Test: Repository should delegate getChapterById to DAO
+     */
     @Test
     fun getChapterById_delegatesToDao() = runBlocking {
         // A chapter and chapter ID
@@ -231,6 +257,9 @@ class ChapterRepositoryTest {
         coVerify(exactly = 1) { fakeChapterDao.getChapterById(chapterId) }
     }
 
+    /**
+     * Test: Repository should return null when DAO returns null
+     */
     @Test
     fun getChapterById_returnsNullWhenDaoReturnsNull() = runBlocking {
         // Non-existent chapter ID
@@ -245,6 +274,9 @@ class ChapterRepositoryTest {
         coVerify(exactly = 1) { fakeChapterDao.getChapterById(chapterId) }
     }
 
+    /**
+     * Test: Repository should delegate saveChapterScrollPosition to DAO
+     */
     @Test
     fun saveChapterScrollPosition_delegatesToDao() = runBlocking {
         // Chapter ID and position
@@ -260,6 +292,9 @@ class ChapterRepositoryTest {
         coVerify(exactly = 1) { fakeChapterDao.updateLastReadingPosition(chapterId, x, y) }
     }
 
+    /**
+     * Test: Repository should delegate getChapterByIdOnce to DAO
+     */
     @Test
     fun getChapterByIdOnce_delegatesToDao() = runBlocking {
         // A chapter and chapter ID
@@ -277,6 +312,9 @@ class ChapterRepositoryTest {
         coVerify(exactly = 1) { fakeChapterDao.getChapterByIdOnce(chapterId) }
     }
 
+    /**
+     * Test: Repository should return null when DAO returns null for getChapterByIdOnce
+     */
     @Test
     fun getChapterByIdOnce_returnsNullWhenDaoReturnsNull() = runBlocking {
         // Non-existent chapter ID
