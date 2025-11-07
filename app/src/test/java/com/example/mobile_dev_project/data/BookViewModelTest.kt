@@ -116,6 +116,9 @@ class BookViewModelTest {
         )
     }
 
+    /**
+     * Test: ViewModel should initialize allBooks from repository
+     */
     @Test
     fun allBooks_initializesFromRepository() = runTest(testDispatcher) {
         // Fake repository returns books
@@ -136,6 +139,9 @@ class BookViewModelTest {
         assertEquals("Second book title should match", "Book 2", result[1].title)
     }
 
+    /**
+     * Test: ViewModel should update allBooks when repository Flow emits
+     */
     @Test
     fun allBooks_updatesWhenRepositoryFlowEmits() = runTest(testDispatcher) {
         // Fake repository with MutableStateFlow
@@ -159,6 +165,9 @@ class BookViewModelTest {
         assertEquals("Book title should match", "New Book", viewModel.allBooks.value[0].title)
     }
 
+    /**
+     * Test: ViewModel should delegate addBook to repository
+     */
     @Test
     fun addBook_delegatesToRepository() = runTest(testDispatcher) {
         // A book to add
@@ -174,6 +183,9 @@ class BookViewModelTest {
         coVerify(exactly = 1) { fakeBookRepository.insertBook(book) }
     }
 
+    /**
+     * Test: ViewModel should return ID from repository when adding book
+     */
     @Test
     fun addBook_returnsIdFromRepository() = runTest(testDispatcher) {
         // A book and repository returns specific ID
@@ -188,6 +200,9 @@ class BookViewModelTest {
         assertEquals("Should return ID from repository", expectedId, result)
     }
 
+    /**
+     * Test: ViewModel should delegate addChapters to chapter repository
+     */
     @Test
     fun addChapters_delegatesToChapterRepository() = runTest(testDispatcher) {
         // Chapters to add
@@ -206,6 +221,9 @@ class BookViewModelTest {
         coVerify(exactly = 1) { fakeChapterRepository.insertChapter(chapters[1]) }
     }
 
+    /**
+     * Test: ViewModel should insert all chapters when adding multiple chapters
+     */
     @Test
     fun addChapters_insertsAllChapters() = runTest(testDispatcher) {
         // Multiple chapters
@@ -224,6 +242,9 @@ class BookViewModelTest {
         coVerify(exactly = 3) { fakeChapterRepository.insertChapter(any()) }
     }
 
+    /**
+     * Test: ViewModel should handle empty list when adding chapters
+     */
     @Test
     fun addChapters_handlesEmptyList() = runTest(testDispatcher) {
         // Empty list of chapters
@@ -238,6 +259,9 @@ class BookViewModelTest {
         coVerify(exactly = 0) { fakeChapterRepository.insertChapter(any()) }
     }
 
+    /**
+     * Test: ViewModel should delegate updateLastAccessed to repository
+     */
     @Test
     fun updateLastAccessed_delegatesToRepository() = runTest(testDispatcher) {
         // A book ID
@@ -254,6 +278,9 @@ class BookViewModelTest {
         }
     }
 
+    /**
+     * Test: ViewModel should set current timestamp when updating last accessed
+     */
     @Test
     fun updateLastAccessed_setsCurrentTimestamp() = runTest(testDispatcher) {
         // A book ID
@@ -273,6 +300,9 @@ class BookViewModelTest {
         }
     }
 
+    /**
+     * Test: ViewModel should update book URL when changed
+     */
     @Test
     fun changeBookUrl_updatesBookUrl() = runTest(testDispatcher) {
         // Initial URL should be empty
@@ -286,6 +316,9 @@ class BookViewModelTest {
         assertEquals("URL should be updated", newUrl, bookViewModel.bookUrl)
     }
 
+    /**
+     * Test: ViewModel should update book URL multiple times correctly
+     */
     @Test
     fun changeBookUrl_updatesMultipleTimes() = runTest(testDispatcher) {
         // Changing URL multiple times
@@ -299,6 +332,9 @@ class BookViewModelTest {
         assertEquals("Third URL should match", "url3", bookViewModel.bookUrl)
     }
 
+    /**
+     * Test: ViewModel should delegate getBookById to repository
+     */
     @Test
     fun getBookById_delegatesToRepository() = runTest(testDispatcher) {
         // A book ID and repository returns a book
@@ -315,6 +351,9 @@ class BookViewModelTest {
         assertEquals("Book title should match", "1984", result?.title)
     }
 
+    /**
+     * Test: ViewModel should return null when repository returns null
+     */
     @Test
     fun getBookById_returnsNullWhenRepositoryReturnsNull() = runTest(testDispatcher) {
         // A non-existent book ID
@@ -328,6 +367,9 @@ class BookViewModelTest {
         assertNull("Should return null for non-existent book", result)
     }
 
+    /**
+     * Test: ViewModel should return Flow from repository when getting book by ID
+     */
     @Test
     fun getBookById_returnsFlowFromRepository() = runTest(testDispatcher) {
         // A book ID
