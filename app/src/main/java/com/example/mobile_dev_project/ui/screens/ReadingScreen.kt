@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.mobile_dev_project.R
@@ -55,7 +56,7 @@ fun ReadingScreen(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = "No chapters found. Exit back to Home.", fontSize = 20.sp)
+            Text(text = stringResource(R.string.no_chapters_found), fontSize = 20.sp)
             Icon(
                 painter = painterResource(R.drawable.outline_x_circle_24),
                 contentDescription = "exit icon",
@@ -202,7 +203,7 @@ fun ReadingScreenHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        Text(text = "Chapter $chapterNumber", fontSize = 30.sp)
+        Text(text = stringResource(R.string.chapter_title, chapterNumber), fontSize = 30.sp)
         Spacer(Modifier.width(dimensionResource(id = R.dimen.padding_10)))
         Icon(
             painter = painterResource(R.drawable.outline_x_circle_24),
