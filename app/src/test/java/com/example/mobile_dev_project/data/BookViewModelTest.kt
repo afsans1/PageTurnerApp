@@ -1,9 +1,12 @@
 package com.example.mobile_dev_project.data
 
+import android.util.Log
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -42,6 +45,12 @@ class BookViewModelTest {
         // Set up test dispatcher for Main
         Dispatchers.setMain(testDispatcher)
         
+        // Mock Android Log static methods
+        mockkStatic(Log::class)
+        every { Log.d(any(), any()) } returns 0
+        every { Log.i(any(), any()) } returns 0
+        every { Log.e(any(), any()) } returns 0
+        
         // Create fake repositories
         fakeBookRepository = mockk<BookRepository>(relaxed = true)
         fakeChapterRepository = mockk<ChapterRepository>(relaxed = true)
@@ -52,6 +61,9 @@ class BookViewModelTest {
     fun teardown() {
         // Reset Main dispatcher after tests
         Dispatchers.resetMain()
+        
+        // Unmock static Log
+        unmockkStatic(Log::class)
     }
 
     /**
@@ -65,7 +77,8 @@ class BookViewModelTest {
         coverUrl: String = "/path/to/cover.jpg",
         localDirectoryPath: String = "/path/to/book",
         dateCreated: String = "2024-01-01",
-        lastAccessed: String = "2024-01-01"
+        lastAccessed: String = "2024-01-01",
+        lastChapterViewedId: Int? = null
     ): Book {
         return Book(
             id = id,
@@ -75,7 +88,8 @@ class BookViewModelTest {
             coverUrl = coverUrl,
             localDirectoryPath = localDirectoryPath,
             dateCreated = dateCreated,
-            lastAccessed = lastAccessed
+            lastAccessed = lastAccessed,
+            lastChapterViewedId = lastChapterViewedId
         )
     }
 
@@ -88,7 +102,8 @@ class BookViewModelTest {
         title: String = "Test Chapter",
         order: Int = 1,
         url: String = "/path/to/chapter.html",
-        lastReadingPosition: String = "0"
+        lastReadingPositionX: Float = 0f,
+        lastReadingPositionY: Float = 0f
     ): Chapter {
         return Chapter(
             chapterId = chapterId,
@@ -96,7 +111,8 @@ class BookViewModelTest {
             title = title,
             order = order,
             url = url,
-            lastReadingPosition = lastReadingPosition
+            lastReadingPositionX = lastReadingPositionX,
+            lastReadingPositionY = lastReadingPositionY
         )
     }
 
