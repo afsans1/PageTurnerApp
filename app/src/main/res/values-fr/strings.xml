@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Mobile-Dev-Project</string>
+    <string name="logo_desc">Logo pour l\'application Page Turner</string>
+    <string name="title">Application Page Turner</string>
+    <string name="add_book">Ajouter un livre</string>
+    <string name="download_text">Entrer l\'URL d\'un livre au format HTML :</string>
+    <string name="output_log">Activité de téléchargement</string>
+    <string name="downloading">Téléchargement en cours…</string>
+    <string name="download_book">Télécharger un livre</string>
+    <string name="date_created">Date Créé: %1$s</string>
+    <string name="last_accessed">Dernier accès: %1$s</string>
+    <string name="no_chapters_found">Aucun chapitre trouver. Retour à l\'accueil.</string>
+    <string name="chapter_title">Chapitre %1$s</string>
+    <string-array name="books">
+        <item>https://www.gutenberg.org/cache/epub/49211/pg49211-h.zip</item>
+        <item>https://www.gutenberg.org/cache/epub/1260/pg1260-h.zip</item>
+        <item>https://www.gutenberg.org/cache/epub/64317/pg64317-h.zip</item>
+    </string-array>
+    <string-array name="book_titles">
+        <item>Botany</item>
+        <item>JaneEyre:AnAutobiography</item>
+        <item>TheGreatGatsby:TheScienceOfPlantLife</item>
+    </string-array>
+</resources>

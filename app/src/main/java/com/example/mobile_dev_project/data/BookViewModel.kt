@@ -1,37 +1,79 @@
 package com.example.mobile_dev_project.data
 
-import androidx.compose.runtime.mutableStateOf
+import android.util.Log
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.example.mobile_dev_project.R
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
 
 /** A basic view model to store books
  * It has no parameters for simplicity, but some may be added later. **/
-class BookViewModel : ViewModel() {
-    var books = mutableListOf<Book>()
-    var bookUrl by mutableStateOf("")
+@HiltViewModel
+class BookViewModel @Inject constructor(
+    private val repository: BookRepository,
+    private val chapterRepository: ChapterRepository
+    ) : ViewModel() {
+        private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
+        val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
+        //added to use them in reading screen
+        val bookRepositoryPublic: BookRepository
+            get() = repository
 
-    fun addBook(newBook: Book){
-        books.add(newBook)
+        val chapterRepositoryPublic: ChapterRepository
+            get() = chapterRepository
+
+    init {
+        viewModelScope.launch {
+            repository.allBooks.collect { allBooks ->
+                _allBooks.value = allBooks
+            }
+        }
     }
 
+    suspend fun addBook(newBook: Book): Long {
+        return repository.insertBook(newBook)
+    }
+
+    fun addChapters(chapters: List<Chapter>) {
+        viewModelScope.launch {
+            chapters.forEach { chapter ->
+                Log.d("InsertChapters", "Inserting chapter '${chapter.title}' for bookId: ${chapter.bookId}")
+                chapterRepository.insertChapter(chapter)
+            }
+        }
+    }
+
+    fun updateLastAccessed(bookId: Int) {
+        viewModelScope.launch {
+            val currentTime = java.util.Date().toString()
+            repository.updateLastAccessed(bookId, currentTime)
+        }
+    }
+
+    var bookUrl by mutableStateOf("")
     fun changeBookUrl(newUrl: String){
         bookUrl = newUrl
     }
 
-    init {
-        books.addAll(
-            listOf(
-                Book(1, "Moby Dick", R.drawable.bookplaceholder, "<html>...</html>"),
-                Book(2, "Frankenstein", R.drawable.bookplaceholder, "<html>...</html>"),
-                Book(3, "Dracula", R.drawable.bookplaceholder, "<html>...</html>"),
-                Book(4, "Pride and Prejudice", R.drawable.bookplaceholder, "<html>...</html>"),
-                Book(5, "Sherlock Holmes", R.drawable.bookplaceholder, "<html>...</html>"),
-                Book(6, "War and Peace", R.drawable.bookplaceholder, "<html>...</html>"),
-                Book(7, "The Odyssey", R.drawable.bookplaceholder, "<html>...</html>"),
-                Book(8, "Jane Eyre", R.drawable.bookplaceholder, "<html>...</html>")
-            )
-        )
+    fun getBookById(id: Int): Flow<Book?> {
+        return repository.getBookById(id)
     }
+
+    fun getChaptersForBook(bookId: Int): Flow<List<Chapter>> {
+        return chapterRepository.getChaptersForBook(bookId)
+    }
+
+    fun getChapterById(id: Int): Flow<Chapter?> {
+        return chapterRepository.getChapterById(id)
+    }
+
 }
