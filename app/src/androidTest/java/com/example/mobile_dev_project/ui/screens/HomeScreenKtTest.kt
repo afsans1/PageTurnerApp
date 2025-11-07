@@ -20,6 +20,8 @@ import org.junit.Rule
 import org.junit.Test
 import kotlinx.coroutines.flow.flowOf
 import androidx.compose.runtime.collectAsState
+import com.example.mobile_dev_project.data.ChapterRepository
+import com.example.mobile_dev_project.data.*
 
 /**
  * UI tests for HomeScreen following Android codelabs best practices:
@@ -182,7 +184,6 @@ class HomeScreenKtTest {
 
         composeTestRule.setContent {
             val navController = rememberNavController()
-            val context = androidx.compose.ui.platform.LocalContext.current
 
             NavHost(
                 navController = navController,
@@ -197,18 +198,24 @@ class HomeScreenKtTest {
                     )
                 }
                 composable(READING) { backStackEntry ->
-                    val bookId = backStackEntry.arguments?.getString("bookId")?.toIntOrNull()
-                    if (bookId != null) {
-                        val bookState = mockBookViewModel.getBookById(bookId).collectAsState(initial = null)
-                        val book = bookState.value
-                        if (book != null) {
-                            val safeTitle = book.title.replace(" ", "")
-                            val bookDir = java.io.File(
-                                context.getExternalFilesDir("Download"),
-                                "DownloadedFiles/$safeTitle"
-                            )
-                            ReadingScreen(bookDir = bookDir, onNavigate = { navController.navigate(it) })
-                        }
+                    val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
+                    if (chapterId != null) {
+                        // Mock chapter and repository for ReadingScreen
+                        val mockChapter = Chapter(
+                            chapterId = chapterId,
+                            bookId = 1,
+                            title = "Chapter 1",
+                            order = 1,
+                            url = "/test/chapter1.html"
+                        )
+                        val mockChapterRepository = mockk<ChapterRepository>(relaxed = true)
+                        val chapterFile = java.io.File("/test/chapter1.html")
+                        ReadingScreen(
+                            chapterFile = chapterFile,
+                            chapter = mockChapter,
+                            chapterRepository = mockChapterRepository,
+                            onNavigate = { navController.navigate(it) }
+                        )
                     }
                 }
             }
