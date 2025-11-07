@@ -65,6 +65,9 @@ class ChapterDaoTest {
         )
     }
 
+    /**
+     * Test: Inserting a chapter should store it in the database
+     */
     @Test
     fun insertChapter_storesChapterInDatabase() = runBlocking {
         // Inserting a chapter
@@ -84,6 +87,9 @@ class ChapterDaoTest {
         assertEquals("Order should match", 1, chapters[0].order)
     }
 
+    /**
+     * Test: getChaptersForBook should return chapters for specific book
+     */
     @Test
     fun getChaptersForBook_returnsChaptersForSpecificBook() = runBlocking {
         // Inserting chapters for different books
@@ -105,6 +111,9 @@ class ChapterDaoTest {
         assertFalse("Should not contain Book 2 chapters", book1Chapters.any { it.title == "Book 2 Chapter 1" })
     }
 
+    /**
+     * Test: getChaptersForBook should return empty list when no chapters exist
+     */
     @Test
     fun getChaptersForBook_returnsEmptyListWhenNoChapters() = runBlocking {
         // Getting chapters for a book with no chapters
@@ -114,6 +123,9 @@ class ChapterDaoTest {
         assertTrue("Should return empty list", chapters.isEmpty())
     }
 
+    /**
+     * Test: getChaptersForBook should return chapters in order
+     */
     @Test
     fun getChaptersForBook_returnsChaptersInOrder() = runBlocking {
         // Inserting chapters in non-sequential order
@@ -138,6 +150,9 @@ class ChapterDaoTest {
         assertEquals("Third chapter order should be 3", 3, chapters[2].order)
     }
 
+    /**
+     * Test: Inserting multiple chapters should assign unique IDs
+     */
     @Test
     fun insertMultipleChapters_assignsUniqueIds() = runBlocking {
         // Inserting multiple chapters
@@ -162,6 +177,9 @@ class ChapterDaoTest {
             chapters[0].chapterId, chapters[2].chapterId)
     }
 
+    /**
+     * Test: getChaptersForBook should separate chapters by book ID
+     */
     @Test
     fun getChaptersForBook_separatesChaptersByBookId() = runBlocking {
         // Inserting chapters for multiple books
@@ -195,6 +213,9 @@ class ChapterDaoTest {
             book3Chapters.all { it.bookId == 3 })
     }
 
+    /**
+     * Test: Inserting a chapter should store all chapter fields
+     */
     @Test
     fun insertChapter_storesAllChapterFields() = runBlocking {
         // Inserting a chapter with all fields specified
@@ -222,6 +243,9 @@ class ChapterDaoTest {
         assertEquals("Last reading position Y should match", 200f, retrievedChapter.lastReadingPositionY)
     }
 
+    /**
+     * Test: getChaptersForBook should maintain order with multiple books
+     */
     @Test
     fun getChaptersForBook_maintainsOrderWithMultipleBooks() = runBlocking {
         // Inserting chapters for multiple books in mixed order
@@ -247,6 +271,9 @@ class ChapterDaoTest {
         assertEquals("Third chapter should be Ch 3", "Book 1 - Ch 3", book1Chapters[2].title)
     }
 
+    /**
+     * Test: updateLastReadingPosition should update reading position
+     */
     @Test
     fun updateLastReadingPosition_updatesPosition() = runBlocking {
         // Insert a chapter
@@ -273,6 +300,9 @@ class ChapterDaoTest {
         assertEquals("Y position should be updated", 200f, updatedChapter?.lastReadingPositionY)
     }
 
+    /**
+     * Test: getChapterById should return chapter when found
+     */
     @Test
     fun getChapterById_returnsChapter() = runBlocking {
         // Insert a chapter
@@ -297,6 +327,9 @@ class ChapterDaoTest {
         assertEquals("Title should match", "Test Chapter", retrievedChapter?.title)
     }
 
+    /**
+     * Test: getChapterById should return null when chapter not found
+     */
     @Test
     fun getChapterById_returnsNullWhenNotFound() = runBlocking {
         // Get chapter with non-existent ID
@@ -306,6 +339,9 @@ class ChapterDaoTest {
         assertNull("Should return null for non-existent chapter", retrievedChapter)
     }
 
+    /**
+     * Test: getChapterByIdOnce should return chapter when found
+     */
     @Test
     fun getChapterByIdOnce_returnsChapter() = runBlocking {
         // Insert a chapter
@@ -330,6 +366,9 @@ class ChapterDaoTest {
         assertEquals("Title should match", "Test Chapter", retrievedChapter?.title)
     }
 
+    /**
+     * Test: getChapterByIdOnce should return null when chapter not found
+     */
     @Test
     fun getChapterByIdOnce_returnsNullWhenNotFound() = runBlocking {
         // Get chapter with non-existent ID
