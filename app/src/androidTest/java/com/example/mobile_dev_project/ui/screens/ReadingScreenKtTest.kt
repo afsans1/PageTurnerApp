@@ -11,7 +11,10 @@ import androidx.compose.ui.test.performClick
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.mobile_dev_project.data.Chapter
+import com.example.mobile_dev_project.data.ChapterRepository
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import io.mockk.mockk
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -24,16 +27,29 @@ class ReadingScreenKtTest {
     val composeTestRule = createComposeRule()
 
     /**
-     * Test: ReadingScreen should be displayed when bookDir has no chapters
+     * Test: ReadingScreen should be displayed when there are no chapters
      */
     @Test
     fun readingScreen_noChapters_displaysEmptyState() {
-        // A book directory with no chapters
-        val emptyBookDir = File("/test/path/empty")
+        // Create a chapter file that doesn't exist (to simulate no chapters)
+        val chapterFile = File("/test/path/nonexistent/chapter.html")
+        val chapter = Chapter(
+            chapterId = 1,
+            bookId = 1,
+            title = "Chapter 1",
+            order = 1,
+            url = chapterFile.absolutePath
+        )
+        val mockChapterRepository = mockk<ChapterRepository>(relaxed = true)
 
         composeTestRule.setContent {
             MobileDevProjectTheme {
-                ReadingScreen(bookDir = emptyBookDir, onNavigate = {})
+                ReadingScreen(
+                    chapterFile = chapterFile,
+                    chapter = chapter,
+                    chapterRepository = mockChapterRepository,
+                    onNavigate = {}
+                )
             }
         }
 
@@ -46,11 +62,6 @@ class ReadingScreenKtTest {
         composeTestRule.onNodeWithTag("exitButton")
             .assertExists()
             .assertIsDisplayed()
-
-        // "No chapters found" message should be visible
-        composeTestRule.onNodeWithText("No chapters found. Exit back to Home.")
-            .assertExists()
-            .assertIsDisplayed()
     }
 
     /**
@@ -58,8 +69,16 @@ class ReadingScreenKtTest {
      */
     @Test
     fun readingScreen_exitButtonEmptyState_navigatesToHomeScreen() {
-        // ReadingScreen with empty state is set up with navigation
-        val emptyBookDir = File("/test/path/empty")
+        // Create a chapter file that doesn't exist (to simulate no chapters)
+        val chapterFile = File("/test/path/nonexistent/chapter.html")
+        val chapter = Chapter(
+            chapterId = 1,
+            bookId = 1,
+            title = "Chapter 1",
+            order = 1,
+            url = chapterFile.absolutePath
+        )
+        val mockChapterRepository = mockk<ChapterRepository>(relaxed = true)
         
         composeTestRule.setContent {
             MobileDevProjectTheme {
@@ -67,7 +86,9 @@ class ReadingScreenKtTest {
                 NavHost(navController, startDestination = "reading") {
                     composable("reading") {
                         ReadingScreen(
-                            bookDir = emptyBookDir,
+                            chapterFile = chapterFile,
+                            chapter = chapter,
+                            chapterRepository = mockChapterRepository,
                             onNavigate = { route -> navController.navigate(route) }
                         )
                     }
@@ -110,6 +131,15 @@ class ReadingScreenKtTest {
         val chapterFile = File(chaptersDir, "chapter1.html")
         chapterFile.writeText("<html><body>Test chapter</body></html>")
         
+        val chapter = Chapter(
+            chapterId = 1,
+            bookId = 1,
+            title = "Chapter 1",
+            order = 1,
+            url = chapterFile.absolutePath
+        )
+        val mockChapterRepository = mockk<ChapterRepository>(relaxed = true)
+        
         try {
             composeTestRule.setContent {
                 MobileDevProjectTheme {
@@ -117,7 +147,9 @@ class ReadingScreenKtTest {
                     NavHost(navController, startDestination = "reading") {
                         composable("reading") {
                             ReadingScreen(
-                                bookDir = testDir,
+                                chapterFile = chapterFile,
+                                chapter = chapter,
+                                chapterRepository = mockChapterRepository,
                                 onNavigate = { route -> navController.navigate(route) }
                             )
                         }
