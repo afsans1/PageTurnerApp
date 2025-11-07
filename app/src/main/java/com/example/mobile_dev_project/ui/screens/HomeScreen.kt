@@ -128,11 +128,13 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .heightIn(
                         min = dimensionResource(id = R.dimen.height_header_min),
-                        max = dimensionResource(id = R.dimen.height_header_max))
+                        max = dimensionResource(id = R.dimen.height_header_max)
+                    )
                     .background(primaryLight)
                     .padding(
                         top = dimensionResource(id = R.dimen.padding_24),
-                        bottom = dimensionResource(id = R.dimen.padding_16)),
+                        bottom = dimensionResource(id = R.dimen.padding_16)
+                    ),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -258,9 +260,9 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                 Log.d("BookRow", "Navigating to bookId: ${book.id}")
                 Text(
                     text = if (book.lastAccessed == book.dateCreated) {
-                        "Date Created: ${book.dateCreated}"
+                        stringResource(R.string.date_created, book.dateCreated)
                     } else {
-                        "Last Accessed: ${book.lastAccessed}"
+                        stringResource(R.string.last_accessed, book.lastAccessed)
                     },
                     style = MaterialTheme.typography.bodyLarge
                 )
