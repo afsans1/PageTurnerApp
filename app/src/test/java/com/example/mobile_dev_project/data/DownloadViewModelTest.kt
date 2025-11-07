@@ -90,6 +90,9 @@ class DownloadViewModelTest {
         )
     }
 
+    /**
+     * Test: Download status should initialize to Idle
+     */
     @Test
     fun downloadStatus_initializesToIdle() = runTest(testDispatcher) {
         // Initial status should be Idle
@@ -97,6 +100,9 @@ class DownloadViewModelTest {
         assertTrue("Initial status should be Idle", status is DownloadStatus.Idle)
     }
 
+    /**
+     * Test: Directory contents should initialize to empty list
+     */
     @Test
     fun directoryContents_initializesToEmptyList() = runTest(testDispatcher) {
         // Initial directory contents should be empty
@@ -104,6 +110,9 @@ class DownloadViewModelTest {
         assertTrue("Initial directory contents should be empty", contents.isEmpty())
     }
 
+    /**
+     * Test: Downloaded book should initialize to null
+     */
     @Test
     fun downloadedBook_initializesToNull() = runTest(testDispatcher) {
         // Initial downloaded book should be null
@@ -111,6 +120,9 @@ class DownloadViewModelTest {
         assertNull("Initial downloaded book should be null", book)
     }
 
+    /**
+     * Test: Downloaded chapters should initialize to empty list
+     */
     @Test
     fun downloadedChapters_initializesToEmptyList() = runTest(testDispatcher) {
         // Initial downloaded chapters should be empty
@@ -118,6 +130,9 @@ class DownloadViewModelTest {
         assertTrue("Initial downloaded chapters should be empty", chapters.isEmpty())
     }
 
+    /**
+     * Test: setStatus should update download status
+     */
     @Test
     fun setStatus_updatesDownloadStatus() = runTest(testDispatcher) {
         // Setting status to Downloading
@@ -128,6 +143,9 @@ class DownloadViewModelTest {
         assertEquals("Status should be updated", status, downloadViewModel.downloadStatus.value)
     }
 
+    /**
+     * Test: setStatus should update to different statuses correctly
+     */
     @Test
     fun setStatus_updatesToDifferentStatuses() = runTest(testDispatcher) {
         // Setting multiple statuses
@@ -141,6 +159,9 @@ class DownloadViewModelTest {
         assertEquals("Should be Success", DownloadStatus.Success("Success!"), downloadViewModel.downloadStatus.value)
     }
 
+    /**
+     * Test: confirmDeletion should delete directory contents
+     */
     @Test
     fun confirmDeletion_deletesDirectoryContents() = runTest(testDispatcher) {
         // Setup fake repository
@@ -157,6 +178,9 @@ class DownloadViewModelTest {
         verify(exactly = 1) { fakeFileRepository.listDirectoryContents(directoryName) }
     }
 
+    /**
+     * Test: confirmDeletion should update directory contents after deletion
+     */
     @Test
     fun confirmDeletion_updatesDirectoryContents() = runTest(testDispatcher) {
         // Setup fake repository
@@ -173,6 +197,9 @@ class DownloadViewModelTest {
         assertEquals("Directory contents should be updated", updatedContents, downloadViewModel.directoryContents.value)
     }
 
+    /**
+     * Test: download should set error when file already exists
+     */
     @Test
     fun download_setsErrorWhenFileAlreadyExists() = runTest(testDispatcher) {
         // Setup: File already exists

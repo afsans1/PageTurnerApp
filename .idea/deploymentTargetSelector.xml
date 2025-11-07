@@ -8,9 +8,6 @@
       <SelectionState runConfigName="SearchScreenKtTest">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
-      <SelectionState runConfigName="searchScreen_headerWithIcons_isDisplayed()">
-        <option name="selectionMode" value="DROPDOWN" />
-      </SelectionState>
       <SelectionState runConfigName="searchScreen_hamburgerMenuIcon_navigatesToTableOfContents()">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
