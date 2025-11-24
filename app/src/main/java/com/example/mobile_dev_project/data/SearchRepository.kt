@@ -21,7 +21,7 @@ class SearchRepository {
             endIndex = matchIndex + 140
 
             // get snippet and add to search results
-            val snippet = text.substring(startIndex, endIndex)
+            val snippet = text.substring(minOf(startIndex, text.length), minOf(endIndex, text.length))
 
             searchResults.add(SearchResult(snippet, matchIndex))
         }
