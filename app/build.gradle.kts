@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.kapt)
     id("dagger.hilt.android.plugin")
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -21,6 +22,12 @@ android {
         versionName = "1.0"
         testInstrumentationRunner = "com.example.mobile_dev_project.HiltTestRunner"
     }
+
+    ksp {
+        arg("room.schemaLocation", "$projectDir/schemas")
+        arg("room.expandProjection", "true")
+    }
+
 
     buildTypes {
         release {
@@ -41,6 +48,17 @@ android {
     buildFeatures {
         compose = true
     }
+    
+    packaging {
+        resources {
+            // Exclude duplicate license files from JUnit Jupiter dependencies
+            excludes += "/META-INF/LICENSE.md"
+            excludes += "/META-INF/LICENSE.txt"
+            excludes += "/META-INF/LICENSE-notice.md"
+            excludes += "/META-INF/NOTICE.md"
+            excludes += "/META-INF/NOTICE.txt"
+        }
+    }
 }
 
 dependencies {
@@ -60,11 +78,32 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.hilt.android)
+
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    implementation("androidx.compose.foundation:foundation-layout-android:1.9.4")
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.junit.jupiter)
+    annotationProcessor("androidx.room:room-compiler:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+
+    implementation("com.google.dagger:dagger-android-support:2.42")
+    implementation("com.google.dagger:hilt-android:2.42")
+//    ksp("com.google.dagger:hilt-compiler:2.57.1")
+
     testImplementation(libs.junit.jupiter)
     kapt(libs.hilt.android.compiler)
     kapt(libs.androidx.hilt.compiler)
     implementation(libs.androidx.runner)
     testImplementation(libs.junit)
+
+    testImplementation("androidx.room:room-testing:2.6.1")
+    testImplementation("org.robolectric:robolectric:4.11.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+    testImplementation("androidx.test:core:1.5.0")
+    testImplementation("io.mockk:mockk:1.13.10")
+    
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
@@ -75,4 +114,12 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
     androidTestImplementation("com.google.dagger:hilt-android-testing:2.52")
     kaptAndroidTest("com.google.dagger:hilt-android-compiler:2.52")
+    
+    androidTestImplementation("io.mockk:mockk-android:1.13.10")
+    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+    
+    implementation(libs.okhttp.v4110)
+    implementation("org.jsoup:jsoup:1.21.2")
+    implementation("androidx.compose.foundation:foundation:1.5.0")
+    implementation("io.coil-kt:coil-compose:2.5.0")
 }
