@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -15,7 +14,6 @@ import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.screens.*
 import androidx.compose.ui.platform.LocalContext
 import java.io.File
-import com.example.mobile_dev_project.data.Book
 import com.example.mobile_dev_project.data.SearchViewModel
 
 @Composable
@@ -72,8 +70,23 @@ fun AppNavHost(
         }
 
 
-        composable(AppScreen.Search.route) {
-            SearchScreen(1, onNavigate = { navController.navigate(it) }, searchViewModel)
+        composable("search/{chapterId}") { backStackEntry ->
+
+            val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
+                ?: return@composable
+
+            val chapterState = bookViewModel.getChapterById(chapterId).collectAsState(initial = null)
+            val chapter = chapterState.value
+
+            if (chapter != null){
+                SearchScreen(
+                    chapterId = chapterId,
+                    chapter = chapter,
+                    onNavigate = { navController.navigate(it) },
+                    searchViewModel = searchViewModel
+                )
+            }
+
         }
 
         composable("table_of_contents/{bookId}") { backStackEntry ->

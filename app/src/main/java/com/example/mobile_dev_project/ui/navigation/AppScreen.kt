@@ -6,7 +6,9 @@ sealed class AppScreen(val route: String) {
     object Reading : AppScreen("reading/{chapterId}") {
         fun createRoute(chapterId: Int) = "reading/$chapterId"
     }
-    object Search : AppScreen("search")
+    object Search : AppScreen("search/{chapterId}") {
+        fun createRoute(chapterId: Int) = "search/$chapterId"
+    }
     object TableOfContents : AppScreen("table_of_contents/{bookId}") {
         fun createRoute(bookId: Int) = "table_of_contents/$bookId"
     }
