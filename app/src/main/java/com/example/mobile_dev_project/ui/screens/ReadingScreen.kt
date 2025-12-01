@@ -1,6 +1,7 @@
 package com.example.mobile_dev_project.ui.screens
 
 import android.util.Log
+import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -26,6 +27,7 @@ import com.example.mobile_dev_project.data.Chapter
 import com.example.mobile_dev_project.data.ChapterRepository
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.primaryLight
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -44,6 +46,11 @@ fun ReadingScreen(
     val pagerState = rememberPagerState(pageCount = { chapterFileList.size }, initialPage = initialPage)
     val coroutineScope = rememberCoroutineScope()
     val currentPage by remember { derivedStateOf { pagerState.currentPage } }
+    
+    // Get all chapters for the book from repository
+    val allChaptersForBook = remember(chapter.bookId) {
+        chapterRepository.getChaptersForBook(chapter.bookId)
+    }.collectAsState(initial = emptyList())
 
     if (chapters.isEmpty()) {
         Row(
@@ -92,7 +99,9 @@ fun ReadingScreen(
                 userScrollEnabled = true
             ) { page ->
                 val currentChapterFile = chapters[page]
-                val currentChapter = findChapterByFile(currentChapterFile, listOf(chapter)) ?: chapter
+                // Use all chapters from repository if available, otherwise fall back to single chapter
+                val chaptersList = allChaptersForBook.value.ifEmpty { listOf(chapter) }
+                val currentChapter = findChapterByFile(currentChapterFile, chaptersList) ?: chapter
                 val htmlContent = currentChapterFile.readText()
                 val baseUrl = "file://${currentChapterFile.parentFile?.absolutePath}/"
                 val chapterId = currentChapter.chapterId
@@ -108,27 +117,56 @@ fun ReadingScreen(
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 super.onPageFinished(view, url)
                                 coroutineScope.launch {
-                                    val saved = chapterRepository.getChapterByIdOnce(chapterId)
-                                    val x = saved?.lastReadingPositionX ?: 0f
-                                    val y = saved?.lastReadingPositionY ?: 0f
-
-                                    view?.post {
-                                        view.evaluateJavascript(
-                                            """
-                                            (function() {
-                                                const targetY = ${y.toInt()};
-                                                const targetX = ${x.toInt()};
-                                                const tryScroll = () => {
-                                                    if (document.readyState === "complete" && document.body.scrollHeight > targetY) {
-                                                        window.scrollTo(targetX, targetY);
-                                                    } else {
-                                                        setTimeout(tryScroll, 100);
-                                                    }
-                                                };
-                                                tryScroll();
-                                            })();
-                                            """.trimIndent(), null
-                                        )
+                                    try {
+                                        val saved = chapterRepository.getChapterByIdOnce(chapterId)
+                                        val x = saved?.lastReadingPositionX ?: 0f
+                                        val y = saved?.lastReadingPositionY ?: 0f
+                                        
+                                        // Always try to restore if we have a saved chapter (even if position is 0,0)
+                                        if (saved != null) {
+                                            // Small delay to ensure content is rendered
+                                            delay(200)
+                                            view?.post {
+                                                // Try native scroll first
+                                                view.scrollTo(x.toInt(), y.toInt())
+                                                
+                                                // Also use JavaScript as backup
+                                                view.evaluateJavascript(
+                                                    """
+                                                    (function() {
+                                                        const targetY = ${y.toInt()};
+                                                        const targetX = ${x.toInt()};
+                                                        let attempts = 0;
+                                                        const maxAttempts = 50;
+                                                        
+                                                        const tryScroll = () => {
+                                                            attempts++;
+                                                            const body = document.body;
+                                                            const html = document.documentElement;
+                                                            const height = Math.max(
+                                                                body.scrollHeight, body.offsetHeight,
+                                                                html.clientHeight, html.scrollHeight, html.offsetHeight
+                                                            );
+                                                            
+                                                            if (height > 0 && (document.readyState === "complete" || attempts > 10)) {
+                                                                window.scrollTo(targetX, targetY);
+                                                                // Verify scroll position was set
+                                                                const currentY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
+                                                                if (Math.abs(currentY - targetY) > 10 && attempts < maxAttempts) {
+                                                                    setTimeout(tryScroll, 100);
+                                                                }
+                                                            } else if (attempts < maxAttempts) {
+                                                                setTimeout(tryScroll, 100);
+                                                            }
+                                                        };
+                                                        tryScroll();
+                                                    })();
+                                                    """.trimIndent(), null
+                                                )
+                                            }
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e("ReadingScreen", "Error restoring scroll position for chapter $chapterId", e)
                                     }
                                 }
                             }
@@ -139,30 +177,44 @@ fun ReadingScreen(
                 }
 
                 DisposableEffect(chapterId) {
-                    webView.setOnScrollChangeListener { _, scrollX, scrollY, _, _ ->
+                    var scrollListener: ((View, Int, Int, Int, Int) -> Unit)? = null
+                    
+                    scrollListener = { _, scrollX, scrollY, _, _ ->
                         val lastTime = lastScrollUpdateTime.getOrPut(chapterId) { 0L }
                         val now = System.currentTimeMillis()
-                        if (now - lastTime > 300) {
+                        // Throttle saves to every 500ms to avoid excessive database writes
+                        if (now - lastTime > 500) {
                             lastScrollUpdateTime[chapterId] = now
                             coroutineScope.launch {
-                                chapterRepository.saveChapterScrollPosition(
-                                    chapterId,
-                                    scrollX.toFloat(),
-                                    scrollY.toFloat()
-                                )
-                                Log.d("ReadingScreen", "Saved scroll for chapter $chapterId: $scrollX, $scrollY")
+                                try {
+                                    chapterRepository.saveChapterScrollPosition(
+                                        chapterId,
+                                        scrollX.toFloat(),
+                                        scrollY.toFloat()
+                                    )
+                                } catch (e: Exception) {
+                                    Log.e("ReadingScreen", "Error saving scroll position for chapter $chapterId", e)
+                                }
                             }
                         }
                     }
+                    
+                    webView.setOnScrollChangeListener(scrollListener)
 
                     onDispose {
+                        // Save final position when leaving the chapter
                         coroutineScope.launch {
-                            chapterRepository.saveChapterScrollPosition(
-                                chapterId,
-                                webView.scrollX.toFloat(),
-                                webView.scrollY.toFloat()
-                            )
-                            Log.d("ReadingScreen", "Final save for chapter $chapterId: ${webView.scrollX}, ${webView.scrollY}")
+                            try {
+                                val finalX = webView.scrollX.toFloat()
+                                val finalY = webView.scrollY.toFloat()
+                                chapterRepository.saveChapterScrollPosition(
+                                    chapterId,
+                                    finalX,
+                                    finalY
+                                )
+                            } catch (e: Exception) {
+                                Log.e("ReadingScreen", "Error saving final scroll position for chapter $chapterId", e)
+                            }
                         }
                         webView.setOnScrollChangeListener(null)
                     }
@@ -258,5 +310,20 @@ fun getChaptersForBook(bookDir: File): List<File> {
 }
 
 fun findChapterByFile(file: File, chapters: List<Chapter>): Chapter? {
-    return chapters.firstOrNull { it.url == file.absolutePath }
+    // Try exact match first
+    val exactMatch = chapters.firstOrNull { it.url == file.absolutePath }
+    if (exactMatch != null) {
+        return exactMatch
+    }
+    
+    // Try matching by filename if exact path doesn't match
+    val fileName = file.name
+    val fileNameMatch = chapters.firstOrNull { 
+        it.url.endsWith(fileName) || File(it.url).name == fileName
+    }
+    if (fileNameMatch != null) {
+        return fileNameMatch
+    }
+    
+    return null
 }
