@@ -1,8 +1,8 @@
 package com.example.mobile_dev_project.data
 
-class SearchRepository {
+import javax.inject.Inject
 
-
+class SearchRepository @Inject constructor() {
 
     fun search(query: String, text: String): List<SearchResult> {
         val searchResults = mutableListOf<SearchResult>()

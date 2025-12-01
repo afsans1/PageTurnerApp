@@ -172,10 +172,10 @@ fun SearchScreenHeader(
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun SearchScreenPreview() {
-    MobileDevProjectTheme {
-        SearchScreen(onNavigate = {})
-    }
-}
+//@Preview(showBackground = true, showSystemUi = true)
+//@Composable
+//fun SearchScreenPreview() {
+//    MobileDevProjectTheme {
+//        SearchScreen(onNavigate = {}, null)
+//    }
+//}

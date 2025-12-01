@@ -16,6 +16,7 @@ import com.example.mobile_dev_project.ui.screens.*
 import androidx.compose.ui.platform.LocalContext
 import java.io.File
 import com.example.mobile_dev_project.data.Book
+import com.example.mobile_dev_project.data.SearchViewModel
 
 @Composable
 fun AppNavHost(
@@ -26,6 +27,7 @@ fun AppNavHost(
     val context = LocalContext.current
 
     val bookViewModel : BookViewModel = hiltViewModel()
+    val searchViewModel : SearchViewModel = hiltViewModel()
 
 
     NavHost(
@@ -71,7 +73,7 @@ fun AppNavHost(
 
 
         composable(AppScreen.Search.route) {
-            SearchScreen(onNavigate = { navController.navigate(it) })
+            SearchScreen(onNavigate = { navController.navigate(it) }, searchViewModel)
         }
 
         composable("table_of_contents/{bookId}") { backStackEntry ->
