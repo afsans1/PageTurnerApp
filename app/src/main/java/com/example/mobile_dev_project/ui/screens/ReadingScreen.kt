@@ -95,7 +95,8 @@ fun ReadingScreen(
                 ReadingScreenHeader(
                     bookName = it.name,
                     chapterNumber = currentPage + 1,
-                    onNavigate = onNavigate
+                    onNavigate = onNavigate,
+                    chapter= chapter
                 )
             }
 
@@ -271,6 +272,7 @@ fun ReadingScreen(
 @Composable
 fun ReadingScreenHeader(
     bookName: String,
+    chapter: Chapter,
     chapterNumber: Int,
     onNavigate: (String) -> Unit
 ) {
@@ -299,10 +301,8 @@ fun ReadingScreenHeader(
             contentDescription = "magnifying glass search icon", modifier = Modifier
                 .size(dimensionResource(id = R.dimen.padding_40))
                 .clickable {
-                    onNavigate(AppScreen.Search.route)
+                    onNavigate(AppScreen.Search.createRoute(chapterId = chapter.chapterId))
                 })
-
-
     }
 }
 

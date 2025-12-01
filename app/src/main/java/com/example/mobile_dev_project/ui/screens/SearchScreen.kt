@@ -1,21 +1,20 @@
 package com.example.mobile_dev_project.ui.screens
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,22 +33,18 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.R
-import com.example.mobile_dev_project.data.Book
+import com.example.mobile_dev_project.data.Chapter
 import com.example.mobile_dev_project.data.SearchViewModel
 import com.example.mobile_dev_project.ui.navigation.AppScreen
-import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import java.io.File
 
 
 @Composable
-fun SearchScreen(chapterId: Int, onNavigate: (String) -> Unit, searchViewModel: SearchViewModel) {
+fun SearchScreen(chapterId: Int, chapter: Chapter, onNavigate: (String) -> Unit, searchViewModel: SearchViewModel) {
     val coroutineScope = rememberCoroutineScope()
     var searchInput by rememberSaveable { mutableStateOf("") }
     val searchResults by searchViewModel.searchResults.collectAsState()
@@ -70,19 +65,21 @@ fun SearchScreen(chapterId: Int, onNavigate: (String) -> Unit, searchViewModel: 
         ) {
         SearchScreenHeader(
             modifier = Modifier,
-            bookId = 1, //hard coded to test
             onNavigate = onNavigate
         )
 
         // Text field to update the searched book
+        // This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 42
         CustomTextField(
             title = "Search Book",
             textState = searchInput,
-            onTextChange = {
-                if (searchInput.isNotEmpty()){
+
+            onTextChange = { newText ->
+                searchInput = newText
+                if (searchInput.isNotEmpty()) {
                     searchViewModel.searchChapters(
-                        query=searchInput,
-                        bookFile= File("")
+                        query = searchInput,
+                        bookFile = File(chapter.url)
                     )
                 }
             }
@@ -90,16 +87,19 @@ fun SearchScreen(chapterId: Int, onNavigate: (String) -> Unit, searchViewModel: 
         )
 
         // Column to display all results from SearchViewModel
-        Column {
+        val scrollState = rememberScrollState()
+
+        Column (
+            modifier = Modifier.fillMaxHeight(0.4f).verticalScroll(scrollState)
+        ) {
             searchResults.forEach {
-                Row {
+                Row (
+                    modifier = Modifier.fillMaxWidth(0.8f).fillMaxHeight(0.15f).padding(5.dp)
+                ) {
                     Text(it.snippet)
                 }
             }
         }
-
-
-
 
         Row(modifier = Modifier
             .fillMaxWidth()
@@ -128,11 +128,8 @@ fun CustomTextField (title: String, textState: String, onTextChange: (String) ->
 @Composable
 fun SearchScreenHeader(
     modifier: Modifier,
-    bookId: Int,
     onNavigate: (String) -> Unit
 ) {
-
-    var searchText by remember { mutableStateOf("") }
 
     Row(modifier = Modifier
         .fillMaxWidth()
@@ -142,12 +139,6 @@ fun SearchScreenHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center){
 
-    //This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 42
-    CustomTextField(
-        //change the title to be in resources
-        title = "search", textState = "",
-        onTextChange = { searchText = it },
-    )
     Icon(
         painter = painterResource(R.drawable.outline_fullscreen_24),
         contentDescription = "fullscreen icon",
