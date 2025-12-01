@@ -20,9 +20,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,13 +39,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.Book
+import com.example.mobile_dev_project.data.SearchViewModel
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import com.example.mobile_dev_project.ui.theme.primaryLight
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import java.io.File
 
 
 @Composable
-fun SearchScreen(onNavigate: (String) -> Unit) {
+fun SearchScreen(onNavigate: (String) -> Unit, searchViewModel: SearchViewModel) {
+    val coroutineScope = rememberCoroutineScope()
+    var searchInput by rememberSaveable { mutableStateOf("") }
+    val searchResults by searchViewModel.searchResults.collectAsState()
+
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -62,31 +73,33 @@ fun SearchScreen(onNavigate: (String) -> Unit) {
             bookId = 1, //hard coded to test
             onNavigate = onNavigate
         )
-        Row(
-            modifier = Modifier.
-            horizontalScroll(rememberScrollState()).
-            verticalScroll(rememberScrollState()).
-            testTag("SearchMainContent"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center ){
-            Text(
-                text = "Lorem ipsum dolor sit amet. \nSed autem fugiat et repudiandae quia est \nlaudantium atque cum tempore tenetur At \nnatus voluptatem. \nCum magni amet ut itaque quia qui voluptatem quisquam \na asperiores aliquid qui eveniet fugit. \n",
-                style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_30))
-                    .testTag("ExampleText1"),
-                fontSize = 20.sp,
-                textAlign = TextAlign.Left
-            )
 
-            Text(
-                text =  "Et deserunt debitis eum dolor \nnon maxime iusto aut optio nisi est \nvoluptates similique. Sed porro doloremque \nsit nihil voluptate est quos fugit \nqui porro distinctio eum deleniti quae.",
-                style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_30))
-                    .testTag("ExampleText2"),
-                fontSize = 20.sp,
-                textAlign = TextAlign.Left
-            )
+        // Text field to update the searched book
+        CustomTextField(
+            title = "Search Book",
+            textState = searchInput,
+            onTextChange = {
+                if (searchInput.isNotEmpty()){
+                    searchViewModel.searchChapters(
+                        query=searchInput,
+                        bookFile= File("")
+                    )
+                }
+            }
+
+        )
+
+        // Column to display all results from SearchViewModel
+        Column {
+            searchResults.forEach {
+                Row {
+                    Text(it.snippet)
+                }
+            }
         }
+
+
+
 
         Row(modifier = Modifier
             .fillMaxWidth()
@@ -122,10 +135,10 @@ fun SearchScreenHeader(
     var searchText by remember { mutableStateOf("") }
 
     Row(modifier = Modifier
-    .fillMaxWidth()
-    .height(dimensionResource(id = R.dimen.padding_100))
-    .background(primaryLight)
-    .testTag("SearchHeaderRow"),
+        .fillMaxWidth()
+        .height(dimensionResource(id = R.dimen.padding_100))
+        .background(primaryLight)
+        .testTag("SearchHeaderRow"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center){
     Icon(
@@ -143,7 +156,7 @@ fun SearchScreenHeader(
         contentDescription = "fullscreen icon",
         modifier = Modifier
             .size(dimensionResource(id = R.dimen.padding_40))
-            .clickable{onNavigate(AppScreen.Reading.route)}
+            .clickable { onNavigate(AppScreen.Reading.route) }
     )
         Icon(
             painter = painterResource(R.drawable.outline_menu_24),
