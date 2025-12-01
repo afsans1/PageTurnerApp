@@ -286,13 +286,23 @@ fun ReadingScreenHeader(
         Text(text = stringResource(R.string.chapter_title, chapterNumber), fontSize = 30.sp)
         Spacer(Modifier.width(dimensionResource(id = R.dimen.padding_10)))
         Icon(
-            painter = painterResource(R.drawable.outline_x_circle_24),
-            contentDescription = "exit icon",
+            painter = painterResource(R.drawable.outline_menu_24),
+            contentDescription = "hamburger menu icon",
             modifier = Modifier
                 .size(dimensionResource(id = R.dimen.padding_40))
-                .clickable { onNavigate(AppScreen.Search.route) }
-                .testTag("exitButton")
+                .clickable {
+                    onNavigate(AppScreen.TableOfContents.createRoute(1))
+                }
         )
+        Icon(
+            painter = painterResource(R.drawable.baseline_search_24),
+            contentDescription = "magnifying glass search icon", modifier = Modifier
+                .size(dimensionResource(id = R.dimen.padding_40))
+                .clickable {
+                    onNavigate(AppScreen.Search.route)
+                })
+
+
     }
 }
 

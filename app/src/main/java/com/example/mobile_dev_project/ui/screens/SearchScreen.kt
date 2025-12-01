@@ -49,7 +49,7 @@ import java.io.File
 
 
 @Composable
-fun SearchScreen(onNavigate: (String) -> Unit, searchViewModel: SearchViewModel) {
+fun SearchScreen(chapterId: Int, onNavigate: (String) -> Unit, searchViewModel: SearchViewModel) {
     val coroutineScope = rememberCoroutineScope()
     var searchInput by rememberSaveable { mutableStateOf("") }
     val searchResults by searchViewModel.searchResults.collectAsState()
@@ -141,10 +141,7 @@ fun SearchScreenHeader(
         .testTag("SearchHeaderRow"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center){
-    Icon(
-        painter = painterResource(R.drawable.baseline_search_24),
-        contentDescription = "magnifying glass search icon", modifier = Modifier.size(dimensionResource(id = R.dimen.padding_40))
-    )
+
     //This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 42
     CustomTextField(
         //change the title to be in resources
@@ -156,19 +153,8 @@ fun SearchScreenHeader(
         contentDescription = "fullscreen icon",
         modifier = Modifier
             .size(dimensionResource(id = R.dimen.padding_40))
-            .clickable { onNavigate(AppScreen.Reading.route) }
+            .clickable { onNavigate(AppScreen.Reading.createRoute(1)) }
     )
-        Icon(
-            painter = painterResource(R.drawable.outline_menu_24),
-            contentDescription = "hamburger menu icon",
-            modifier = Modifier
-                .size(dimensionResource(id = R.dimen.padding_40))
-                .clickable {
-                    onNavigate(AppScreen.TableOfContents.createRoute(bookId))
-                    Log.d("TableOfContents", "Received bookId: $bookId")
-                }
-        )
-
     }
 }
 

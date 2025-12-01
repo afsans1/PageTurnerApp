@@ -73,7 +73,7 @@ fun AppNavHost(
 
 
         composable(AppScreen.Search.route) {
-            SearchScreen(onNavigate = { navController.navigate(it) }, searchViewModel)
+            SearchScreen(1, onNavigate = { navController.navigate(it) }, searchViewModel)
         }
 
         composable("table_of_contents/{bookId}") { backStackEntry ->
