@@ -1,6 +1,7 @@
 package com.example.mobile_dev_project.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -28,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -37,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.Chapter
+import com.example.mobile_dev_project.data.SearchResult
 import com.example.mobile_dev_project.data.SearchViewModel
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.primaryLight
@@ -48,7 +52,7 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, onNavigate: (String) -> Unit,
     val coroutineScope = rememberCoroutineScope()
     var searchInput by rememberSaveable { mutableStateOf("") }
     val searchResults by searchViewModel.searchResults.collectAsState()
-
+    var searched by rememberSaveable { mutableStateOf(false) }
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -69,32 +73,56 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, onNavigate: (String) -> Unit,
         )
 
         // Text field to update the searched book
-        // This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 42
-        CustomTextField(
-            title = "Search Book",
-            textState = searchInput,
+        Row (horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            // This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 42
+            CustomTextField(
+                title = "Search Book",
+                textState = searchInput,
 
-            onTextChange = { newText ->
-                searchInput = newText
-                if (searchInput.isNotEmpty()) {
-                    searchViewModel.searchChapters(
-                        query = searchInput,
-                        bookFile = File(chapter.url)
-                    )
+                onTextChange = { newText ->
+                    searchInput = newText
+                    searchViewModel.clearSearchResults()
                 }
-            }
 
-        )
+            )
+            Icon(
+                painter = painterResource(R.drawable.baseline_search_24),
+                contentDescription = "search icon",
+                modifier = Modifier
+                    .size(dimensionResource(id = R.dimen.padding_40))
+                    .clickable {
+                        if (searchInput.isNotEmpty()) {
+                            searched = true
+                            searchViewModel.searchChapters(
+                                query = searchInput,
+                                bookFile = File(chapter.url)
+                            )
+                        }
+                    }
+                    .padding(5.dp)
+            )
+        }
+
 
         // Column to display all results from SearchViewModel
         val scrollState = rememberScrollState()
 
         Column (
-            modifier = Modifier.fillMaxHeight(0.4f).verticalScroll(scrollState)
+            modifier = Modifier
+                .fillMaxHeight(0.5f)
+                .verticalScroll(scrollState)
         ) {
-            searchResults.forEach {
+        if (searchResults.isEmpty() && searchInput.isEmpty()) {
+            Text("Enter a search term to view results")
+        }
+
+        searchResults.forEach {
                 Row (
-                    modifier = Modifier.fillMaxWidth(0.8f).fillMaxHeight(0.15f).padding(5.dp)
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                        .fillMaxHeight(0.15f)
+                        .padding(5.dp)
+                        .border(1.dp, Color.Black)
                 ) {
                     Text(it.snippet)
                 }
@@ -121,7 +149,7 @@ fun CustomTextField (title: String, textState: String, onTextChange: (String) ->
         singleLine = true,
         label = { Text(title) },
         textStyle = TextStyle (fontWeight = FontWeight.Bold, fontSize = 30.sp),
-        modifier = Modifier.testTag("CustomTextField")
+        modifier = Modifier.testTag("CustomTextField").fillMaxWidth(0.7f)
     )
 }
 

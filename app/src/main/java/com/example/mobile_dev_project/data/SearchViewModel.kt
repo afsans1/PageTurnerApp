@@ -25,4 +25,10 @@ private val repository: SearchRepository) : ViewModel() {
             _searchResults.value = results
         }
     }
+
+    fun clearSearchResults() {
+        viewModelScope.launch(Dispatchers.Default) {
+            _searchResults.value = emptyList()
+        }
+    }
 }
