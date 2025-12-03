@@ -54,11 +54,14 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.fontResource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 
 @Composable
 fun SearchScreen(chapterId: Int, chapter: Chapter, chapters: List<Chapter>, onNavigate: (String) -> Unit, searchViewModel: SearchViewModel) {
     val coroutineScope = rememberCoroutineScope()
+
     var searchInput by rememberSaveable { mutableStateOf("") }
     val searchResults by searchViewModel.searchResults.collectAsState()
     var searched by rememberSaveable { mutableStateOf(false) }
@@ -90,12 +93,14 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, chapters: List<Chapter>, onNa
 
                 onTextChange = { newText ->
                     searchInput = newText
+                    searched = false
                     searchViewModel.clearSearchResults()
                 },
                 searchInput,
                 searchViewModel,
                 chapter,
-                chapters
+                chapters,
+                coroutineScope,
             )
             Icon(
                 painter = painterResource(R.drawable.baseline_search_24),
@@ -103,13 +108,16 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, chapters: List<Chapter>, onNa
                 modifier = Modifier
                     .size(dimensionResource(id = R.dimen.padding_40))
                     .clickable {
-                        if (searchInput.isNotEmpty()) {
-                            searched = true
-                            searchViewModel.searchBook(
-                                query = searchInput,
-                                chapters = chapters
-                            )
+                        coroutineScope.launch{
+                            if (searchInput.isNotEmpty()) {
+                                searched = true
+                                searchViewModel.searchBook(
+                                    query = searchInput,
+                                    chapters = chapters
+                                )
+                            }
                         }
+
                     }
                     .padding(5.dp)
             )
@@ -126,6 +134,10 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, chapters: List<Chapter>, onNa
         ) {
         if (searchResults.isEmpty() && searchInput.isEmpty()) {
             Text("Enter a search term to view results")
+        }
+            else if(searched == true && searchResults.isNotEmpty()){
+                Text("No results founds.")
+
         }
 
         searchResults.forEach {
@@ -155,7 +167,7 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, chapters: List<Chapter>, onNa
 
 //This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 40
 @Composable
-fun CustomTextField (title: String, textState: String, onTextChange: (String) -> Unit, searchInput: String, searchViewModel: SearchViewModel, chapter: Chapter, chapters: List<Chapter>)
+fun CustomTextField (title: String, textState: String, onTextChange: (String) -> Unit, searchInput: String, searchViewModel: SearchViewModel, chapter: Chapter, chapters: List<Chapter>, coroutineScope: CoroutineScope)
 {
     OutlinedTextField (value = textState, onValueChange = { onTextChange(it) },
         singleLine = true,
@@ -166,11 +178,13 @@ fun CustomTextField (title: String, textState: String, onTextChange: (String) ->
             // https://developer.android.com/develop/ui/compose/touch-input/keyboard-input/commands
         .onPreviewKeyEvent {
             if (it.type == KeyEventType.KeyUp && it.key == Key.Enter) {
-                if (searchInput.isNotEmpty()) {
-                    searchViewModel.searchBook(
-                        query = searchInput,
-                       chapters = chapters
-                    )
+                coroutineScope.launch{
+                    if (searchInput.isNotEmpty()) {
+                        searchViewModel.searchBook(
+                            query = searchInput,
+                            chapters = chapters
+                        )
+                    }
                 }
                 true
             } else {

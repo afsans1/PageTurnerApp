@@ -1,5 +1,6 @@
 package com.example.mobile_dev_project.data
 
+import android.util.Log
 import javax.inject.Inject
 
 class SearchRepository @Inject constructor() {
@@ -25,6 +26,8 @@ class SearchRepository @Inject constructor() {
             val snippet = text.substring(minOf(startIndex, text.length), minOf(endIndex, text.length))
 
             searchResults.add(SearchResult(snippet, matchIndex, chapterId))
+
+            Log.d("SearchRepository", "Add search result for query $query with chapter id $chapterId and match index $matchIndex")
 
             currentIndex = matchIndex + query.length
 
