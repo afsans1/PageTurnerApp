@@ -12,11 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -25,13 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -45,21 +40,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.Chapter
-import com.example.mobile_dev_project.data.SearchResult
 import com.example.mobile_dev_project.data.SearchViewModel
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.primaryLight
-import java.io.File
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.fontResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 
 @Composable
-fun SearchScreen(chapterId: Int, chapter: Chapter, chapters: List<Chapter>, onNavigate: (String) -> Unit, searchViewModel: SearchViewModel) {
+fun SearchScreen(chapter: Chapter, chapters: List<Chapter>, onNavigate: (String) -> Unit, searchViewModel: SearchViewModel) {
     val coroutineScope = rememberCoroutineScope()
 
     var searchInput by rememberSaveable { mutableStateOf("") }
@@ -99,7 +90,6 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, chapters: List<Chapter>, onNa
                 },
                 searchInput,
                 searchViewModel,
-                chapter,
                 chapters,
                 coroutineScope,
             )
@@ -171,7 +161,7 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, chapters: List<Chapter>, onNa
 
 //This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 40
 @Composable
-fun CustomTextField (title: String, textState: String, onTextChange: (String) -> Unit, searchInput: String, searchViewModel: SearchViewModel, chapter: Chapter, chapters: List<Chapter>, coroutineScope: CoroutineScope)
+fun CustomTextField (title: String, textState: String, onTextChange: (String) -> Unit, searchInput: String, searchViewModel: SearchViewModel, chapters: List<Chapter>, coroutineScope: CoroutineScope)
 {
     OutlinedTextField (value = textState, onValueChange = { onTextChange(it) },
         singleLine = true,
@@ -205,7 +195,7 @@ fun SearchScreenHeader(
     chapter: Chapter
 ) {
 
-    Row(modifier = Modifier
+    Row(modifier = modifier
         .fillMaxWidth()
         .height(dimensionResource(id = R.dimen.padding_100))
         .background(primaryLight)
@@ -216,7 +206,7 @@ fun SearchScreenHeader(
     Icon(
         painter = painterResource(R.drawable.outline_fullscreen_24),
         contentDescription = "fullscreen icon",
-        modifier = Modifier
+        modifier = modifier
             .size(dimensionResource(id = R.dimen.padding_40))
             .clickable { onNavigate(AppScreen.Reading.createRoute(chapter.chapterId)) }
     )
