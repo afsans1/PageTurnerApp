@@ -118,10 +118,7 @@ class TTSRepository(private val context: Context) {
 
     // to pitch and rate (& accents?)
 
-
-    // -------------------------
-    // CLEANUP
-    // -------------------------
+    
     fun release() {
         tts?.stop()
         tts?.shutdown()
