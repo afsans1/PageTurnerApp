@@ -88,6 +88,8 @@ class TTSRepository(private val context: Context) {
         }
     }
 
+
+
     fun play() {
         if (!initialized || textToRead.isEmpty()) return
 
@@ -114,11 +116,23 @@ class TTSRepository(private val context: Context) {
         }
     }
 
+    //jump to a specific text offset
+    fun seekTo(newOffset: Int) {
+        offset = newOffset
+        repoScope.launch { _highlight.emit(newOffset) }
+    }
 
 
-    // to pitch and rate (& accents?)
+    fun setRate(value: Float) {
+        _rate.value = value
+        tts?.setSpeechRate(value)
+    }
 
-    
+    fun setPitch(value: Float) {
+        _pitch.value = value
+        tts?.setPitch(value)
+    }
+
     fun release() {
         tts?.stop()
         tts?.shutdown()
