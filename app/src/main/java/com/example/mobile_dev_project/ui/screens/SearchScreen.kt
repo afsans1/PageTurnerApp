@@ -81,7 +81,8 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, chapters: List<Chapter>, onNa
         ) {
         SearchScreenHeader(
             modifier = Modifier,
-            onNavigate = onNavigate
+            onNavigate = onNavigate,
+            chapter = chapter
         )
 
         // Text field to update the searched book
@@ -147,6 +148,9 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, chapters: List<Chapter>, onNa
                         .fillMaxHeight(0.15f)
                         .padding(5.dp)
                         .border(1.dp, Color.Black)
+                        .clickable{
+                            onNavigate(AppScreen.Reading.createRoute(it.chapterId))
+                        }
                 ) {
                     Text(it.snippet)
                 }
@@ -197,7 +201,8 @@ fun CustomTextField (title: String, textState: String, onTextChange: (String) ->
 @Composable
 fun SearchScreenHeader(
     modifier: Modifier,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    chapter: Chapter
 ) {
 
     Row(modifier = Modifier
@@ -213,7 +218,7 @@ fun SearchScreenHeader(
         contentDescription = "fullscreen icon",
         modifier = Modifier
             .size(dimensionResource(id = R.dimen.padding_40))
-            .clickable { onNavigate(AppScreen.Reading.createRoute(1)) }
+            .clickable { onNavigate(AppScreen.Reading.createRoute(chapter.chapterId)) }
     )
     }
 }
