@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -30,7 +31,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -45,6 +50,10 @@ import com.example.mobile_dev_project.data.SearchViewModel
 import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import java.io.File
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.fontResource
 
 
 @Composable
@@ -82,8 +91,10 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, onNavigate: (String) -> Unit,
                 onTextChange = { newText ->
                     searchInput = newText
                     searchViewModel.clearSearchResults()
-                }
-
+                },
+                searchInput,
+                searchViewModel,
+                chapter
             )
             Icon(
                 painter = painterResource(R.drawable.baseline_search_24),
@@ -143,13 +154,28 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, onNavigate: (String) -> Unit,
 
 //This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 40
 @Composable
-fun CustomTextField (title: String, textState: String, onTextChange: (String) -> Unit)
+fun CustomTextField (title: String, textState: String, onTextChange: (String) -> Unit, searchInput: String, searchViewModel: SearchViewModel, chapter: Chapter)
 {
     OutlinedTextField (value = textState, onValueChange = { onTextChange(it) },
         singleLine = true,
         label = { Text(title) },
         textStyle = TextStyle (fontWeight = FontWeight.Bold, fontSize = 30.sp),
         modifier = Modifier.testTag("CustomTextField").fillMaxWidth(0.7f)
+            //Used the following link to figure out how to do an action when Enter button is clicked:
+            // https://developer.android.com/develop/ui/compose/touch-input/keyboard-input/commands
+        .onPreviewKeyEvent {
+            if (it.type == KeyEventType.KeyUp && it.key == Key.Enter) {
+                if (searchInput.isNotEmpty()) {
+                    searchViewModel.searchChapters(
+                        query = searchInput,
+                        bookFile = File(chapter.url)
+                    )
+                }
+                true
+            } else {
+                false
+            }
+        }
     )
 }
 
