@@ -4,7 +4,7 @@ import javax.inject.Inject
 
 class SearchRepository @Inject constructor() {
 
-    fun search(query: String, text: String): List<SearchResult> {
+    fun search(query: String, text: String, chapterId: Int): List<SearchResult> {
         val searchResults = mutableListOf<SearchResult>()
 
         var currentIndex = 0
@@ -24,7 +24,7 @@ class SearchRepository @Inject constructor() {
             // get snippet and add to search results
             val snippet = text.substring(minOf(startIndex, text.length), minOf(endIndex, text.length))
 
-            searchResults.add(SearchResult(snippet, matchIndex))
+            searchResults.add(SearchResult(snippet, matchIndex, chapterId))
 
             currentIndex = matchIndex + query.length
 

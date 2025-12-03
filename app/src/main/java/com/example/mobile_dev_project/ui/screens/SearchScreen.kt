@@ -57,7 +57,7 @@ import androidx.compose.ui.res.fontResource
 
 
 @Composable
-fun SearchScreen(chapterId: Int, chapter: Chapter, onNavigate: (String) -> Unit, searchViewModel: SearchViewModel) {
+fun SearchScreen(chapterId: Int, chapter: Chapter, chapters: List<Chapter>, onNavigate: (String) -> Unit, searchViewModel: SearchViewModel) {
     val coroutineScope = rememberCoroutineScope()
     var searchInput by rememberSaveable { mutableStateOf("") }
     val searchResults by searchViewModel.searchResults.collectAsState()
@@ -94,7 +94,8 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, onNavigate: (String) -> Unit,
                 },
                 searchInput,
                 searchViewModel,
-                chapter
+                chapter,
+                chapters
             )
             Icon(
                 painter = painterResource(R.drawable.baseline_search_24),
@@ -104,9 +105,9 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, onNavigate: (String) -> Unit,
                     .clickable {
                         if (searchInput.isNotEmpty()) {
                             searched = true
-                            searchViewModel.searchChapters(
+                            searchViewModel.searchBook(
                                 query = searchInput,
-                                bookFile = File(chapter.url)
+                                chapters = chapters
                             )
                         }
                     }
@@ -154,7 +155,7 @@ fun SearchScreen(chapterId: Int, chapter: Chapter, onNavigate: (String) -> Unit,
 
 //This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 40
 @Composable
-fun CustomTextField (title: String, textState: String, onTextChange: (String) -> Unit, searchInput: String, searchViewModel: SearchViewModel, chapter: Chapter)
+fun CustomTextField (title: String, textState: String, onTextChange: (String) -> Unit, searchInput: String, searchViewModel: SearchViewModel, chapter: Chapter, chapters: List<Chapter>)
 {
     OutlinedTextField (value = textState, onValueChange = { onTextChange(it) },
         singleLine = true,
@@ -166,9 +167,9 @@ fun CustomTextField (title: String, textState: String, onTextChange: (String) ->
         .onPreviewKeyEvent {
             if (it.type == KeyEventType.KeyUp && it.key == Key.Enter) {
                 if (searchInput.isNotEmpty()) {
-                    searchViewModel.searchChapters(
+                    searchViewModel.searchBook(
                         query = searchInput,
-                        bookFile = File(chapter.url)
+                       chapters = chapters
                     )
                 }
                 true

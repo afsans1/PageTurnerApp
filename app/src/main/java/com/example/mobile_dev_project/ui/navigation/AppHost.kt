@@ -79,9 +79,12 @@ fun AppNavHost(
             val chapter = chapterState.value
 
             if (chapter != null){
+                val bookChapters = bookViewModel.getChaptersForBook(chapter.bookId).collectAsState(initial=null).value
+
                 SearchScreen(
                     chapterId = chapterId,
                     chapter = chapter,
+                    chapters = bookChapters ?: emptyList(),
                     onNavigate = { navController.navigate(it) },
                     searchViewModel = searchViewModel
                 )

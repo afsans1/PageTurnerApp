@@ -18,13 +18,29 @@ private val repository: SearchRepository) : ViewModel() {
     private val _searchResults = MutableStateFlow<List<SearchResult>>(emptyList())
     val searchResults: StateFlow<List<SearchResult>> = _searchResults
 
-    fun searchChapters(query: String, bookFile: File) {
-        viewModelScope.launch(Dispatchers.Default) {
-            val bookText = Jsoup.parse(bookFile, "UTF-8").body().text()
-            val results = repository.search(query, bookText)
-            _searchResults.value = results
-        }
+    fun searchChapter(query: String, chapterFile: File, chapterId: Int): List<SearchResult> {
+        val bookText = Jsoup.parse(chapterFile, "UTF-8").body().text()
+        val chapterResults = repository.search(query, bookText, chapterId)
+
+        return chapterResults
     }
+
+    fun searchBook(query: String, chapters: List<Chapter>){
+
+        viewModelScope.launch(Dispatchers.Default) {
+
+            chapters.forEach { chapter ->
+                // Get chapter file
+                val chapterFile = File(chapter.url)
+
+                // Get search results and add them to list
+                val results = searchChapter(query, chapterFile, chapter.chapterId)
+                _searchResults.value = searchResults.value + results
+
+            }
+         }
+
+}
 
     fun clearSearchResults() {
         viewModelScope.launch(Dispatchers.Default) {
