@@ -13,6 +13,9 @@ import java.util.Locale
 
 class TTSRepository(private val context: Context) {
 
+    // -------------------------
+    // STATE VARIABLES
+    // -------------------------
     private val repoScope = CoroutineScope(Dispatchers.Default)
 
     private val _state = MutableStateFlow<TtsState>(TtsState.Idle)
@@ -24,7 +27,7 @@ class TTSRepository(private val context: Context) {
     private val _pitch = MutableStateFlow(1.0f)
     val pitch: StateFlow<Float> = _pitch
 
-    //highlight offset (for syncing UI)
+    // highlight offset (for syncing UI)
     private val _highlight = MutableStateFlow(0)
     val highlight: StateFlow<Int> = _highlight
 
@@ -32,6 +35,7 @@ class TTSRepository(private val context: Context) {
     private var initialized = false
     private var textToRead: String = ""
     private var offset = 0
+
 
     fun initialize() {
         if (initialized) return
@@ -71,4 +75,55 @@ class TTSRepository(private val context: Context) {
         })
     }
 
+    fun prepare(text: String) {
+        initialize()
+
+        textToRead = text
+        offset = 0
+
+        repoScope.launch {
+            _state.emit(TtsState.Preparing)
+            _highlight.emit(0)
+            _state.emit(TtsState.Paused)
+        }
+    }
+
+    fun play() {
+        if (!initialized || textToRead.isEmpty()) return
+
+        val remaining = textToRead.substring(offset)
+        if (remaining.isEmpty()) return
+
+        val params = Bundle()
+        tts?.speak(remaining, TextToSpeech.QUEUE_FLUSH, params, "utterance-${offset}")
+
+        repoScope.launch { _state.emit(TtsState.Playing) }
+    }
+
+    fun pause() {
+        tts?.stop()
+        repoScope.launch { _state.emit(TtsState.Paused) }
+    }
+
+    fun stop() {
+        tts?.stop()
+        offset = 0
+        repoScope.launch {
+            _highlight.emit(0)
+            _state.emit(TtsState.Idle)
+        }
+    }
+
+
+
+    // to pitch and rate (& accents?)
+
+
+    // -------------------------
+    // CLEANUP
+    // -------------------------
+    fun release() {
+        tts?.stop()
+        tts?.shutdown()
+    }
 }
