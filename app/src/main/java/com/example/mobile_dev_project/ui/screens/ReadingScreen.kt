@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import com.example.mobile_dev_project.ui.theme.primaryLight
 import kotlinx.coroutines.launch
 import java.io.File
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.data.TtsViewModel
 
@@ -189,6 +191,23 @@ fun ReadingScreen(
                     if (currentPage < chapters.size - 1) coroutineScope.launch { pagerState.animateScrollToPage(currentPage + 1) }
                 }
             )
+            Button(
+                onClick = {
+                    val currentChapterFile = chapters[currentPage]
+                    val htmlContent = currentChapterFile.readText()
+                    val plainText = htmlToPlainText(htmlContent)
+
+                    ttsViewModel.prepare(plainText)
+                    ttsViewModel.play()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Text("Speak")
+            }
+
+
         }
     }
 }
@@ -264,4 +283,17 @@ fun getChaptersForBook(bookDir: File): List<File> {
 
 fun findChapterByFile(file: File, chapters: List<Chapter>): Chapter? {
     return chapters.firstOrNull { it.url == file.absolutePath }
+}
+
+
+//method to convert html to plain text
+fun htmlToPlainText(html: String): String {
+    return html
+        //this removes tags
+        .replace(Regex("<[^>]*>"), " ")
+        .replace("&nbsp;", " ")
+        .replace("&amp;", "&")
+        //this removes whitespace
+        .replace("\\s+".toRegex(), " ")
+        .trim()
 }

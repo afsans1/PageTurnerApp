@@ -85,9 +85,6 @@ fun AppNavHost(
                 Log.e("TableOfContents", "Invalid bookId in route")
             }
         }
-        composable("tts_test") {
-            TTSTestScreen()
-        }
 
     }
 }
