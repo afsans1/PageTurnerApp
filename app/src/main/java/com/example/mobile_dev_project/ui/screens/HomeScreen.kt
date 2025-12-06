@@ -154,6 +154,10 @@ fun HomeScreen(
                         .padding(end = dimensionResource(id = R.dimen.padding_16))
                         .testTag("LogoImage")
                 )
+                Button(onClick = { onNavigate("tts_test") }) {
+                    Text("Test TTS")
+                }
+
             }
 
             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.spacer_32)))

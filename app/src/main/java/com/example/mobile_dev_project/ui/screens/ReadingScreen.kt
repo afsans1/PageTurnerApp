@@ -27,6 +27,10 @@ import com.example.mobile_dev_project.ui.navigation.AppScreen
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import kotlinx.coroutines.launch
 import java.io.File
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mobile_dev_project.data.TtsViewModel
+
 
 @Composable
 fun ReadingScreen(
@@ -43,6 +47,9 @@ fun ReadingScreen(
     val pagerState = rememberPagerState(pageCount = { chapterFileList.size }, initialPage = initialPage)
     val coroutineScope = rememberCoroutineScope()
     val currentPage by remember { derivedStateOf { pagerState.currentPage } }
+
+    val context = LocalContext.current
+    val ttsViewModel = remember { TtsViewModel(context) }
 
     if (chapters.isEmpty()) {
         Row(
