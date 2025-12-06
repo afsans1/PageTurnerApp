@@ -41,6 +41,23 @@ import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.data.DownloadStatus
 import kotlinx.coroutines.flow.collectLatest
 
+/**
+ * Main composable for the HomeScreen that displays the user's book collection.
+ *
+ * This screen shows:
+ * - App header with title and logo
+ * - Bookshelf grid displaying all saved books
+ * - Add book button to download new books
+ * - Download progress indicator (when downloading)
+ *
+ * The screen automatically downloads books from predefined URLs on first launch
+ * and saves them to the database with their chapters.
+ *
+ * @param onNavigate Callback function to handle navigation to other screens
+ * @param downloadViewModel Optional DownloadViewModel for downloading books. If null, auto-download is disabled.
+ * @param viewModel BookViewModel for managing book data. Defaults to Hilt-injected instance.
+ * @param widthSizeClass Window width size class to determine responsive layout (number of columns in grid)
+ */
 @Composable
 fun HomeScreen(
     onNavigate: (String) -> Unit,
@@ -122,43 +139,7 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Header
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(
-                        min = dimensionResource(id = R.dimen.height_header_min),
-                        max = dimensionResource(id = R.dimen.height_header_max))
-                    .background(primaryLight)
-                    .padding(
-                        top = dimensionResource(id = R.dimen.padding_24),
-                        bottom = dimensionResource(id = R.dimen.padding_16)),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.title),
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.testTag("AppTitle")
-                    )
-                }
-                Image(
-                    painter = painterResource(R.drawable.page_turner_logo),
-                    contentDescription = stringResource(R.string.logo_desc),
-                    modifier = Modifier
-                        .padding(end = dimensionResource(id = R.dimen.padding_16))
-                        .testTag("LogoImage")
-                )
-                Button(onClick = { onNavigate("tts_test") }) {
-                    Text("Test TTS")
-                }
-
-            }
+            HomeScreenHeader()
 
             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.spacer_32)))
 
@@ -167,54 +148,150 @@ fun HomeScreen(
                 DownloadProgressIndicator(downloadStatus = downloadStatus)
             }
 
-            // Responsive Bookshelf Grid
-            Surface (
-                modifier = Modifier
-                    .fillMaxWidth(0.8f)
-                    .weight(1f)
-                    .testTag("BookshelfGrid"),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                shape = RoundedCornerShape(dimensionResource(id = R.dimen.corner_radius_25)),
-                tonalElevation = 2.dp
-            ) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(columns),
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(dimensionResource(id = R.dimen.spacer_12)),
-                    verticalArrangement = Arrangement.spacedBy(
-                        dimensionResource(id = R.dimen.spacer_12)
-                    ),
-                    horizontalArrangement = Arrangement.spacedBy(
-                        dimensionResource(id = R.dimen.spacer_12)
-                    )
-                ) {
-                    items(books) { book ->
-                        BookRow(book = book) {
-                            // Update lastAccessed when book is clicked
-                            viewModel.updateLastAccessed(book.id)
-                            onNavigate(AppScreen.TableOfContents.createRoute(book.id))
-                        }
-                    }
+            BookshelfGrid(
+                books = books,
+                columns = columns,
+                modifier = Modifier.weight(1f),
+                onBookClick = { book ->
+                    viewModel.updateLastAccessed(book.id)
+                    onNavigate(AppScreen.TableOfContents.createRoute(book.id))
                 }
-            }
+            )
 
             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.spacer_32)))
 
-            Button(
-                onClick = { onNavigate(AppScreen.DownloadBook.route) },
-                modifier = Modifier
-                    .fillMaxWidth(0.5f)
-                    .testTag("AddBookButton")
-            ) {
-                Text(stringResource(R.string.add_book))
-            }
+            AddBookButton(
+                onNavigate = { onNavigate(AppScreen.DownloadBook.route) }
+            )
 
             Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.spacer_32)))
         }
     }
 }
 
+/**
+ * Composable for the HomeScreen header containing app title and logo.
+ *
+ * Displays the app title "Page Turner App" centered with the app logo on the right side.
+ * Uses primaryLight background color and has responsive height constraints.
+ */
+@Composable
+fun HomeScreenHeader() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(
+                min = dimensionResource(id = R.dimen.height_header_min),
+                max = dimensionResource(id = R.dimen.height_header_max)
+            )
+            .background(primaryLight)
+            .padding(
+                top = dimensionResource(id = R.dimen.padding_24),
+                bottom = dimensionResource(id = R.dimen.padding_16)
+            ),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier.weight(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(R.string.title),
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("AppTitle")
+            )
+        }
+        Image(
+            painter = painterResource(R.drawable.page_turner_logo),
+            contentDescription = stringResource(R.string.logo_desc),
+            modifier = Modifier
+                .padding(end = dimensionResource(id = R.dimen.padding_16))
+                .testTag("LogoImage")
+        )
+    }
+}
+
+/**
+ * Composable for the bookshelf grid displaying all books in a responsive grid layout.
+ *
+ * Displays books in a LazyVerticalGrid with a configurable number of columns.
+ * Each book is displayed as a BookRow that can be clicked to navigate to the book's table of contents.
+ *
+ * @param books List of books to display in the grid
+ * @param columns Number of columns in the grid (typically 1 for compact, 2 for expanded)
+ * @param modifier Modifier to be applied to the grid container. Use Modifier.weight() for flexible sizing.
+ * @param onBookClick Callback function invoked when a book is clicked, receives the clicked Book
+ */
+@Composable
+fun BookshelfGrid(
+    books: List<Book>,
+    columns: Int,
+    modifier: Modifier = Modifier,
+    onBookClick: (Book) -> Unit
+) {
+    Surface (
+        modifier = modifier
+            .fillMaxWidth(0.8f)
+            .testTag("BookshelfGrid"),
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = RoundedCornerShape(dimensionResource(id = R.dimen.corner_radius_25)),
+        tonalElevation = 2.dp
+    ) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(dimensionResource(id = R.dimen.spacer_12)),
+            verticalArrangement = Arrangement.spacedBy(
+                dimensionResource(id = R.dimen.spacer_12)
+            ),
+            horizontalArrangement = Arrangement.spacedBy(
+                dimensionResource(id = R.dimen.spacer_12)
+            )
+        ) {
+            items(books) { book ->
+                BookRow(book = book) {
+                    onBookClick(book)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Composable for the add book button that navigates to the download book screen.
+ *
+ * Displays a button that allows users to manually download new books.
+ * The button takes up 50% of the screen width and is centered.
+ *
+ * @param onNavigate Callback function invoked when the button is clicked to navigate to download screen
+ */
+@Composable
+fun AddBookButton(
+    onNavigate: () -> Unit
+) {
+    Button(
+        onClick = onNavigate,
+        modifier = Modifier
+            .fillMaxWidth(0.5f)
+            .testTag("AddBookButton")
+    ) {
+        Text(stringResource(R.string.add_book))
+    }
+}
+
+/**
+ * Composable for displaying a single book row in the bookshelf grid.
+ *
+ * Shows the book's title, cover image, and last accessed/date created information.
+ * The row is clickable and displays in a horizontal layout with the cover image
+ * and title on the left (60% width) and the date information on the right (40% width).
+ *
+ * @param book The Book object to display
+ * @param onClick Callback function invoked when the book row is clicked
+ */
 @Composable
 fun BookRow(book: Book, onClick: () -> Unit) {
     Surface(
@@ -262,9 +339,9 @@ fun BookRow(book: Book, onClick: () -> Unit) {
                 Log.d("BookRow", "Navigating to bookId: ${book.id}")
                 Text(
                     text = if (book.lastAccessed == book.dateCreated) {
-                        "Date Created: ${book.dateCreated}"
+                        stringResource(R.string.date_created, book.dateCreated)
                     } else {
-                        "Last Accessed: ${book.lastAccessed}"
+                        stringResource(R.string.last_accessed, book.lastAccessed)
                     },
                     style = MaterialTheme.typography.bodyLarge
                 )
@@ -274,12 +351,18 @@ fun BookRow(book: Book, onClick: () -> Unit) {
 }
 
 /**
- * Composable that loads and displays a book cover image from local storage using Coil
+ * Composable that loads and displays a book cover image from local storage using Coil.
+ *
+ * Uses AsyncImage from Coil to load the image from the file system.
+ * Shows a placeholder image while loading or if the image fails to load.
+ *
+ * Reference: https://developer.android.com/develop/ui/compose/graphics/images/loading
+ *
+ * @param coverUrl Local file path to the book cover image
+ * @param modifier Modifier to be applied to the image
  */
 @Composable
 fun BookCoverImage(coverUrl: String, modifier: Modifier = Modifier) {
-    /* Got from a codelab researched by me:
-    https://developer.android.com/develop/ui/compose/graphics/images/loading */
     AsyncImage(
         model = File(coverUrl),
         contentDescription = "Book Cover",
@@ -352,6 +435,11 @@ fun DownloadProgressIndicator(downloadStatus: DownloadStatus) {
     }
 }
 
+/**
+ * Preview composable for HomeScreen used in Android Studio's design preview.
+ *
+ * Shows a preview of the HomeScreen with no download view model and compact width.
+ */
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun HomeScreenPreview() {
