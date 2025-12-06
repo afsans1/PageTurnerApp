@@ -195,10 +195,11 @@ fun ReadingScreen(
                 onClick = {
                     val currentChapterFile = chapters[currentPage]
                     val htmlContent = currentChapterFile.readText()
-                    val plainText = htmlToPlainText(htmlContent)
-
-                    ttsViewModel.prepare(plainText)
+                    val cleaned = htmlToPlainText(htmlContent)
+                    val limited = cleaned.take(4000)
+                    ttsViewModel.prepare(limited)
                     ttsViewModel.play()
+
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -289,11 +290,13 @@ fun findChapterByFile(file: File, chapters: List<Chapter>): Chapter? {
 //method to convert html to plain text
 fun htmlToPlainText(html: String): String {
     return html
-        //this removes tags
+        .replace(Regex("(?s)<script.*?>.*?</script>"), " ")
+        .replace(Regex("(?s)<style.*?>.*?</style>"), " ")
         .replace(Regex("<[^>]*>"), " ")
         .replace("&nbsp;", " ")
         .replace("&amp;", "&")
-        //this removes whitespace
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
         .replace("\\s+".toRegex(), " ")
         .trim()
 }
