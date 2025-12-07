@@ -86,6 +86,7 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     implementation("androidx.compose.foundation:foundation-layout-android:1.9.4")
+    implementation(libs.androidx.ui.test.junit4.android)
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.junit.jupiter)
     annotationProcessor("androidx.room:room-compiler:2.6.1")
