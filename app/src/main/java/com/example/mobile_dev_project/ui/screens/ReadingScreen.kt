@@ -31,9 +31,7 @@ import com.example.mobile_dev_project.ui.theme.primaryLight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.data.TtsViewModel
 
 
@@ -131,10 +129,6 @@ fun ReadingScreen(
 
                                     // If a matchIndex is provided, scroll to it
                                     if (matchIndex != null) {
-
-                                        Log.d("ReadingScreen", "Match index: $matchIndex")
-                                        val plain = htmlToPlainText(htmlContent)
-
                                         // Give WebView time to finish layout
                                         delay(250)
 
