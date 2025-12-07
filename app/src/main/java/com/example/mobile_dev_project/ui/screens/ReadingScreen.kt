@@ -128,6 +128,20 @@ fun ReadingScreen(
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 super.onPageFinished(view, url)
                                 coroutineScope.launch {
+
+                                    // If a matchIndex is provided, scroll to it
+                                    if (matchIndex != null) {
+
+                                        Log.d("ReadingScreen", "Match index: $matchIndex")
+                                        val plain = htmlToPlainText(htmlContent)
+
+                                        // Give WebView time to finish layout
+                                        delay(250)
+
+                                        val script = buildScrollToMatch(matchIndex)
+                                        view?.evaluateJavascript(script, null)
+                                    }
+
                                     try {
                                         val saved = chapterRepository.getChapterByIdOnce(chapterId)
                                         val x = saved?.lastReadingPositionX ?: 0f
@@ -365,6 +379,46 @@ fun findChapterByFile(file: File, chapters: List<Chapter>): Chapter? {
     }
     
     return null
+}
+
+
+fun buildScrollToMatch(matchIndex: Int): String {
+    return """
+        (function() {
+            // used docs on createTreeWalker to go through html:
+            // https://developer.mozilla.org/en-US/docs/Web/API/Document/createTreeWalker
+            function walk(root, index) {
+                var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+                var count = 0;
+                while (walker.nextNode()) {
+                    var node = walker.currentNode;
+                    var len = node.nodeValue.length;
+                    if (count + len > $matchIndex) {
+                        return { node: node, offset: $matchIndex - count };
+                    }
+                    count += len;
+                }
+                return null;
+            }
+
+            var result = walk(document.body, $matchIndex);
+            if (!result) return;
+
+            var node = result.node;
+            var offset = result.offset;
+
+            // Sets a range to match index, used to get position
+            // https://developer.mozilla.org/en-US/docs/Web/API/Range
+            
+            var range = document.createRange();
+            range.setStart(node, offset);
+            range.setEnd(node, offset);
+
+            var rect = range.getBoundingClientRect();
+            var absoluteY = rect.top + window.scrollY;
+            window.scrollTo({top: absoluteY + 50, behavior: 'smooth'});
+        })();
+    """.trimIndent()
 }
 
 
