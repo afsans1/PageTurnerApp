@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,6 +31,11 @@ import com.example.mobile_dev_project.ui.theme.primaryLight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mobile_dev_project.data.TtsViewModel
+
 
 @Composable
 fun ReadingScreen(
@@ -51,6 +57,9 @@ fun ReadingScreen(
     val allChaptersForBook = remember(chapter.bookId) {
         chapterRepository.getChaptersForBook(chapter.bookId)
     }.collectAsState(initial = emptyList())
+
+    val context = LocalContext.current
+    val ttsViewModel = remember { TtsViewModel(context) }
 
     if (chapters.isEmpty()) {
         Row(
@@ -236,6 +245,25 @@ fun ReadingScreen(
                     if (currentPage < chapters.size - 1) coroutineScope.launch { pagerState.animateScrollToPage(currentPage + 1) }
                 }
             )
+            Button(
+                onClick = {
+                    val currentChapterFile = chapters[currentPage]
+                    val htmlContent = currentChapterFile.readText()
+                    val cleaned = htmlToPlainText(htmlContent)
+                    //adding limit so that it doesnt bug
+                    val limited = cleaned.take(4000)
+                    ttsViewModel.prepare(limited)
+                    ttsViewModel.play()
+
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Text("Speak")
+            }
+
+
         }
     }
 }
@@ -326,4 +354,20 @@ fun findChapterByFile(file: File, chapters: List<Chapter>): Chapter? {
     }
     
     return null
+}
+
+
+//method to convert html to plain text
+//this removes all text, unwanted symbols, extra spaces,ect
+fun htmlToPlainText(html: String): String {
+    return html
+        .replace(Regex("(?s)<script.*?>.*?</script>"), " ")
+        .replace(Regex("(?s)<style.*?>.*?</style>"), " ")
+        .replace(Regex("<[^>]*>"), " ")
+        .replace("&nbsp;", " ")
+        .replace("&amp;", "&")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("\\s+".toRegex(), " ")
+        .trim()
 }
