@@ -6,9 +6,9 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class TtsViewModel(context: Context) : ViewModel() {
+class TtsViewModel(private val repo: TTSRepository) : ViewModel(){
 
-    private val repo = TTSRepository(context)
+
 
     // expose StateFlows to the UI
     val state: StateFlow<TtsState> = repo.state
