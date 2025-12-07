@@ -31,9 +31,7 @@ import com.example.mobile_dev_project.ui.theme.primaryLight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.data.TtsViewModel
 
 
@@ -42,7 +40,8 @@ fun ReadingScreen(
     chapterFile: File,
     chapter: Chapter,
     chapterRepository: ChapterRepository,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    matchIndex: Int? = null,
 ) {
     val bookDir = remember(chapterFile) { chapterFile.parentFile?.parentFile }
     val chapters = remember(bookDir) { getChaptersForBook(bookDir!!) }
@@ -95,7 +94,8 @@ fun ReadingScreen(
                 ReadingScreenHeader(
                     bookName = it.name,
                     chapterNumber = currentPage + 1,
-                    onNavigate = onNavigate
+                    onNavigate = onNavigate,
+                    chapter= chapter
                 )
             }
 
@@ -126,6 +126,16 @@ fun ReadingScreen(
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 super.onPageFinished(view, url)
                                 coroutineScope.launch {
+
+                                    // If a matchIndex is provided, scroll to it
+                                    if (matchIndex != null) {
+                                        // Give WebView time to finish layout
+                                        delay(250)
+
+                                        val script = buildScrollToMatch(matchIndex)
+                                        view?.evaluateJavascript(script, null)
+                                    }
+
                                     try {
                                         val saved = chapterRepository.getChapterByIdOnce(chapterId)
                                         val x = saved?.lastReadingPositionX ?: 0f
@@ -271,6 +281,7 @@ fun ReadingScreen(
 @Composable
 fun ReadingScreenHeader(
     bookName: String,
+    chapter: Chapter,
     chapterNumber: Int,
     onNavigate: (String) -> Unit
 ) {
@@ -286,13 +297,21 @@ fun ReadingScreenHeader(
         Text(text = stringResource(R.string.chapter_title, chapterNumber), fontSize = 30.sp)
         Spacer(Modifier.width(dimensionResource(id = R.dimen.padding_10)))
         Icon(
-            painter = painterResource(R.drawable.outline_x_circle_24),
-            contentDescription = "exit icon",
+            painter = painterResource(R.drawable.outline_menu_24),
+            contentDescription = "hamburger menu icon",
             modifier = Modifier
                 .size(dimensionResource(id = R.dimen.padding_40))
-                .clickable { onNavigate(AppScreen.Search.route) }
-                .testTag("exitButton")
+                .clickable {
+                    onNavigate(AppScreen.TableOfContents.createRoute(1))
+                }
         )
+        Icon(
+            painter = painterResource(R.drawable.baseline_search_24),
+            contentDescription = "magnifying glass search icon", modifier = Modifier
+                .size(dimensionResource(id = R.dimen.padding_40))
+                .clickable {
+                    onNavigate(AppScreen.Search.createRoute(chapterId = chapter.chapterId))
+                })
     }
 }
 
@@ -354,6 +373,46 @@ fun findChapterByFile(file: File, chapters: List<Chapter>): Chapter? {
     }
     
     return null
+}
+
+
+fun buildScrollToMatch(matchIndex: Int): String {
+    return """
+        (function() {
+            // used docs on createTreeWalker to go through html:
+            // https://developer.mozilla.org/en-US/docs/Web/API/Document/createTreeWalker
+            function walk(root, index) {
+                var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+                var count = 0;
+                while (walker.nextNode()) {
+                    var node = walker.currentNode;
+                    var len = node.nodeValue.length;
+                    if (count + len > $matchIndex) {
+                        return { node: node, offset: $matchIndex - count };
+                    }
+                    count += len;
+                }
+                return null;
+            }
+
+            var result = walk(document.body, $matchIndex);
+            if (!result) return;
+
+            var node = result.node;
+            var offset = result.offset;
+
+            // Sets a range to match index, used to get position
+            // https://developer.mozilla.org/en-US/docs/Web/API/Range
+            
+            var range = document.createRange();
+            range.setStart(node, offset);
+            range.setEnd(node, offset);
+
+            var rect = range.getBoundingClientRect();
+            var absoluteY = rect.top + window.scrollY;
+            window.scrollTo({top: absoluteY + 50, behavior: 'smooth'});
+        })();
+    """.trimIndent()
 }
 
 
