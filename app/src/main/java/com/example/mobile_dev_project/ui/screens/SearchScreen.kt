@@ -47,6 +47,11 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+
 
 
 @Composable
@@ -126,9 +131,8 @@ fun SearchScreen(chapter: Chapter, chapters: List<Chapter>, onNavigate: (String)
         if (searchResults.isEmpty() && searchInput.isEmpty()) {
             Text("Enter a search term to view results")
         }
-            else if(searched == true && searchResults.isNotEmpty()){
-                Text("No results founds.")
-
+        else if(searched && searchResults.isEmpty()){
+            Text("No results found.")
         }
 
         searchResults.forEach {
@@ -142,7 +146,10 @@ fun SearchScreen(chapter: Chapter, chapters: List<Chapter>, onNavigate: (String)
                             onNavigate(AppScreen.Reading.createRoute(it.chapterId))
                         }
                 ) {
-                    Text(it.snippet)
+                    Text(
+                        highlightQuery(it.snippet, searchInput),
+                        fontSize = 16.sp
+                    )
                 }
             }
         }
@@ -212,6 +219,35 @@ fun SearchScreenHeader(
     )
     }
 }
+
+
+// Function used to highlight word in snippet
+fun highlightQuery(snippet: String, query: String): AnnotatedString {
+    if (query.isBlank()) return AnnotatedString(snippet)
+
+    // Convert to lowercase so search is case insensitive
+    val lowerSnippet = snippet.lowercase()
+    val lowerQuery = query.lowercase()
+
+    val startIndex = lowerSnippet.indexOf(lowerQuery)
+    val endIndex = startIndex + query.length
+
+    // Used buildAnnotatedString to highlight text based on this stack overflow post + jetpack compose docs:
+    // https://stackoverflow.com/questions/66932188/how-to-highlight-specific-word-of-the-text-in-jetpack-compose
+    return buildAnnotatedString {
+        // Add first part of text until matched word
+        append(snippet.substring(0, startIndex))
+
+        // Add word with yellow background
+        withStyle(style = SpanStyle(background = Color.Yellow)) {
+            append(snippet.substring(startIndex, endIndex))
+        }
+
+        // Add rest of the snippet
+        append(snippet.substring(endIndex))
+    }
+}
+
 
 //@Preview(showBackground = true, showSystemUi = true)
 //@Composable
