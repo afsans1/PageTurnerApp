@@ -69,6 +69,30 @@ fun AppNavHost(
             }
         }
 
+        composable("reading_search/{chapterId}/{matchIndex}") { backStackEntry ->
+            val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
+            val matchIndex = backStackEntry.arguments?.getString("matchIndex")?.toIntOrNull()
+
+            if (chapterId != null && matchIndex != null) {
+                val chapterState =
+                    bookViewModel.getChapterById(chapterId).collectAsState(initial = null)
+                val chapter = chapterState.value
+
+                if (chapter != null) {
+                    val chapterFile = File(chapter.url)
+                    val chapterRepository = bookViewModel.chapterRepositoryPublic
+
+                    ReadingScreen(
+                        chapterFile = chapterFile,
+                        chapter = chapter,
+                        chapterRepository = chapterRepository,
+                        onNavigate = { navController.navigate(it) },
+                        matchIndex = matchIndex,
+                    )
+                }
+            }
+        }
+
 
         composable("search/{chapterId}") { backStackEntry ->
 

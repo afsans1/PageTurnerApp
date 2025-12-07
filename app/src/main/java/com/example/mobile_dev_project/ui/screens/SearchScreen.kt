@@ -143,7 +143,7 @@ fun SearchScreen(chapter: Chapter, chapters: List<Chapter>, onNavigate: (String)
                         .padding(5.dp)
                         .border(1.dp, Color.Black)
                         .clickable{
-                            onNavigate(AppScreen.Reading.createRoute(it.chapterId))
+                            onNavigate(AppScreen.ReadingSearch.createRoute(it.chapterId, it.matchIndex))
                         }
                 ) {
                     Text(

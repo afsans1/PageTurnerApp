@@ -42,7 +42,8 @@ fun ReadingScreen(
     chapterFile: File,
     chapter: Chapter,
     chapterRepository: ChapterRepository,
-    onNavigate: (String) -> Unit
+    onNavigate: (String) -> Unit,
+    matchIndex: Int? = null,
 ) {
     val bookDir = remember(chapterFile) { chapterFile.parentFile?.parentFile }
     val chapters = remember(bookDir) { getChaptersForBook(bookDir!!) }
