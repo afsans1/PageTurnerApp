@@ -12,6 +12,10 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 class TTSRepository(private val context: Context) {
+    constructor(context: Context, fakeTts: TextToSpeech) : this(context) {
+        this.tts = fakeTts
+        this.initialized = true
+    }
 
     private val repoScope = CoroutineScope(Dispatchers.Default)
 
