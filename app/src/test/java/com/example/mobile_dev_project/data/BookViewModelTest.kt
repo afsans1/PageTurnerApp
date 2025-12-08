@@ -333,6 +333,29 @@ class BookViewModelTest {
     }
 
     /**
+     * Test: selectBook should update selectedBookId state
+     */
+    @Test
+    fun selectBook_updatesSelectedBookId() = runTest(testDispatcher) {
+        assertNull("Should start with no selection", bookViewModel.selectedBookId.value)
+        bookViewModel.selectBook(99)
+        advanceUntilIdle()
+        assertEquals("Selected book should update", 99, bookViewModel.selectedBookId.value)
+    }
+
+    /**
+     * Test: clearSelectedBook should reset selection to null
+     */
+    @Test
+    fun clearSelectedBook_resetsSelection() = runTest(testDispatcher) {
+        bookViewModel.selectBook(5)
+        advanceUntilIdle()
+        bookViewModel.clearSelectedBook()
+        advanceUntilIdle()
+        assertNull("Selection should be cleared", bookViewModel.selectedBookId.value)
+    }
+
+    /**
      * Test: ViewModel should delegate getBookById to repository
      */
     @Test
