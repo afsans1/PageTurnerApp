@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -59,9 +60,11 @@ class ReadingScreenKtTest {
             .assertIsDisplayed()
 
         // Exit button should be visible
-        composeTestRule.onNodeWithTag("exitButton")
+        composeTestRule.onNodeWithContentDescription("magnifying glass search icon")
             .assertExists()
             .assertIsDisplayed()
+            .performClick()
+
     }
 
     /**
@@ -154,8 +157,14 @@ class ReadingScreenKtTest {
                             )
                         }
                         composable("search") {
-                            SearchScreen(onNavigate = {})
+                            SearchScreen(
+                                chapter = chapter,
+                                chapters = listOf(chapter),
+                                searchViewModel = mockk(relaxed = true),
+                                onNavigate = {}
+                            )
                         }
+
                     }
                 }
             }

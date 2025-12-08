@@ -13,6 +13,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.data.Book
 import com.example.mobile_dev_project.data.BookViewModel
+import com.example.mobile_dev_project.data.Chapter
+import com.example.mobile_dev_project.data.SearchViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import io.mockk.every
 import io.mockk.mockk
@@ -45,10 +47,26 @@ class SearchScreenKtTest {
     /**
      * Sets up the SearchScreen composable for testing
      */
+    private val dummyChapter = Chapter(
+        chapterId = 1,
+        bookId = 1,
+        title = "Test Chapter",
+        order = 1,
+        url = ""
+    )
+
+    private val dummyChapters = listOf(dummyChapter)
+
+    private val mockSearchViewModel = mockk<SearchViewModel>(relaxed = true)
     private fun setSearchScreen() {
         composeTestRule.setContent {
             MobileDevProjectTheme {
-                SearchScreen(onNavigate = {})
+                SearchScreen(
+                    chapter = dummyChapter,
+                    chapters = dummyChapters,
+                    searchViewModel = mockSearchViewModel,
+                    onNavigate = { }
+                )
             }
         }
     }
@@ -132,7 +150,11 @@ class SearchScreenKtTest {
                 val navController = rememberNavController()
                 NavHost(navController, startDestination = "search") {
                     composable("search") {
-                        SearchScreen(onNavigate = { route -> navController.navigate(route) })
+                        SearchScreen(
+                            chapter = dummyChapter,
+                            chapters = dummyChapters,
+                            searchViewModel = mockSearchViewModel,
+                            onNavigate = { route -> navController.navigate(route) })
                     }
                     composable("table_of_contents/{bookId}") { backStackEntry ->
                         val bookId = backStackEntry.arguments?.getString("bookId")?.toIntOrNull() ?: 1
@@ -168,7 +190,10 @@ class SearchScreenKtTest {
                 val navController = rememberNavController()
                 NavHost(navController, startDestination = "search") {
                     composable("search") {
-                        SearchScreen(onNavigate = { route -> navController.navigate(route) })
+                        SearchScreen(
+                            chapter = dummyChapter,
+                            chapters = dummyChapters,
+                            searchViewModel = mockSearchViewModel,onNavigate = { route -> navController.navigate(route) })
                     }
                     composable("reading/{bookId}") { backStackEntry ->
                         // Simple fake ReadingScreen for testing navigation
