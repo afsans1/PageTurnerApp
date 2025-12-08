@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -107,7 +108,7 @@ class SearchScreenKtTest {
         setSearchScreen()
 
         // Custom text field should be visible
-        composeTestRule.onNodeWithTag("CustomTextField")
+        composeTestRule.onNodeWithTag("search_input")
             .assertExists()
             .assertIsDisplayed()
     }
@@ -218,4 +219,36 @@ class SearchScreenKtTest {
             .assertExists()
             .assertIsDisplayed()
     }
+
+    @Test
+    fun searchScreen_searchResults_Displayed() {
+        // Setup view model to have one search result
+        val fakeResults = listOf(
+            com.example.mobile_dev_project.data.SearchResult(
+                chapterId = 1,
+                snippet = "test snippet",
+                matchIndex = 0
+            )
+        )
+
+        every { mockSearchViewModel.searchResults } returns
+                MutableStateFlow(fakeResults).asStateFlow()
+
+        setSearchScreen()
+
+        // Input text and perform click on search icon
+        composeTestRule.onNodeWithTag("search_input")
+            .assertExists()
+            .performTextInput("test")
+
+        composeTestRule.onNodeWithContentDescription("search icon")
+            .assertExists()
+            .performClick()
+
+        // Verify the search results are displayed
+        composeTestRule.onNodeWithTag("search_results")
+            .assertExists()
+            .assertIsDisplayed()
+    }
+
 }
