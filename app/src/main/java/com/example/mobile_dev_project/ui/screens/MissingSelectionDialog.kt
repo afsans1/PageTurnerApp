@@ -11,7 +11,10 @@ import androidx.compose.ui.Modifier
  */
 @Composable
 fun MissingSelectionDialog(
+    title: String,
     message: String,
+    confirmText: String,
+    dismissText: String,
     onNavigateHome: () -> Unit,
     onDismiss: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -19,16 +22,16 @@ fun MissingSelectionDialog(
     AlertDialog(
         modifier = modifier,
         onDismissRequest = onDismiss,
-        title = { Text("Need a book") },
+        title = { Text(title) },
         text = { Text(message) },
         confirmButton = {
             TextButton(onClick = onNavigateHome) {
-                Text("Go to Home")
+                Text(confirmText)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(dismissText)
             }
         }
     )

@@ -7,6 +7,10 @@ private data class NavItem(
 )
 
 private fun buildNavItems(
+    homeLabel: String,
+    downloadLabel: String,
+    readingLabel: String,
+    tocLabel: String,
     onHome: () -> Unit,
     onDownload: () -> Unit,
     onToc: () -> Unit,
@@ -15,28 +19,28 @@ private fun buildNavItems(
 ): List<NavItem> {
     return listOf(
         NavItem(
-            label = "Home",
+            label = homeLabel,
             icon = Icons.Filled.Home,
             routePrefix = AppScreen.Home.route,
             selected = currentRoute?.startsWith(AppScreen.Home.route) == true,
             onClick = onHome
         ),
         NavItem(
-            label = "Download",
+            label = downloadLabel,
             icon = Icons.Filled.Download,
             routePrefix = AppScreen.DownloadBook.route,
             selected = currentRoute?.startsWith(AppScreen.DownloadBook.route) == true,
             onClick = onDownload
         ),
         NavItem(
-            label = "Reading",
+            label = readingLabel,
             icon = Icons.Filled.Book,
             routePrefix = "reading",
             selected = currentRoute?.startsWith("reading") == true,
             onClick = onReading
         ),
         NavItem(
-            label = "TOC",
+            label = tocLabel,
             icon = Icons.Filled.List,
             routePrefix = "table_of_contents",
             selected = currentRoute?.startsWith("table_of_contents") == true,
@@ -78,6 +82,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.res.stringResource
+import com.example.mobile_dev_project.R
 
 @Composable
 fun AppNavHost(
@@ -102,8 +108,16 @@ fun AppNavHost(
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
 
+    val missingTitleText = stringResource(id = R.string.missing_selection_title)
+    val missingConfirmText = stringResource(id = R.string.missing_selection_go_home)
+    val missingDismissText = stringResource(id = R.string.missing_selection_close)
+
     val navItems = remember(selectedBookId, chaptersForSelectedBook, currentRoute) {
         buildNavItems(
+            homeLabel = stringResource(id = R.string.nav_home),
+            downloadLabel = stringResource(id = R.string.nav_download),
+            readingLabel = stringResource(id = R.string.nav_reading),
+            tocLabel = stringResource(id = R.string.nav_toc),
             onHome = {
                 navController.navigate(AppScreen.Home.route) {
                     popUpTo(AppScreen.Home.route) { inclusive = false }
@@ -117,7 +131,7 @@ fun AppNavHost(
             },
             onToc = {
                 if (selectedBookId == null) {
-                    missingMessage = "Please pick a book to access this screen."
+                    missingMessage = stringResource(id = R.string.missing_selection_message)
                     showMissingDialog = true
                 } else {
                     navController.navigate(AppScreen.TableOfContents.createRoute(selectedBookId)) {
@@ -128,7 +142,7 @@ fun AppNavHost(
             onReading = {
                 val chapterId = chaptersForSelectedBook.firstOrNull()?.chapterId
                 if (selectedBookId == null || chapterId == null) {
-                    missingMessage = "Please pick a book to access this screen."
+                    missingMessage = stringResource(id = R.string.missing_selection_message)
                     showMissingDialog = true
                 } else {
                     navController.navigate(AppScreen.Reading.createRoute(chapterId))
@@ -186,7 +200,10 @@ fun AppNavHost(
 
     if (showMissingDialog) {
         MissingSelectionDialog(
+            title = missingTitleText,
             message = missingMessage,
+            confirmText = missingConfirmText,
+            dismissText = missingDismissText,
             onNavigateHome = {
                 showMissingDialog = false
                 navController.navigate(AppScreen.Home.route) {
@@ -247,7 +264,10 @@ private fun AppNavHostContent(
                     )
                 } else {
                     MissingSelectionDialog(
-                        message = "Please pick a book to access this screen.",
+                        title = stringResource(id = R.string.missing_selection_title),
+                        message = stringResource(id = R.string.missing_selection_message),
+                        confirmText = stringResource(id = R.string.missing_selection_go_home),
+                        dismissText = stringResource(id = R.string.missing_selection_close),
                         onNavigateHome = {
                             navController.navigate(AppScreen.Home.route) {
                                 popUpTo(AppScreen.Home.route)
@@ -258,7 +278,10 @@ private fun AppNavHostContent(
                 }
             } else {
                 MissingSelectionDialog(
-                    message = "Please pick a book to access this screen.",
+                    title = stringResource(id = R.string.missing_selection_title),
+                    message = stringResource(id = R.string.missing_selection_message),
+                    confirmText = stringResource(id = R.string.missing_selection_go_home),
+                    dismissText = stringResource(id = R.string.missing_selection_close),
                     onNavigateHome = {
                         navController.navigate(AppScreen.Home.route) {
                             popUpTo(AppScreen.Home.route)
@@ -291,7 +314,10 @@ private fun AppNavHostContent(
                     )
                 } else {
                     MissingSelectionDialog(
-                        message = "Please pick a book to access this screen.",
+                        title = stringResource(id = R.string.missing_selection_title),
+                        message = stringResource(id = R.string.missing_selection_message),
+                        confirmText = stringResource(id = R.string.missing_selection_go_home),
+                        dismissText = stringResource(id = R.string.missing_selection_close),
                         onNavigateHome = {
                             navController.navigate(AppScreen.Home.route) {
                                 popUpTo(AppScreen.Home.route)
@@ -302,7 +328,10 @@ private fun AppNavHostContent(
                 }
             } else {
                 MissingSelectionDialog(
-                    message = "Please pick a book to access this screen.",
+                    title = stringResource(id = R.string.missing_selection_title),
+                    message = stringResource(id = R.string.missing_selection_message),
+                    confirmText = stringResource(id = R.string.missing_selection_go_home),
+                    dismissText = stringResource(id = R.string.missing_selection_close),
                     onNavigateHome = {
                         navController.navigate(AppScreen.Home.route) {
                             popUpTo(AppScreen.Home.route)
@@ -319,7 +348,10 @@ private fun AppNavHostContent(
             val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
                 ?: run {
                     MissingSelectionDialog(
-                        message = "Please pick a book to access this screen.",
+                        title = stringResource(id = R.string.missing_selection_title),
+                        message = stringResource(id = R.string.missing_selection_message),
+                        confirmText = stringResource(id = R.string.missing_selection_go_home),
+                        dismissText = stringResource(id = R.string.missing_selection_close),
                         onNavigateHome = {
                             navController.navigate(AppScreen.Home.route) {
                                 popUpTo(AppScreen.Home.route)
@@ -344,7 +376,10 @@ private fun AppNavHostContent(
                 )
             } else {
                 MissingSelectionDialog(
-                    message = "Please pick a book to access this screen.",
+                    title = stringResource(id = R.string.missing_selection_title),
+                    message = stringResource(id = R.string.missing_selection_message),
+                    confirmText = stringResource(id = R.string.missing_selection_go_home),
+                    dismissText = stringResource(id = R.string.missing_selection_close),
                     onNavigateHome = {
                         navController.navigate(AppScreen.Home.route) {
                             popUpTo(AppScreen.Home.route)
@@ -366,7 +401,10 @@ private fun AppNavHostContent(
             } else {
                 Log.e("TableOfContents", "Invalid bookId in route")
                 MissingSelectionDialog(
-                    message = "Please pick a book to access this screen.",
+                    title = stringResource(id = R.string.missing_selection_title),
+                    message = stringResource(id = R.string.missing_selection_message),
+                    confirmText = stringResource(id = R.string.missing_selection_go_home),
+                    dismissText = stringResource(id = R.string.missing_selection_close),
                     onNavigateHome = {
                         navController.navigate(AppScreen.Home.route) {
                             popUpTo(AppScreen.Home.route)
