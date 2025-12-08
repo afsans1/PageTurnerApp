@@ -100,6 +100,7 @@ fun AppNavHost(
 
 
     val selectedBookId by bookViewModel.selectedBookId.collectAsState()
+
     val chaptersForSelectedBook = selectedBookId?.let { id ->
         bookViewModel.getChaptersForBook(id).collectAsState(initial = emptyList()).value
     } ?: emptyList()
