@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -15,7 +14,7 @@ import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.screens.*
 import androidx.compose.ui.platform.LocalContext
 import java.io.File
-import com.example.mobile_dev_project.data.Book
+import com.example.mobile_dev_project.data.SearchViewModel
 
 @Composable
 fun AppNavHost(
@@ -26,6 +25,7 @@ fun AppNavHost(
     val context = LocalContext.current
 
     val bookViewModel : BookViewModel = hiltViewModel()
+    val searchViewModel : SearchViewModel = hiltViewModel()
 
 
     NavHost(
@@ -69,9 +69,50 @@ fun AppNavHost(
             }
         }
 
+        composable("reading_search/{chapterId}/{matchIndex}") { backStackEntry ->
+            val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
+            val matchIndex = backStackEntry.arguments?.getString("matchIndex")?.toIntOrNull()
 
-        composable(AppScreen.Search.route) {
-            SearchScreen(onNavigate = { navController.navigate(it) })
+            if (chapterId != null && matchIndex != null) {
+                val chapterState =
+                    bookViewModel.getChapterById(chapterId).collectAsState(initial = null)
+                val chapter = chapterState.value
+
+                if (chapter != null) {
+                    val chapterFile = File(chapter.url)
+                    val chapterRepository = bookViewModel.chapterRepositoryPublic
+
+                    ReadingScreen(
+                        chapterFile = chapterFile,
+                        chapter = chapter,
+                        chapterRepository = chapterRepository,
+                        onNavigate = { navController.navigate(it) },
+                        matchIndex = matchIndex,
+                    )
+                }
+            }
+        }
+
+
+        composable("search/{chapterId}") { backStackEntry ->
+
+            val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
+                ?: return@composable
+
+            val chapterState = bookViewModel.getChapterById(chapterId).collectAsState(initial = null)
+            val chapter = chapterState.value
+
+            if (chapter != null){
+                val bookChapters = bookViewModel.getChaptersForBook(chapter.bookId).collectAsState(initial=null).value
+
+                SearchScreen(
+                    chapter = chapter,
+                    chapters = bookChapters ?: emptyList(),
+                    onNavigate = { navController.navigate(it) },
+                    searchViewModel = searchViewModel
+                )
+            }
+
         }
 
         composable("table_of_contents/{bookId}") { backStackEntry ->
