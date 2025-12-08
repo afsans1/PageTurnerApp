@@ -1,3 +1,41 @@
+package com.example.mobile_dev_project.ui.navigation
+
+import android.util.Log
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.mobile_dev_project.data.BookViewModel
+import com.example.mobile_dev_project.data.DownloadViewModel
+import com.example.mobile_dev_project.ui.screens.*
+import androidx.compose.ui.platform.LocalContext
+import java.io.File
+import com.example.mobile_dev_project.data.SearchViewModel
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.List
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.ui.res.stringResource
+import com.example.mobile_dev_project.R
+
 private data class NavItem(
     val label: String,
     val icon: ImageVector,
@@ -48,42 +86,6 @@ private fun buildNavItems(
         ),
     )
 }
-package com.example.mobile_dev_project.ui.navigation
-
-import android.util.Log
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import com.example.mobile_dev_project.data.BookViewModel
-import com.example.mobile_dev_project.data.DownloadViewModel
-import com.example.mobile_dev_project.ui.screens.*
-import androidx.compose.ui.platform.LocalContext
-import java.io.File
-import com.example.mobile_dev_project.data.SearchViewModel
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.res.stringResource
-import com.example.mobile_dev_project.R
 
 @Composable
 fun AppNavHost(
