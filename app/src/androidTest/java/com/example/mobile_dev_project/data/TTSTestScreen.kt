@@ -16,12 +16,13 @@ fun TtsTestScreen(vm: TtsViewModel = viewModel()) {
     val pitch by vm.pitch.collectAsState()
 
     Column(modifier = Modifier.padding(16.dp)) {
-
+        // Display current TTS state (Idle / Playing / Paused)
         Text(
             text = "State: $state",
             modifier = Modifier.testTag("stateText")
         )
 
+        // Play button triggers TTS playback
         Button(
             onClick = { vm.play() },
             modifier = Modifier
@@ -29,6 +30,7 @@ fun TtsTestScreen(vm: TtsViewModel = viewModel()) {
                 .testTag("playButton")
         ) { Text("Play") }
 
+        // Pause button pauses TTS playback
         Button(
             onClick = { vm.pause() },
             modifier = Modifier
@@ -36,6 +38,8 @@ fun TtsTestScreen(vm: TtsViewModel = viewModel()) {
                 .testTag("pauseButton")
         ) { Text("Pause") }
 
+
+        // Stop button resets state and stops playback
         Button(
             onClick = { vm.stop() },
             modifier = Modifier
