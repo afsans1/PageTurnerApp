@@ -43,18 +43,6 @@ fun TtsTestScreen(vm: TtsViewModel = viewModel()) {
                 .testTag("stopButton")
         ) { Text("Stop") }
 
-        Text("Rate: $rate")
-        Slider(
-            value = rate,
-            onValueChange = { vm.setRate(it) },
-            modifier = Modifier.testTag("rateSlider")
-        )
 
-        Text("Pitch: $pitch")
-        Slider(
-            value = pitch,
-            onValueChange = { vm.setPitch(it) },
-            modifier = Modifier.testTag("pitchSlider")
-        )
     }
 }
