@@ -127,6 +127,7 @@ fun SearchScreen(chapter: Chapter, chapters: List<Chapter>, onNavigate: (String)
             modifier = Modifier
                 .fillMaxHeight(0.5f)
                 .verticalScroll(scrollState)
+                .testTag("search_results")
         ) {
         if (searchResults.isEmpty() && searchInput.isEmpty()) {
             Text("Enter a search term to view results")
@@ -174,7 +175,7 @@ fun CustomTextField (title: String, textState: String, onTextChange: (String) ->
         singleLine = true,
         label = { Text(title) },
         textStyle = TextStyle (fontWeight = FontWeight.Bold, fontSize = 30.sp),
-        modifier = Modifier.testTag("CustomTextField").fillMaxWidth(0.7f)
+        modifier = Modifier.testTag("search_input").fillMaxWidth(0.7f)
             //Used the following link to figure out how to do an action when Enter button is clicked:
             // https://developer.android.com/develop/ui/compose/touch-input/keyboard-input/commands
         .onPreviewKeyEvent {
