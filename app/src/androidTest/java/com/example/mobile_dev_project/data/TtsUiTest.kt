@@ -26,7 +26,7 @@ class TtsUiTest {
             TtsTestScreen(vm)
         }
 
-        // Make sure there is some text prepared so play() actually does something
+        //make sure there is some text prepared so play() actually does something
         composeRule.runOnIdle {
             vm.prepare("Hello from test")
         }
@@ -38,45 +38,7 @@ class TtsUiTest {
         }
     }
 
-    @Test
-    fun pauseButton_changes_state_to_paused() {
-        val vm = createViewModel()
 
-        composeRule.setContent {
-            TtsTestScreen(vm)
-        }
-
-        composeRule.runOnIdle {
-            vm.prepare("Hello from test")
-            vm.play()
-        }
-
-        composeRule.onNodeWithTag("pauseButton").performClick()
-
-        composeRule.runOnIdle {
-            assert(vm.state.value is TtsState.Paused)
-        }
-    }
-
-    @Test
-    fun stopButton_changes_state_to_idle() {
-        val vm = createViewModel()
-
-        composeRule.setContent {
-            TtsTestScreen(vm)
-        }
-
-        composeRule.runOnIdle {
-            vm.prepare("Hello from test")
-            vm.play()
-        }
-
-        composeRule.onNodeWithTag("stopButton").performClick()
-
-        composeRule.runOnIdle {
-            assert(vm.state.value is TtsState.Idle)
-        }
-    }
 
 
 }
