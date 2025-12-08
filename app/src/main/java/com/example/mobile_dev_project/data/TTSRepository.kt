@@ -13,6 +13,7 @@ import java.util.Locale
 
 class TTSRepository(private val context: Context) {
 
+
     private val repoScope = CoroutineScope(Dispatchers.Default)
 
     private val _state = MutableStateFlow<TtsState>(TtsState.Idle)

@@ -14,6 +14,7 @@ import com.example.mobile_dev_project.data.Book
 import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.data.Chapter
 import com.example.mobile_dev_project.data.DownloadViewModel
+import com.example.mobile_dev_project.data.SearchViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import io.mockk.every
 import io.mockk.mockk
@@ -115,6 +116,17 @@ class TableOfContentsScreenKtTest {
     /**
      * Test: Clicking exit button should navigate to SearchScreen
      */
+    private val dummyChapter = Chapter(
+        chapterId = 1,
+        bookId = 1,
+        title = "Test Chapter",
+        order = 1,
+        url = ""
+    )
+
+    private val dummyChapters = listOf(dummyChapter)
+
+    private val mockSearchViewModel = mockk<SearchViewModel>(relaxed = true)
     @Test
     fun tableOfContentsScreen_exitButton_navigatesToSearchScreen() {
         composeTestRule.setContent {
@@ -129,7 +141,11 @@ class TableOfContentsScreenKtTest {
                         )
                     }
                     composable("search") {
-                        SearchScreen(onNavigate = {})
+                        SearchScreen(
+                            chapter = dummyChapter,
+                            chapters = dummyChapters,
+                            searchViewModel = mockSearchViewModel,
+                            onNavigate = {})
                     }
                 }
             }

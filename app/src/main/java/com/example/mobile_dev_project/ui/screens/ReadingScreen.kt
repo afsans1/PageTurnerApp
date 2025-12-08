@@ -31,7 +31,10 @@ import com.example.mobile_dev_project.ui.theme.primaryLight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mobile_dev_project.data.TTSRepository
 import com.example.mobile_dev_project.data.TtsViewModel
 
 
@@ -58,7 +61,9 @@ fun ReadingScreen(
     }.collectAsState(initial = emptyList())
 
     val context = LocalContext.current
-    val ttsViewModel = remember { TtsViewModel(context) }
+    val repo = remember { TTSRepository(context) }
+    val ttsViewModel = remember { TtsViewModel(repo) }
+
 
     if (chapters.isEmpty()) {
         Row(
