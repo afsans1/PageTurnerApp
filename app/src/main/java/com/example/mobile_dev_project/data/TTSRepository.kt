@@ -2,6 +2,7 @@ package com.example.mobile_dev_project.data
 
 import android.content.Context
 import android.os.Bundle
+import android.os.Build
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import kotlinx.coroutines.CoroutineScope
@@ -57,6 +58,12 @@ class TTSRepository(private val context: Context) {
         tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
                 repoScope.launch { _state.emit(TtsState.Playing) }
+            }
+
+            override fun onRangeStart(utteranceId: String?, start: Int, end: Int, frame: Int) {
+                // API 26+: keep track of progress so pause/resume continues where it left off
+                offset = start
+                repoScope.launch { _highlight.emit(start) }
             }
 
             override fun onDone(utteranceId: String?) {

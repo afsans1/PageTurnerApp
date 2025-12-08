@@ -24,6 +24,10 @@ class BookViewModel @Inject constructor(
     ) : ViewModel() {
         private val _allBooks = MutableStateFlow<List<Book>>(emptyList())
         val allBooks: StateFlow<List<Book>> = _allBooks.asStateFlow()
+
+        // Track currently selected book for navigation purposes
+        private val _selectedBookId = MutableStateFlow<Int?>(null)
+        val selectedBookId: StateFlow<Int?> = _selectedBookId.asStateFlow()
         //added to use them in reading screen
         val bookRepositoryPublic: BookRepository
             get() = repository
@@ -57,6 +61,7 @@ class BookViewModel @Inject constructor(
             val currentTime = java.util.Date().toString()
             repository.updateLastAccessed(bookId, currentTime)
         }
+        selectBook(bookId)
     }
 
     var bookUrl by mutableStateOf("")
@@ -76,4 +81,11 @@ class BookViewModel @Inject constructor(
         return chapterRepository.getChapterById(id)
     }
 
+    fun selectBook(bookId: Int) {
+        _selectedBookId.value = bookId
+    }
+
+    fun clearSelectedBook() {
+        _selectedBookId.value = null
+    }
 }

@@ -154,6 +154,7 @@ fun HomeScreen(
                 modifier = Modifier.weight(1f),
                 onBookClick = { book ->
                     viewModel.updateLastAccessed(book.id)
+                    viewModel.selectBook(book.id)
                     onNavigate(AppScreen.TableOfContents.createRoute(book.id))
                 }
             )

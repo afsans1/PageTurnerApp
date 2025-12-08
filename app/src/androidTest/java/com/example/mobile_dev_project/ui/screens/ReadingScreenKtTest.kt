@@ -4,18 +4,22 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.mobile_dev_project.data.Chapter
 import com.example.mobile_dev_project.data.ChapterRepository
+import com.example.mobile_dev_project.data.SearchViewModel
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
+import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -59,8 +63,8 @@ class ReadingScreenKtTest {
             .assertExists()
             .assertIsDisplayed()
 
-        // Exit button should be visible
-        composeTestRule.onNodeWithContentDescription("magnifying glass search icon")
+        // Exit button should be visible (empty state uses exitButton tag)
+        composeTestRule.onNodeWithTag("exitButton")
             .assertExists()
             .assertIsDisplayed()
             .performClick()
@@ -156,11 +160,15 @@ class ReadingScreenKtTest {
                                 onNavigate = { route -> navController.navigate(route) }
                             )
                         }
-                        composable("search") {
+                        composable("search/{chapterId}") { backStackEntry ->
+                            val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull() ?: chapter.chapterId
+                            val chapterForSearch = chapter.copy(chapterId = chapterId)
+                            val mockSearchViewModel = mockk<SearchViewModel>(relaxed = true)
+                            every { mockSearchViewModel.searchResults } returns MutableStateFlow(emptyList<com.example.mobile_dev_project.data.SearchResult>()).asStateFlow()
                             SearchScreen(
-                                chapter = chapter,
-                                chapters = listOf(chapter),
-                                searchViewModel = mockk(relaxed = true),
+                                chapter = chapterForSearch,
+                                chapters = listOf(chapterForSearch),
+                                searchViewModel = mockSearchViewModel,
                                 onNavigate = {}
                             )
                         }
@@ -169,8 +177,8 @@ class ReadingScreenKtTest {
                 }
             }
 
-            // User clicks the exit button (in header when chapters exist)
-            composeTestRule.onNodeWithTag("exitButton")
+            // User clicks the search/exit icon in the header when chapters exist
+            composeTestRule.onNodeWithContentDescription("magnifying glass search icon")
                 .assertExists()
                 .assertIsDisplayed()
                 .performClick()
@@ -181,6 +189,68 @@ class ReadingScreenKtTest {
                 .assertIsDisplayed()
         } finally {
             // Clean up test files
+            chapterFile.delete()
+            chaptersDir.delete()
+            testDir.delete()
+        }
+    }
+
+    /**
+     * Test: TOC icon navigates to the correct table_of_contents route with bookId
+     */
+    @Test
+    fun readingScreen_tocIcon_navigatesWithBookId() {
+        val testDir = File.createTempFile("test_book", null)
+        testDir.delete()
+        testDir.mkdirs()
+        val chaptersDir = File(testDir, "chapters")
+        chaptersDir.mkdirs()
+        val chapterFile = File(chaptersDir, "chapter1.html")
+        chapterFile.writeText("<html><body>Test chapter</body></html>")
+
+        val chapter = Chapter(
+            chapterId = 1,
+            bookId = 42,
+            title = "Chapter 1",
+            order = 1,
+            url = chapterFile.absolutePath
+        )
+        val mockChapterRepository = mockk<ChapterRepository>(relaxed = true)
+
+        try {
+            composeTestRule.setContent {
+                MobileDevProjectTheme {
+                    val navController = rememberNavController()
+                    NavHost(navController, startDestination = "reading") {
+                        composable("reading") {
+                            ReadingScreen(
+                                chapterFile = chapterFile,
+                                chapter = chapter,
+                                chapterRepository = mockChapterRepository,
+                                onNavigate = { route -> navController.navigate(route) }
+                            )
+                        }
+                        composable("table_of_contents/{bookId}") { backStackEntry ->
+                            val bookIdArg = backStackEntry.arguments?.getString("bookId")
+                            Text(
+                                text = "TOC for $bookIdArg",
+                                modifier = Modifier.testTag("TOCScreenTag")
+                            )
+                        }
+                    }
+                }
+            }
+
+            composeTestRule.onNodeWithContentDescription("hamburger menu icon")
+                .assertExists()
+                .assertIsDisplayed()
+                .performClick()
+
+            composeTestRule.onNodeWithTag("TOCScreenTag")
+                .assertExists()
+                .assertIsDisplayed()
+                .assertTextEquals("TOC for 42")
+        } finally {
             chapterFile.delete()
             chaptersDir.delete()
             testDir.delete()
