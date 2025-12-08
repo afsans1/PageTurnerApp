@@ -320,8 +320,9 @@ private fun TtsControlBar(
 
     val isPlaying = ttsState is TtsState.Playing
     val isIdle = ttsState is TtsState.Idle
+    val isReady = ttsState is TtsState.Ready
 
-    AnimatedVisibility(visible = !isIdle) {
+    AnimatedVisibility(visible = !isIdle && !isReady) {
         Column(
             modifier = modifier
                 .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
