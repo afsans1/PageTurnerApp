@@ -307,7 +307,7 @@ fun ReadingScreenHeader(
             modifier = Modifier
                 .size(dimensionResource(id = R.dimen.padding_40))
                 .clickable {
-                    onNavigate(AppScreen.TableOfContents.createRoute(1))
+                    onNavigate(AppScreen.TableOfContents.createRoute(chapter.bookId))
                 }
         )
         Icon(

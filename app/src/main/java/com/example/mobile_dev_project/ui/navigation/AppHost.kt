@@ -65,7 +65,27 @@ fun AppNavHost(
                         chapterRepository = chapterRepository,
                         onNavigate = { navController.navigate(it) }
                     )
+                } else {
+                    MissingSelectionDialog(
+                        message = "Please pick a book to access this screen.",
+                        onNavigateHome = {
+                            navController.navigate(AppScreen.Home.route) {
+                                popUpTo(AppScreen.Home.route)
+                            }
+                        },
+                        onDismiss = { navController.popBackStack() }
+                    )
                 }
+            } else {
+                MissingSelectionDialog(
+                    message = "Please pick a book to access this screen.",
+                    onNavigateHome = {
+                        navController.navigate(AppScreen.Home.route) {
+                            popUpTo(AppScreen.Home.route)
+                        }
+                    },
+                    onDismiss = { navController.popBackStack() }
+                )
             }
         }
 
@@ -89,7 +109,27 @@ fun AppNavHost(
                         onNavigate = { navController.navigate(it) },
                         matchIndex = matchIndex,
                     )
+                } else {
+                    MissingSelectionDialog(
+                        message = "Please pick a book to access this screen.",
+                        onNavigateHome = {
+                            navController.navigate(AppScreen.Home.route) {
+                                popUpTo(AppScreen.Home.route)
+                            }
+                        },
+                        onDismiss = { navController.popBackStack() }
+                    )
                 }
+            } else {
+                MissingSelectionDialog(
+                    message = "Please pick a book to access this screen.",
+                    onNavigateHome = {
+                        navController.navigate(AppScreen.Home.route) {
+                            popUpTo(AppScreen.Home.route)
+                        }
+                    },
+                    onDismiss = { navController.popBackStack() }
+                )
             }
         }
 
@@ -97,7 +137,18 @@ fun AppNavHost(
         composable("search/{chapterId}") { backStackEntry ->
 
             val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
-                ?: return@composable
+                ?: run {
+                    MissingSelectionDialog(
+                        message = "Please pick a book to access this screen.",
+                        onNavigateHome = {
+                            navController.navigate(AppScreen.Home.route) {
+                                popUpTo(AppScreen.Home.route)
+                            }
+                        },
+                        onDismiss = { navController.popBackStack() }
+                    )
+                    return@composable
+                }
 
             val chapterState = bookViewModel.getChapterById(chapterId).collectAsState(initial = null)
             val chapter = chapterState.value
@@ -110,6 +161,16 @@ fun AppNavHost(
                     chapters = bookChapters ?: emptyList(),
                     onNavigate = { navController.navigate(it) },
                     searchViewModel = searchViewModel
+                )
+            } else {
+                MissingSelectionDialog(
+                    message = "Please pick a book to access this screen.",
+                    onNavigateHome = {
+                        navController.navigate(AppScreen.Home.route) {
+                            popUpTo(AppScreen.Home.route)
+                        }
+                    },
+                    onDismiss = { navController.popBackStack() }
                 )
             }
 
@@ -124,6 +185,15 @@ fun AppNavHost(
                 )
             } else {
                 Log.e("TableOfContents", "Invalid bookId in route")
+                MissingSelectionDialog(
+                    message = "Please pick a book to access this screen.",
+                    onNavigateHome = {
+                        navController.navigate(AppScreen.Home.route) {
+                            popUpTo(AppScreen.Home.route)
+                        }
+                    },
+                    onDismiss = { navController.popBackStack() }
+                )
             }
         }
 
