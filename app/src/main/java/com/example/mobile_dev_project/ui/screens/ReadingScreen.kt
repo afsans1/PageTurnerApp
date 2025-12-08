@@ -154,15 +154,13 @@ fun ReadingScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = if (isImmersiveMode) Arrangement.Center else Arrangement.SpaceBetween
         ) {
-            AnimatedVisibility(visible = !isImmersiveMode) {
-                bookDir?.let {
-                    ReadingScreenHeader(
-                        bookName = it.name,
-                        chapterNumber = currentPage + 1,
-                        onNavigate = onNavigate,
-                        chapter= chapter
-                    )
-                }
+            bookDir?.let {
+                ReadingScreenHeader(
+                    bookName = it.name,
+                    chapterNumber = currentPage + 1,
+                    onNavigate = onNavigate,
+                    chapter= chapter
+                )
             }
 
             // Track scroll save timestamps per chapter
@@ -506,19 +504,18 @@ private fun TtsControlBar(
 fun ReadingScreenHeader(
     bookName: String,
     chapter: Chapter,
-    chapterNumber: Int,
     onNavigate: (String) -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(dimensionResource(id = R.dimen.padding_100))
+            .height(dimensionResource(id = R.dimen.padding_10))
             .background(primaryLight)
             .padding(dimensionResource(id = R.dimen.padding_10)),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        Text(text = stringResource(R.string.chapter_title, chapterNumber), fontSize = 30.sp)
+        Text(text = chapter.title, fontSize = 15.sp)
         Spacer(Modifier.width(dimensionResource(id = R.dimen.padding_10)))
         Icon(
             painter = painterResource(R.drawable.outline_menu_24),

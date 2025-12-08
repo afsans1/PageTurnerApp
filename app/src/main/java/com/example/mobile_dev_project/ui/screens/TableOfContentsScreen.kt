@@ -114,11 +114,3 @@ fun TableOfContentsScreen(
         }
     }
 }
-
-//@Preview(showBackground = true, showSystemUi = true)
-//@Composable
-//fun TableOfContentsScreenPreview() {
-//    MobileDevProjectTheme {
-//        TableOfContentsScreen(onNavigate = {})
-//    }
-//}
