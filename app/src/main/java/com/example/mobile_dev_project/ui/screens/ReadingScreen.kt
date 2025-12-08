@@ -155,13 +155,19 @@ fun ReadingScreen(
             verticalArrangement = if (isImmersiveMode) Arrangement.Center else Arrangement.SpaceBetween
         ) {
             bookDir?.let {
+                // find correct chapter object for this current page
+                val currentChapterFile = chapters[currentPage]
+                val chaptersList = allChaptersForBook.value.ifEmpty { listOf(chapter) }
+                val currentChapterObj = findChapterByFile(currentChapterFile, chaptersList) ?: chapter
+
                 ReadingScreenHeader(
                     bookName = it.name,
                     chapterNumber = currentPage + 1,
                     onNavigate = onNavigate,
-                    chapter= chapter
+                    chapter = currentChapterObj
                 )
             }
+
 
             // Track scroll save timestamps per chapter
             val lastScrollUpdateTime = remember { mutableStateMapOf<Int, Long>() }
@@ -509,30 +515,35 @@ fun ReadingScreenHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(dimensionResource(id = R.dimen.padding_10))
+            .height(dimensionResource(id = R.dimen.padding_100))
             .background(primaryLight)
             .padding(dimensionResource(id = R.dimen.padding_10)),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
+
+
         Text(text = chapter.title, fontSize = 15.sp)
         Spacer(Modifier.width(dimensionResource(id = R.dimen.padding_10)))
-        Icon(
-            painter = painterResource(R.drawable.outline_menu_24),
-            contentDescription = "hamburger menu icon",
-            modifier = Modifier
-                .size(dimensionResource(id = R.dimen.padding_40))
-                .clickable {
-                    onNavigate(AppScreen.TableOfContents.createRoute(chapter.bookId))
-                }
-        )
-        Icon(
-            painter = painterResource(R.drawable.baseline_search_24),
-            contentDescription = "magnifying glass search icon", modifier = Modifier
-                .size(dimensionResource(id = R.dimen.padding_40))
-                .clickable {
-                    onNavigate(AppScreen.Search.createRoute(chapterId = chapter.chapterId))
-                })
+        Row{
+            Icon(
+                painter = painterResource(R.drawable.outline_menu_24),
+                contentDescription = "hamburger menu icon",
+                modifier = Modifier
+                    .size(dimensionResource(id = R.dimen.padding_40))
+                    .clickable {
+                        onNavigate(AppScreen.TableOfContents.createRoute(chapter.bookId))
+                    }
+            )
+            Icon(
+                painter = painterResource(R.drawable.baseline_search_24),
+                contentDescription = "magnifying glass search icon", modifier = Modifier
+                    .size(dimensionResource(id = R.dimen.padding_40))
+                    .clickable {
+                        onNavigate(AppScreen.Search.createRoute(chapterId = chapter.chapterId))
+                    })
+        }
+
     }
 }
 
