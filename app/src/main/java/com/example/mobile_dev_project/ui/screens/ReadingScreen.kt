@@ -62,6 +62,7 @@ fun ReadingScreen(
     chapterRepository: ChapterRepository,
     onNavigate: (String) -> Unit,
     matchIndex: Int? = null,
+    ttsViewModel: TtsViewModel? = null
 ) {
     val bookDir = remember(chapterFile) { chapterFile.parentFile?.parentFile }
     val chapters = remember(bookDir) { getChaptersForBook(bookDir!!) }
@@ -79,7 +80,7 @@ fun ReadingScreen(
 
     val context = LocalContext.current
     val repo = remember { TTSRepository(context) }
-    val ttsViewModel = remember { TtsViewModel(repo) }
+    val providedTtsViewModel = ttsViewModel ?: remember { TtsViewModel(repo) }
 
 
     if (chapters.isEmpty()) {
@@ -284,22 +285,24 @@ fun ReadingScreen(
 
             Button(
                 onClick = {
-                    ttsViewModel.prepare(limited)
-                    ttsViewModel.play()
+                    providedTtsViewModel.prepare(limited)
+                    providedTtsViewModel.play()
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .testTag("SpeakButton")
             ) {
                 Text("Speak")
             }
 
             TtsControlBar(
-                ttsViewModel = ttsViewModel,
+                ttsViewModel = providedTtsViewModel,
                 preparedText = limited,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .testTag("TtsBar")
             )
         }
     }
@@ -338,13 +341,13 @@ private fun TtsControlBar(
                         }
                         ttsViewModel.play()
                     }
-                }) {
+                }, modifier = Modifier.testTag("TtsPlayPause")) {
                     Icon(
                         imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                         contentDescription = if (isPlaying) "Pause" else "Play"
                     )
                 }
-                IconButton(onClick = { ttsViewModel.stop() }) {
+                IconButton(onClick = { ttsViewModel.stop() }, modifier = Modifier.testTag("TtsStop")) {
                     Icon(imageVector = Icons.Filled.Stop, contentDescription = "Stop")
                 }
             }
@@ -363,11 +366,15 @@ private fun TtsControlBar(
                         ttsViewModel.setRate(newRate)
                     },
                     valueRange = -0.5f..1f,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("TtsSpeedSlider")
                 )
                 Text(
                     text = "${((1f + speedSliderValue) * 100).roundToInt()}%",
-                    modifier = Modifier.padding(start = 8.dp),
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .testTag("TtsSpeedValue"),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -384,11 +391,15 @@ private fun TtsControlBar(
                         ttsViewModel.setPitch(clamped)
                     },
                     valueRange = 0.5f..2f,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("TtsPitchSlider")
                 )
                 Text(
                     text = "${(pitch * 100).roundToInt()}%",
-                    modifier = Modifier.padding(start = 8.dp),
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .testTag("TtsPitchValue"),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
