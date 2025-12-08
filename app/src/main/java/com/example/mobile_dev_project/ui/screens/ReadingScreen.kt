@@ -36,6 +36,23 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mobile_dev_project.data.TTSRepository
 import com.example.mobile_dev_project.data.TtsViewModel
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.font.FontWeight
+import com.example.mobile_dev_project.data.TtsState
+import kotlin.math.roundToInt
 
 
 @Composable
@@ -260,25 +277,121 @@ fun ReadingScreen(
                     if (currentPage < chapters.size - 1) coroutineScope.launch { pagerState.animateScrollToPage(currentPage + 1) }
                 }
             )
+            val currentChapterFile = chapters[currentPage]
+            val htmlContent = currentChapterFile.readText()
+            val cleaned = htmlToPlainText(htmlContent)
+            val limited = cleaned.take(4000)
+
             Button(
                 onClick = {
-                    val currentChapterFile = chapters[currentPage]
-                    val htmlContent = currentChapterFile.readText()
-                    val cleaned = htmlToPlainText(htmlContent)
-                    //adding limit so that it doesnt bug
-                    val limited = cleaned.take(4000)
                     ttsViewModel.prepare(limited)
                     ttsViewModel.play()
-
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Text("Speak")
             }
 
+            TtsControlBar(
+                ttsViewModel = ttsViewModel,
+                preparedText = limited,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            )
+        }
+    }
+}
 
+@Composable
+private fun TtsControlBar(
+    ttsViewModel: TtsViewModel,
+    preparedText: String,
+    modifier: Modifier = Modifier
+) {
+    val ttsState by ttsViewModel.state.collectAsState()
+    val rate by ttsViewModel.rate.collectAsState()
+    val pitch by ttsViewModel.pitch.collectAsState()
+
+    val isPlaying = ttsState is TtsState.Playing
+    val isIdle = ttsState is TtsState.Idle
+
+    AnimatedVisibility(visible = !isIdle) {
+        Column(
+            modifier = modifier
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+                .padding(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = {
+                    if (isPlaying) {
+                        ttsViewModel.pause()
+                    } else {
+                        if (isIdle) {
+                            ttsViewModel.prepare(preparedText)
+                        }
+                        ttsViewModel.play()
+                    }
+                }) {
+                    Icon(
+                        imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                        contentDescription = if (isPlaying) "Pause" else "Play"
+                    )
+                }
+                IconButton(onClick = { ttsViewModel.stop() }) {
+                    Icon(imageVector = Icons.Filled.Stop, contentDescription = "Stop")
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+
+            val speedSliderValue = (rate - 1f).coerceIn(-0.5f, 1f) // -50% to +100%
+            Text(text = "Speed", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Slider(
+                    value = speedSliderValue,
+                    onValueChange = { delta ->
+                        val newRate = (1f + delta).coerceIn(0.5f, 2f)
+                        ttsViewModel.setRate(newRate)
+                    },
+                    valueRange = -0.5f..1f,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "${((1f + speedSliderValue) * 100).roundToInt()}%",
+                    modifier = Modifier.padding(start = 8.dp),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            Text(text = "Pitch", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Slider(
+                    value = pitch.coerceIn(0.5f, 2f),
+                    onValueChange = { newPitch ->
+                        val clamped = newPitch.coerceIn(0.5f, 2f)
+                        ttsViewModel.setPitch(clamped)
+                    },
+                    valueRange = 0.5f..2f,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "${(pitch * 100).roundToInt()}%",
+                    modifier = Modifier.padding(start = 8.dp),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
     }
 }
