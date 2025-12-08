@@ -110,16 +110,31 @@ fun AppNavHost(
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
 
+    val homeLabel = stringResource(id = R.string.nav_home)
+    val downloadLabel = stringResource(id = R.string.nav_download)
+    val readingLabel = stringResource(id = R.string.nav_reading)
+    val tocLabel = stringResource(id = R.string.nav_toc)
+
+    val missingMessageText = stringResource(id = R.string.missing_selection_message)
     val missingTitleText = stringResource(id = R.string.missing_selection_title)
     val missingConfirmText = stringResource(id = R.string.missing_selection_go_home)
     val missingDismissText = stringResource(id = R.string.missing_selection_close)
 
-    val navItems = remember(selectedBookId, chaptersForSelectedBook, currentRoute) {
+    val navItems = remember(
+        selectedBookId,
+        chaptersForSelectedBook,
+        currentRoute,
+        homeLabel,
+        downloadLabel,
+        readingLabel,
+        tocLabel,
+        missingMessageText
+    ) {
         buildNavItems(
-            homeLabel = stringResource(id = R.string.nav_home),
-            downloadLabel = stringResource(id = R.string.nav_download),
-            readingLabel = stringResource(id = R.string.nav_reading),
-            tocLabel = stringResource(id = R.string.nav_toc),
+            homeLabel = homeLabel,
+            downloadLabel = downloadLabel,
+            readingLabel = readingLabel,
+            tocLabel = tocLabel,
             onHome = {
                 navController.navigate(AppScreen.Home.route) {
                     popUpTo(AppScreen.Home.route) { inclusive = false }
@@ -132,11 +147,12 @@ fun AppNavHost(
                 }
             },
             onToc = {
-                if (selectedBookId == null) {
-                    missingMessage = stringResource(id = R.string.missing_selection_message)
+                val bookId = selectedBookId
+                if (bookId == null) {
+                    missingMessage = missingMessageText
                     showMissingDialog = true
                 } else {
-                    navController.navigate(AppScreen.TableOfContents.createRoute(selectedBookId)) {
+                    navController.navigate(AppScreen.TableOfContents.createRoute(bookId)) {
                         launchSingleTop = true
                     }
                 }
@@ -144,7 +160,7 @@ fun AppNavHost(
             onReading = {
                 val chapterId = chaptersForSelectedBook.firstOrNull()?.chapterId
                 if (selectedBookId == null || chapterId == null) {
-                    missingMessage = stringResource(id = R.string.missing_selection_message)
+                    missingMessage = missingMessageText
                     showMissingDialog = true
                 } else {
                     navController.navigate(AppScreen.Reading.createRoute(chapterId))
@@ -173,6 +189,8 @@ fun AppNavHost(
             AppNavHostContent(
                 navController = navController,
                 downloadViewModel = downloadViewModel,
+                bookViewModel = bookViewModel,
+                searchViewModel = searchViewModel,
                 widthSizeClass = widthSizeClass,
                 modifier = Modifier
                     .fillMaxSize()
@@ -194,6 +212,8 @@ fun AppNavHost(
             AppNavHostContent(
                 navController = navController,
                 downloadViewModel = downloadViewModel,
+                bookViewModel = bookViewModel,
+                searchViewModel = searchViewModel,
                 widthSizeClass = widthSizeClass,
                 modifier = Modifier.weight(1f)
             )
@@ -221,12 +241,11 @@ fun AppNavHost(
 private fun AppNavHostContent(
     navController: NavHostController,
     downloadViewModel: DownloadViewModel,
+    bookViewModel: BookViewModel,
+    searchViewModel: SearchViewModel,
     widthSizeClass: WindowWidthSizeClass,
     modifier: Modifier
 ) {
-    val bookViewModel : BookViewModel = hiltViewModel()
-    val searchViewModel : SearchViewModel = hiltViewModel()
-
     NavHost(
         navController = navController,
         startDestination = AppScreen.Home.route,
@@ -246,13 +265,13 @@ private fun AppNavHostContent(
 
         composable("reading/{chapterId}") { backStackEntry ->
             val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
-            val bookViewModel: BookViewModel = hiltViewModel()
-
             if (chapterId != null) {
                 val chapterState = bookViewModel.getChapterById(chapterId).collectAsState(initial = null)
                 val chapter = chapterState.value
 
                 if (chapter != null) {
+                    // Ensure selected book is set when arriving directly to reading
+                    bookViewModel.selectBook(chapter.bookId)
                     val chapterFile = File(chapter.url) //use url field from Chapter
 
                     // Access repository from the ViewModel
@@ -304,6 +323,8 @@ private fun AppNavHostContent(
                 val chapter = chapterState.value
 
                 if (chapter != null) {
+                    // Ensure selected book is set when arriving directly to reading search
+                    bookViewModel.selectBook(chapter.bookId)
                     val chapterFile = File(chapter.url)
                     val chapterRepository = bookViewModel.chapterRepositoryPublic
 
@@ -368,6 +389,8 @@ private fun AppNavHostContent(
             val chapter = chapterState.value
 
             if (chapter != null){
+                // Ensure selected book is set when arriving directly to search
+                bookViewModel.selectBook(chapter.bookId)
                 val bookChapters = bookViewModel.getChaptersForBook(chapter.bookId).collectAsState(initial=null).value
 
                 SearchScreen(
