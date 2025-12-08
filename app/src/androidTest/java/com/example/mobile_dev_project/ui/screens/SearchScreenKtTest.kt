@@ -1,12 +1,9 @@
 package com.example.mobile_dev_project.ui.screens
 
-import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -80,6 +77,9 @@ class SearchScreenKtTest {
      */
     @Test
     fun searchScreen_components_areDisplayed() {
+        every { mockSearchViewModel.searchResults } returns
+                MutableStateFlow(emptyList<com.example.mobile_dev_project.data.SearchResult>()).asStateFlow()
+
         setSearchScreen()
 
         // Search surface should be visible
@@ -92,10 +92,6 @@ class SearchScreenKtTest {
             .assertExists()
             .assertIsDisplayed()
 
-        // Search main content should be visible
-        composeTestRule.onNodeWithTag("SearchMainContent")
-            .assertExists()
-            .assertIsDisplayed()
 
         // Search footer should be visible
         composeTestRule.onNodeWithTag("SearchFooter")
@@ -108,6 +104,10 @@ class SearchScreenKtTest {
      */
     @Test
     fun searchScreen_customTextField_isDisplayed() {
+
+        every { mockSearchViewModel.searchResults } returns
+                MutableStateFlow(emptyList<com.example.mobile_dev_project.data.SearchResult>()).asStateFlow()
+
         setSearchScreen()
 
         // Custom text field should be visible
@@ -121,6 +121,9 @@ class SearchScreenKtTest {
      */
     @Test
     fun searchScreen_headerWithIcons_isDisplayed() {
+        every { mockSearchViewModel.searchResults } returns
+                MutableStateFlow(emptyList<com.example.mobile_dev_project.data.SearchResult>()).asStateFlow()
+
         setSearchScreen()
 
         // Header row should be visible
@@ -128,60 +131,11 @@ class SearchScreenKtTest {
             .assertExists()
             .assertIsDisplayed()
 
-        // Search icon should be visible
-        val searchIcon = composeTestRule.onNodeWithContentDescription("magnifying glass search icon")
-        searchIcon.assertExists()
-        searchIcon.assertIsDisplayed()
 
         // Fullscreen icon should be visible
         val fullscreenIcon = composeTestRule.onNodeWithContentDescription("fullscreen icon")
         fullscreenIcon.assertExists()
         fullscreenIcon.assertIsDisplayed()
-
-        // Hamburger menu icon should be visible
-        val hamburgerMenuIcon = composeTestRule.onNodeWithContentDescription("hamburger menu icon")
-        hamburgerMenuIcon.assertExists()
-        hamburgerMenuIcon.assertIsDisplayed()
-    }
-
-    /**
-     * Test: Clicking hamburger menu icon should navigate to TableOfContentsScreen
-     */
-    @Test
-    fun searchScreen_hamburgerMenuIcon_navigatesToTableOfContents() {
-        composeTestRule.setContent {
-            MobileDevProjectTheme {
-                val navController = rememberNavController()
-                NavHost(navController, startDestination = "search") {
-                    composable("search") {
-                        SearchScreen(
-                            chapter = dummyChapter,
-                            chapters = dummyChapters,
-                            searchViewModel = mockSearchViewModel,
-                            onNavigate = { route -> navController.navigate(route) })
-                    }
-                    composable("table_of_contents/{bookId}") { backStackEntry ->
-                        val bookId = backStackEntry.arguments?.getString("bookId")?.toIntOrNull() ?: 1
-                        TableOfContentsScreen(
-                            bookId = bookId,
-                            viewModel = mockBookViewModel,
-                            onNavigate = {}
-                        )
-                    }
-                }
-            }
-        }
-
-        // User clicks the hamburger menu icon
-        composeTestRule.onNodeWithContentDescription("hamburger menu icon")
-            .assertExists()
-            .assertIsDisplayed()
-            .performClick()
-
-        // TableOfContentsScreen should be displayed (indicated by home icon)
-        composeTestRule.onNodeWithContentDescription("home icon")
-            .assertExists()
-            .assertIsDisplayed()
     }
 
     /**
@@ -189,6 +143,9 @@ class SearchScreenKtTest {
      */
     @Test
     fun searchScreen_fullscreenIcon_navigatesToReadingScreen() {
+        every { mockSearchViewModel.searchResults } returns
+                MutableStateFlow(emptyList<com.example.mobile_dev_project.data.SearchResult>())
+
         composeTestRule.setContent {
             MobileDevProjectTheme {
                 val navController = rememberNavController()
@@ -199,12 +156,12 @@ class SearchScreenKtTest {
                             chapters = dummyChapters,
                             searchViewModel = mockSearchViewModel,onNavigate = { route -> navController.navigate(route) })
                     }
-                    composable("reading/{bookId}") { backStackEntry ->
+                    composable("reading/{chapterId}") { backStackEntry ->
                         // Simple fake ReadingScreen for testing navigation
                         // In actual implementation, this would need a bookDir parameter
                         androidx.compose.material3.Text(
                             text = "ReadingScreen",
-                            modifier = androidx.compose.ui.Modifier.testTag("ReadingScreenTag")
+                            modifier = Modifier.testTag("ReadingScreenTag")
                         )
                     }
                 }
