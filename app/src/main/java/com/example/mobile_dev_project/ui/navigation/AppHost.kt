@@ -1,20 +1,83 @@
+private data class NavItem(
+    val label: String,
+    val icon: ImageVector,
+    val routePrefix: String,
+    val selected: Boolean,
+    val onClick: () -> Unit
+)
+
+private fun buildNavItems(
+    onHome: () -> Unit,
+    onDownload: () -> Unit,
+    onToc: () -> Unit,
+    onReading: () -> Unit,
+    currentRoute: String?
+): List<NavItem> {
+    return listOf(
+        NavItem(
+            label = "Home",
+            icon = Icons.Filled.Home,
+            routePrefix = AppScreen.Home.route,
+            selected = currentRoute?.startsWith(AppScreen.Home.route) == true,
+            onClick = onHome
+        ),
+        NavItem(
+            label = "Download",
+            icon = Icons.Filled.Download,
+            routePrefix = AppScreen.DownloadBook.route,
+            selected = currentRoute?.startsWith(AppScreen.DownloadBook.route) == true,
+            onClick = onDownload
+        ),
+        NavItem(
+            label = "Reading",
+            icon = Icons.Filled.Book,
+            routePrefix = "reading",
+            selected = currentRoute?.startsWith("reading") == true,
+            onClick = onReading
+        ),
+        NavItem(
+            label = "TOC",
+            icon = Icons.Filled.List,
+            routePrefix = "table_of_contents",
+            selected = currentRoute?.startsWith("table_of_contents") == true,
+            onClick = onToc
+        ),
+    )
+}
 package com.example.mobile_dev_project.ui.navigation
 
 import android.util.Log
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.screens.*
 import androidx.compose.ui.platform.LocalContext
 import java.io.File
 import com.example.mobile_dev_project.data.SearchViewModel
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.List
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
 
 @Composable
 fun AppNavHost(
@@ -27,6 +90,123 @@ fun AppNavHost(
     val bookViewModel : BookViewModel = hiltViewModel()
     val searchViewModel : SearchViewModel = hiltViewModel()
 
+
+    val selectedBookId by bookViewModel.selectedBookId.collectAsState()
+    val chaptersForSelectedBook = selectedBookId?.let { id ->
+        bookViewModel.getChaptersForBook(id).collectAsState(initial = emptyList()).value
+    } ?: emptyList()
+
+    var missingMessage by remember { mutableStateOf("") }
+    var showMissingDialog by remember { mutableStateOf(false) }
+
+    val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = currentBackStackEntry?.destination?.route
+
+    val navItems = remember(selectedBookId, chaptersForSelectedBook, currentRoute) {
+        buildNavItems(
+            onHome = {
+                navController.navigate(AppScreen.Home.route) {
+                    popUpTo(AppScreen.Home.route) { inclusive = false }
+                    launchSingleTop = true
+                }
+            },
+            onDownload = {
+                navController.navigate(AppScreen.DownloadBook.route) {
+                    launchSingleTop = true
+                }
+            },
+            onToc = {
+                if (selectedBookId == null) {
+                    missingMessage = "Please pick a book to access this screen."
+                    showMissingDialog = true
+                } else {
+                    navController.navigate(AppScreen.TableOfContents.createRoute(selectedBookId)) {
+                        launchSingleTop = true
+                    }
+                }
+            },
+            onReading = {
+                val chapterId = chaptersForSelectedBook.firstOrNull()?.chapterId
+                if (selectedBookId == null || chapterId == null) {
+                    missingMessage = "Please pick a book to access this screen."
+                    showMissingDialog = true
+                } else {
+                    navController.navigate(AppScreen.Reading.createRoute(chapterId))
+                }
+            },
+            currentRoute = currentRoute
+        )
+    }
+
+    if (widthSizeClass == WindowWidthSizeClass.Compact) {
+        Scaffold(
+            modifier = modifier.fillMaxSize(),
+            bottomBar = {
+                NavigationBar {
+                    navItems.forEach { item ->
+                        NavigationBarItem(
+                            selected = item.selected,
+                            onClick = item.onClick,
+                            icon = { Icon(item.icon, contentDescription = item.label) },
+                            label = { Text(item.label) }
+                        )
+                    }
+                }
+            }
+        ) { innerPadding ->
+            AppNavHostContent(
+                navController = navController,
+                downloadViewModel = downloadViewModel,
+                widthSizeClass = widthSizeClass,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            )
+        }
+    } else {
+        Row(modifier = modifier.fillMaxSize()) {
+            NavigationRail {
+                navItems.forEach { item ->
+                    NavigationRailItem(
+                        selected = item.selected,
+                        onClick = item.onClick,
+                        icon = { Icon(item.icon, contentDescription = item.label) },
+                        label = { Text(item.label) }
+                    )
+                }
+            }
+            AppNavHostContent(
+                navController = navController,
+                downloadViewModel = downloadViewModel,
+                widthSizeClass = widthSizeClass,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+
+    if (showMissingDialog) {
+        MissingSelectionDialog(
+            message = missingMessage,
+            onNavigateHome = {
+                showMissingDialog = false
+                navController.navigate(AppScreen.Home.route) {
+                    popUpTo(AppScreen.Home.route)
+                }
+            },
+            onDismiss = { showMissingDialog = false }
+        )
+    }
+}
+
+@Composable
+private fun AppNavHostContent(
+    navController: NavHostController,
+    downloadViewModel: DownloadViewModel,
+    widthSizeClass: WindowWidthSizeClass,
+    modifier: Modifier
+) {
+    val bookViewModel : BookViewModel = hiltViewModel()
+    val searchViewModel : SearchViewModel = hiltViewModel()
 
     NavHost(
         navController = navController,
