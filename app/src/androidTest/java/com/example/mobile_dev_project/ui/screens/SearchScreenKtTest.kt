@@ -1,8 +1,12 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.util.Log
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextEquals
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -24,7 +28,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.io.File
 
 /**
  * UI tests for SearchScreen
@@ -249,6 +252,58 @@ class SearchScreenKtTest {
         composeTestRule.onNodeWithTag("search_results")
             .assertExists()
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun searchScreen_navigateToReadingScreen(){
+        val fakeResults = listOf(
+            com.example.mobile_dev_project.data.SearchResult(
+                chapterId = 1,
+                snippet = "This is a test snippet",
+                matchIndex = 0
+            )
+        )
+
+        every { mockSearchViewModel.searchResults } returns
+                MutableStateFlow(fakeResults).asStateFlow()
+
+        // Setup content with navhost to reading screen
+        composeTestRule.setContent {
+            MobileDevProjectTheme {
+                val navController = rememberNavController()
+
+                NavHost(
+                    navController = navController,
+                    startDestination = "search"
+                ) {
+                    composable("search") {
+                        SearchScreen(
+                            chapter = dummyChapter,
+                            chapters = dummyChapters,
+                            searchViewModel = mockSearchViewModel,
+                            onNavigate = { route ->
+                                navController.navigate(route) }
+                        )
+                    }
+
+                    composable(route="reading_search/{chapterId}/{matchIndex}", ) {
+                        Box(modifier = Modifier.testTag("ReadingScreen"))
+                    }
+                }
+            }
+        }
+
+        // Test that search result appears and click on it
+        composeTestRule.onNodeWithText("This is a test snippet", substring = true)
+            .assertExists()
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("This is a test snippet", substring = true)
+            .performClick()
+
+        // Verify that it navigated to ReadingScreen
+        composeTestRule.onNodeWithTag("ReadingScreen")
+            .assertExists()
     }
 
 }
