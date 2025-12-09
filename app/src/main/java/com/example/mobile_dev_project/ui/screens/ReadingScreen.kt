@@ -1,8 +1,14 @@
 package com.example.mobile_dev_project.ui.screens
 
+import android.annotation.SuppressLint
 import android.util.Log
+import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsetsController
 import android.webkit.WebView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -27,6 +34,7 @@ import com.example.mobile_dev_project.R
 import com.example.mobile_dev_project.data.Chapter
 import com.example.mobile_dev_project.data.ChapterRepository
 import com.example.mobile_dev_project.ui.navigation.AppScreen
+import com.example.mobile_dev_project.ui.navigation.ImmersiveModeState
 import com.example.mobile_dev_project.ui.theme.primaryLight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -55,6 +63,7 @@ import com.example.mobile_dev_project.data.TtsState
 import kotlin.math.roundToInt
 
 
+@SuppressLint("ClickableViewAccessibility")
 @Composable
 fun ReadingScreen(
     chapterFile: File,
@@ -79,9 +88,41 @@ fun ReadingScreen(
     }.collectAsState(initial = emptyList())
 
     val context = LocalContext.current
+    val view = LocalView.current
     val repo = remember { TTSRepository(context) }
     val providedTtsViewModel = ttsViewModel ?: remember { TtsViewModel(repo) }
 
+    // Immersive mode state - sync with shared state
+    var isImmersiveMode by remember { mutableStateOf(false) }
+    
+    // Update shared state when immersive mode changes
+    LaunchedEffect(isImmersiveMode) {
+        ImmersiveModeState.isImmersiveMode.value = isImmersiveMode
+    }
+    
+    // Clean up immersive mode when leaving the screen
+    DisposableEffect(Unit) {
+        onDispose {
+            isImmersiveMode = false
+            ImmersiveModeState.isImmersiveMode.value = false
+        }
+    }
+
+    // Hide/show system bars based on immersive mode
+    LaunchedEffect(isImmersiveMode) {
+        val window = (context as? android.app.Activity)?.window ?: return@LaunchedEffect
+        val windowInsetsController = WindowCompat.getInsetsController(window, view)
+        
+        if (isImmersiveMode) {
+            // Hide system bars
+            windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
+            windowInsetsController.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        } else {
+            // Show system bars
+            windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
 
     if (chapters.isEmpty()) {
         Row(
@@ -111,15 +152,17 @@ fun ReadingScreen(
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = if (isImmersiveMode) Arrangement.Center else Arrangement.SpaceBetween
         ) {
-            bookDir?.let {
-                ReadingScreenHeader(
-                    bookName = it.name,
-                    chapterNumber = currentPage + 1,
-                    onNavigate = onNavigate,
-                    chapter= chapter
-                )
+            AnimatedVisibility(visible = !isImmersiveMode) {
+                bookDir?.let {
+                    ReadingScreenHeader(
+                        bookName = it.name,
+                        chapterNumber = currentPage + 1,
+                        onNavigate = onNavigate,
+                        chapter= chapter
+                    )
+                }
             }
 
             // Track scroll save timestamps per chapter
@@ -220,6 +263,7 @@ fun ReadingScreen(
 
                 DisposableEffect(chapterId) {
                     var scrollListener: ((View, Int, Int, Int, Int) -> Unit)? = null
+                    var touchListener: View.OnTouchListener? = null
                     
                     scrollListener = { _, scrollX, scrollY, _, _ ->
                         val lastTime = lastScrollUpdateTime.getOrPut(chapterId) { 0L }
@@ -241,7 +285,37 @@ fun ReadingScreen(
                         }
                     }
                     
+                    // Add touch listener for immersive mode toggle
+                    var touchDownTime = 0L
+                    var touchDownX = 0f
+                    var touchDownY = 0f
+                    
+                    touchListener = View.OnTouchListener { view, event ->
+                        when (event.action) {
+                            MotionEvent.ACTION_DOWN -> {
+                                touchDownTime = System.currentTimeMillis()
+                                touchDownX = event.x
+                                touchDownY = event.y
+                            }
+                            MotionEvent.ACTION_UP -> {
+                                val touchDuration = System.currentTimeMillis() - touchDownTime
+                                val deltaX = kotlin.math.abs(event.x - touchDownX)
+                                val deltaY = kotlin.math.abs(event.y - touchDownY)
+                                
+                                // Only toggle if it's a quick tap (not a scroll or long press)
+                                // and movement is minimal (less than 10 pixels)
+                                if (touchDuration < 200 && deltaX < 10 && deltaY < 10) {
+                                    isImmersiveMode = !isImmersiveMode
+                                    // Call performClick for accessibility
+                                    view.performClick()
+                                }
+                            }
+                        }
+                        false // Allow WebView to handle other touch events
+                    }
+                    
                     webView.setOnScrollChangeListener(scrollListener)
+                    webView.setOnTouchListener(touchListener)
 
                     onDispose {
                         // Save final position when leaving the chapter
@@ -259,6 +333,7 @@ fun ReadingScreen(
                             }
                         }
                         webView.setOnScrollChangeListener(null)
+                        webView.setOnTouchListener(null)
                     }
                 }
 
@@ -268,42 +343,46 @@ fun ReadingScreen(
                 )
             }
 
-            ReadingScreenFooter(
-                currentIndex = currentPage,
-                totalChapters = chapters.size,
-                onBack = {
-                    if (currentPage > 0) coroutineScope.launch { pagerState.animateScrollToPage(currentPage - 1) }
-                },
-                onForward = {
-                    if (currentPage < chapters.size - 1) coroutineScope.launch { pagerState.animateScrollToPage(currentPage + 1) }
+            AnimatedVisibility(visible = !isImmersiveMode) {
+                Column {
+                    ReadingScreenFooter(
+                        currentIndex = currentPage,
+                        totalChapters = chapters.size,
+                        onBack = {
+                            if (currentPage > 0) coroutineScope.launch { pagerState.animateScrollToPage(currentPage - 1) }
+                        },
+                        onForward = {
+                            if (currentPage < chapters.size - 1) coroutineScope.launch { pagerState.animateScrollToPage(currentPage + 1) }
+                        }
+                    )
+                    val currentChapterFile = chapters[currentPage]
+                    val htmlContent = currentChapterFile.readText()
+                    val cleaned = htmlToPlainText(htmlContent)
+                    val limited = cleaned.take(4000)
+
+                    Button(
+                        onClick = {
+                            providedTtsViewModel.prepare(limited)
+                            providedTtsViewModel.play()
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .testTag("SpeakButton")
+                    ) {
+                        Text("Speak")
+                    }
+
+                    TtsControlBar(
+                        ttsViewModel = providedTtsViewModel,
+                        preparedText = limited,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .testTag("TtsBar")
+                    )
                 }
-            )
-            val currentChapterFile = chapters[currentPage]
-            val htmlContent = currentChapterFile.readText()
-            val cleaned = htmlToPlainText(htmlContent)
-            val limited = cleaned.take(4000)
-
-            Button(
-                onClick = {
-                    providedTtsViewModel.prepare(limited)
-                    providedTtsViewModel.play()
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .testTag("SpeakButton")
-            ) {
-                Text("Speak")
             }
-
-            TtsControlBar(
-                ttsViewModel = providedTtsViewModel,
-                preparedText = limited,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .testTag("TtsBar")
-            )
         }
     }
 }
@@ -333,6 +412,21 @@ private fun TtsControlBar(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Display current TTS state to the left of play button
+                val stateText = when (ttsState) {
+                    is TtsState.Playing -> stringResource(R.string.tts_state_playing)
+                    is TtsState.Paused -> stringResource(R.string.tts_state_paused)
+                    is TtsState.Error -> stringResource(R.string.tts_state_error)
+                    is TtsState.Preparing -> stringResource(R.string.tts_state_preparing)
+                    is TtsState.Ended -> stringResource(R.string.tts_state_ended)
+                    else -> stringResource(R.string.tts_state_unknown)
+                }
+                Text(
+                    text = stringResource(R.string.tts_state_label, stateText),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.weight(1f)
+                )
                 IconButton(onClick = {
                     if (isPlaying) {
                         ttsViewModel.pause()

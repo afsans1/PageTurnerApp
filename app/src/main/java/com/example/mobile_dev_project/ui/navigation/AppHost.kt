@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.mobile_dev_project.data.BookViewModel
+import com.example.mobile_dev_project.data.Chapter
 import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.screens.*
 import androidx.compose.ui.platform.LocalContext
@@ -35,6 +36,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.ui.res.stringResource
 import com.example.mobile_dev_project.R
+import kotlinx.coroutines.flow.first
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
+
+// Shared state for immersive mode
+object ImmersiveModeState {
+    var isImmersiveMode = mutableStateOf(false)
+}
 
 private data class NavItem(
     val label: String,
@@ -171,18 +182,24 @@ fun AppNavHost(
         )
     }
 
+    // Check if we should hide navigation bar (immersive mode on reading screen)
+    val isReadingRoute = currentRoute?.startsWith("reading") == true
+    val shouldHideNavBar = isReadingRoute && ImmersiveModeState.isImmersiveMode.value
+
     if (widthSizeClass == WindowWidthSizeClass.Compact) {
         Scaffold(
             modifier = modifier.fillMaxSize(),
             bottomBar = {
-                NavigationBar {
-                    navItems.forEach { item ->
-                        NavigationBarItem(
-                            selected = item.selected,
-                            onClick = item.onClick,
-                            icon = { Icon(item.icon, contentDescription = item.label) },
-                            label = { Text(item.label) }
-                        )
+                if (!shouldHideNavBar) {
+                    NavigationBar {
+                        navItems.forEach { item ->
+                            NavigationBarItem(
+                                selected = item.selected,
+                                onClick = item.onClick,
+                                icon = { Icon(item.icon, contentDescription = item.label) },
+                                label = { Text(item.label) }
+                            )
+                        }
                     }
                 }
             }
@@ -200,14 +217,16 @@ fun AppNavHost(
         }
     } else {
         Row(modifier = modifier.fillMaxSize()) {
-            NavigationRail {
-                navItems.forEach { item ->
-                    NavigationRailItem(
-                        selected = item.selected,
-                        onClick = item.onClick,
-                        icon = { Icon(item.icon, contentDescription = item.label) },
-                        label = { Text(item.label) }
-                    )
+            if (!shouldHideNavBar) {
+                NavigationRail {
+                    navItems.forEach { item ->
+                        NavigationRailItem(
+                            selected = item.selected,
+                            onClick = item.onClick,
+                            icon = { Icon(item.icon, contentDescription = item.label) },
+                            label = { Text(item.label) }
+                        )
+                    }
                 }
             }
             AppNavHostContent(
@@ -267,36 +286,62 @@ private fun AppNavHostContent(
         composable("reading/{chapterId}") { backStackEntry ->
             val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
             if (chapterId != null) {
-                val chapterState = bookViewModel.getChapterById(chapterId).collectAsState(initial = null)
-                val chapter = chapterState.value
+                var chapter by remember(chapterId) { mutableStateOf<Chapter?>(null) }
+                var isLoading by remember(chapterId) { mutableStateOf(true) }
+                var showError by remember(chapterId) { mutableStateOf(false) }
 
-                if (chapter != null) {
-                    // Ensure selected book is set when arriving directly to reading
-                    bookViewModel.selectBook(chapter.bookId)
-                    val chapterFile = File(chapter.url) //use url field from Chapter
+                LaunchedEffect(chapterId) {
+                    try {
+                        // Wait for the first emission from the flow
+                        chapter = bookViewModel.getChapterById(chapterId).first()
+                        isLoading = false
+                        if (chapter == null) {
+                            showError = true
+                        }
+                    } catch (e: Exception) {
+                        isLoading = false
+                        showError = true
+                    }
+                }
 
-                    // Access repository from the ViewModel
-                    val chapterRepository = bookViewModel.chapterRepositoryPublic
+                when {
+                    isLoading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                    chapter != null -> {
+                        // Ensure selected book is set when arriving directly to reading
+                        bookViewModel.selectBook(chapter!!.bookId)
+                        val chapterFile = File(chapter!!.url) //use url field from Chapter
 
-                    ReadingScreen(
-                        chapterFile = chapterFile,
-                        chapter = chapter,
-                        chapterRepository = chapterRepository,
-                        onNavigate = { navController.navigate(it) }
-                    )
-                } else {
-                    MissingSelectionDialog(
-                        title = stringResource(id = R.string.missing_selection_title),
-                        message = stringResource(id = R.string.missing_selection_message),
-                        confirmText = stringResource(id = R.string.missing_selection_go_home),
-                        dismissText = stringResource(id = R.string.missing_selection_close),
-                        onNavigateHome = {
-                            navController.navigate(AppScreen.Home.route) {
-                                popUpTo(AppScreen.Home.route)
-                            }
-                        },
-                        onDismiss = { navController.popBackStack() }
-                    )
+                        // Access repository from the ViewModel
+                        val chapterRepository = bookViewModel.chapterRepositoryPublic
+
+                        ReadingScreen(
+                            chapterFile = chapterFile,
+                            chapter = chapter!!,
+                            chapterRepository = chapterRepository,
+                            onNavigate = { navController.navigate(it) }
+                        )
+                    }
+                    showError -> {
+                        MissingSelectionDialog(
+                            title = stringResource(id = R.string.missing_selection_title),
+                            message = stringResource(id = R.string.missing_selection_message),
+                            confirmText = stringResource(id = R.string.missing_selection_go_home),
+                            dismissText = stringResource(id = R.string.missing_selection_close),
+                            onNavigateHome = {
+                                navController.navigate(AppScreen.Home.route) {
+                                    popUpTo(AppScreen.Home.route)
+                                }
+                            },
+                            onDismiss = { navController.popBackStack() }
+                        )
+                    }
                 }
             } else {
                 MissingSelectionDialog(
@@ -319,36 +364,60 @@ private fun AppNavHostContent(
             val matchIndex = backStackEntry.arguments?.getString("matchIndex")?.toIntOrNull()
 
             if (chapterId != null && matchIndex != null) {
-                val chapterState =
-                    bookViewModel.getChapterById(chapterId).collectAsState(initial = null)
-                val chapter = chapterState.value
+                var chapter by remember(chapterId) { mutableStateOf<Chapter?>(null) }
+                var isLoading by remember(chapterId) { mutableStateOf(true) }
+                var showError by remember(chapterId) { mutableStateOf(false) }
 
-                if (chapter != null) {
-                    // Ensure selected book is set when arriving directly to reading search
-                    bookViewModel.selectBook(chapter.bookId)
-                    val chapterFile = File(chapter.url)
-                    val chapterRepository = bookViewModel.chapterRepositoryPublic
+                LaunchedEffect(chapterId) {
+                    try {
+                        chapter = bookViewModel.getChapterById(chapterId).first()
+                        isLoading = false
+                        if (chapter == null) {
+                            showError = true
+                        }
+                    } catch (e: Exception) {
+                        isLoading = false
+                        showError = true
+                    }
+                }
 
-                    ReadingScreen(
-                        chapterFile = chapterFile,
-                        chapter = chapter,
-                        chapterRepository = chapterRepository,
-                        onNavigate = { navController.navigate(it) },
-                        matchIndex = matchIndex,
-                    )
-                } else {
-                    MissingSelectionDialog(
-                        title = stringResource(id = R.string.missing_selection_title),
-                        message = stringResource(id = R.string.missing_selection_message),
-                        confirmText = stringResource(id = R.string.missing_selection_go_home),
-                        dismissText = stringResource(id = R.string.missing_selection_close),
-                        onNavigateHome = {
-                            navController.navigate(AppScreen.Home.route) {
-                                popUpTo(AppScreen.Home.route)
-                            }
-                        },
-                        onDismiss = { navController.popBackStack() }
-                    )
+                when {
+                    isLoading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                    chapter != null -> {
+                        // Ensure selected book is set when arriving directly to reading search
+                        bookViewModel.selectBook(chapter!!.bookId)
+                        val chapterFile = File(chapter!!.url)
+                        val chapterRepository = bookViewModel.chapterRepositoryPublic
+
+                        ReadingScreen(
+                            chapterFile = chapterFile,
+                            chapter = chapter!!,
+                            chapterRepository = chapterRepository,
+                            onNavigate = { navController.navigate(it) },
+                            matchIndex = matchIndex,
+                        )
+                    }
+                    showError -> {
+                        MissingSelectionDialog(
+                            title = stringResource(id = R.string.missing_selection_title),
+                            message = stringResource(id = R.string.missing_selection_message),
+                            confirmText = stringResource(id = R.string.missing_selection_go_home),
+                            dismissText = stringResource(id = R.string.missing_selection_close),
+                            onNavigateHome = {
+                                navController.navigate(AppScreen.Home.route) {
+                                    popUpTo(AppScreen.Home.route)
+                                }
+                            },
+                            onDismiss = { navController.popBackStack() }
+                        )
+                    }
                 }
             } else {
                 MissingSelectionDialog(
@@ -386,33 +455,58 @@ private fun AppNavHostContent(
                     return@composable
                 }
 
-            val chapterState = bookViewModel.getChapterById(chapterId).collectAsState(initial = null)
-            val chapter = chapterState.value
+            var chapter by remember(chapterId) { mutableStateOf<Chapter?>(null) }
+            var isLoading by remember(chapterId) { mutableStateOf(true) }
+            var showError by remember(chapterId) { mutableStateOf(false) }
 
-            if (chapter != null){
-                // Ensure selected book is set when arriving directly to search
-                bookViewModel.selectBook(chapter.bookId)
-                val bookChapters = bookViewModel.getChaptersForBook(chapter.bookId).collectAsState(initial=null).value
+            LaunchedEffect(chapterId) {
+                try {
+                    chapter = bookViewModel.getChapterById(chapterId).first()
+                    isLoading = false
+                    if (chapter == null) {
+                        showError = true
+                    }
+                } catch (e: Exception) {
+                    isLoading = false
+                    showError = true
+                }
+            }
 
-                SearchScreen(
-                    chapter = chapter,
-                    chapters = bookChapters ?: emptyList(),
-                    onNavigate = { navController.navigate(it) },
-                    searchViewModel = searchViewModel
-                )
-            } else {
-                MissingSelectionDialog(
-                    title = stringResource(id = R.string.missing_selection_title),
-                    message = stringResource(id = R.string.missing_selection_message),
-                    confirmText = stringResource(id = R.string.missing_selection_go_home),
-                    dismissText = stringResource(id = R.string.missing_selection_close),
-                    onNavigateHome = {
-                        navController.navigate(AppScreen.Home.route) {
-                            popUpTo(AppScreen.Home.route)
-                        }
-                    },
-                    onDismiss = { navController.popBackStack() }
-                )
+            when {
+                isLoading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+                chapter != null -> {
+                    // Ensure selected book is set when arriving directly to search
+                    bookViewModel.selectBook(chapter!!.bookId)
+                    val bookChapters = bookViewModel.getChaptersForBook(chapter!!.bookId).collectAsState(initial=emptyList()).value
+
+                    SearchScreen(
+                        chapter = chapter!!,
+                        chapters = bookChapters,
+                        onNavigate = { navController.navigate(it) },
+                        searchViewModel = searchViewModel
+                    )
+                }
+                showError -> {
+                    MissingSelectionDialog(
+                        title = stringResource(id = R.string.missing_selection_title),
+                        message = stringResource(id = R.string.missing_selection_message),
+                        confirmText = stringResource(id = R.string.missing_selection_go_home),
+                        dismissText = stringResource(id = R.string.missing_selection_close),
+                        onNavigateHome = {
+                            navController.navigate(AppScreen.Home.route) {
+                                popUpTo(AppScreen.Home.route)
+                            }
+                        },
+                        onDismiss = { navController.popBackStack() }
+                    )
+                }
             }
 
         }
