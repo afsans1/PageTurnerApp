@@ -333,6 +333,21 @@ private fun TtsControlBar(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Display current TTS state to the left of play button
+                val stateText = when (ttsState) {
+                    is TtsState.Playing -> "Playing"
+                    is TtsState.Paused -> "Paused"
+                    is TtsState.Error -> "Error"
+                    is TtsState.Preparing -> "Preparing"
+                    is TtsState.Ended -> "Ended"
+                    else -> "Unknown"
+                }
+                Text(
+                    text = "State: $stateText",
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.weight(1f)
+                )
                 IconButton(onClick = {
                     if (isPlaying) {
                         ttsViewModel.pause()
