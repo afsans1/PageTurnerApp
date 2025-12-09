@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.mobile_dev_project.data.BookViewModel
+import com.example.mobile_dev_project.data.Chapter
 import com.example.mobile_dev_project.data.DownloadViewModel
 import com.example.mobile_dev_project.ui.screens.*
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +41,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Alignment
+
+// Shared state for immersive mode
+object ImmersiveModeState {
+    var isImmersiveMode = mutableStateOf(false)
+}
 
 private data class NavItem(
     val label: String,
@@ -176,18 +182,24 @@ fun AppNavHost(
         )
     }
 
+    // Check if we should hide navigation bar (immersive mode on reading screen)
+    val isReadingRoute = currentRoute?.startsWith("reading") == true
+    val shouldHideNavBar = isReadingRoute && ImmersiveModeState.isImmersiveMode.value
+
     if (widthSizeClass == WindowWidthSizeClass.Compact) {
         Scaffold(
             modifier = modifier.fillMaxSize(),
             bottomBar = {
-                NavigationBar {
-                    navItems.forEach { item ->
-                        NavigationBarItem(
-                            selected = item.selected,
-                            onClick = item.onClick,
-                            icon = { Icon(item.icon, contentDescription = item.label) },
-                            label = { Text(item.label) }
-                        )
+                if (!shouldHideNavBar) {
+                    NavigationBar {
+                        navItems.forEach { item ->
+                            NavigationBarItem(
+                                selected = item.selected,
+                                onClick = item.onClick,
+                                icon = { Icon(item.icon, contentDescription = item.label) },
+                                label = { Text(item.label) }
+                            )
+                        }
                     }
                 }
             }
@@ -205,14 +217,16 @@ fun AppNavHost(
         }
     } else {
         Row(modifier = modifier.fillMaxSize()) {
-            NavigationRail {
-                navItems.forEach { item ->
-                    NavigationRailItem(
-                        selected = item.selected,
-                        onClick = item.onClick,
-                        icon = { Icon(item.icon, contentDescription = item.label) },
-                        label = { Text(item.label) }
-                    )
+            if (!shouldHideNavBar) {
+                NavigationRail {
+                    navItems.forEach { item ->
+                        NavigationRailItem(
+                            selected = item.selected,
+                            onClick = item.onClick,
+                            icon = { Icon(item.icon, contentDescription = item.label) },
+                            label = { Text(item.label) }
+                        )
+                    }
                 }
             }
             AppNavHostContent(
@@ -272,7 +286,7 @@ private fun AppNavHostContent(
         composable("reading/{chapterId}") { backStackEntry ->
             val chapterId = backStackEntry.arguments?.getString("chapterId")?.toIntOrNull()
             if (chapterId != null) {
-                var chapter by remember(chapterId) { mutableStateOf<com.example.mobile_dev_project.data.Chapter?>(null) }
+                var chapter by remember(chapterId) { mutableStateOf<Chapter?>(null) }
                 var isLoading by remember(chapterId) { mutableStateOf(true) }
                 var showError by remember(chapterId) { mutableStateOf(false) }
 
@@ -350,7 +364,7 @@ private fun AppNavHostContent(
             val matchIndex = backStackEntry.arguments?.getString("matchIndex")?.toIntOrNull()
 
             if (chapterId != null && matchIndex != null) {
-                var chapter by remember(chapterId) { mutableStateOf<com.example.mobile_dev_project.data.Chapter?>(null) }
+                var chapter by remember(chapterId) { mutableStateOf<Chapter?>(null) }
                 var isLoading by remember(chapterId) { mutableStateOf(true) }
                 var showError by remember(chapterId) { mutableStateOf(false) }
 
@@ -441,7 +455,7 @@ private fun AppNavHostContent(
                     return@composable
                 }
 
-            var chapter by remember(chapterId) { mutableStateOf<com.example.mobile_dev_project.data.Chapter?>(null) }
+            var chapter by remember(chapterId) { mutableStateOf<Chapter?>(null) }
             var isLoading by remember(chapterId) { mutableStateOf(true) }
             var showError by remember(chapterId) { mutableStateOf(false) }
 
