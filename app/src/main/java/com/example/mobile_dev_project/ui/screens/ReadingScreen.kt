@@ -71,6 +71,7 @@ fun ReadingScreen(
     chapterRepository: ChapterRepository,
     onNavigate: (String) -> Unit,
     matchIndex: Int? = null,
+    matchChapterId: Int? = null,
     ttsViewModel: TtsViewModel? = null
 ) {
     val bookDir = remember(chapterFile) { chapterFile.parentFile?.parentFile }
@@ -158,12 +159,12 @@ fun ReadingScreen(
                 bookDir?.let {
                     ReadingScreenHeader(
                         bookName = it.name,
-                        chapterNumber = currentPage + 1,
                         onNavigate = onNavigate,
                         chapter= chapter
                     )
                 }
             }
+
 
             // Track scroll save timestamps per chapter
             val lastScrollUpdateTime = remember { mutableStateMapOf<Int, Long>() }
@@ -187,6 +188,7 @@ fun ReadingScreen(
                     WebView(context).apply {
                         settings.builtInZoomControls = true
                         settings.displayZoomControls = false
+                        settings.javaScriptEnabled = true
 
                         webViewClient = object : WebViewClient() {
                             override fun onPageFinished(view: WebView?, url: String?) {
@@ -194,7 +196,7 @@ fun ReadingScreen(
                                 coroutineScope.launch {
 
                                     // If a matchIndex is provided, scroll to it
-                                    if (matchIndex != null) {
+                                    if (matchIndex != null && matchChapterId == chapterId) {
                                         // Give WebView time to finish layout
                                         delay(250)
 
@@ -206,7 +208,7 @@ fun ReadingScreen(
                                         val saved = chapterRepository.getChapterByIdOnce(chapterId)
                                         val x = saved?.lastReadingPositionX ?: 0f
                                         val y = saved?.lastReadingPositionY ?: 0f
-                                        
+
                                         // Always try to restore if we have a saved chapter (even if position is 0,0)
                                         if (saved != null) {
                                             // Small delay to ensure content is rendered
@@ -214,7 +216,7 @@ fun ReadingScreen(
                                             view?.post {
                                                 // Try native scroll first
                                                 view.scrollTo(x.toInt(), y.toInt())
-                                                
+
                                                 // Also use JavaScript as backup
                                                 view.evaluateJavascript(
                                                     """
@@ -506,7 +508,6 @@ private fun TtsControlBar(
 fun ReadingScreenHeader(
     bookName: String,
     chapter: Chapter,
-    chapterNumber: Int,
     onNavigate: (String) -> Unit
 ) {
     Row(
@@ -518,7 +519,7 @@ fun ReadingScreenHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        Text(text = stringResource(R.string.chapter_title, chapterNumber), fontSize = 30.sp)
+        Text(text = chapter.title, fontSize = 15.sp)
         Spacer(Modifier.width(dimensionResource(id = R.dimen.padding_10)))
         Icon(
             painter = painterResource(R.drawable.outline_menu_24),
@@ -586,60 +587,87 @@ fun findChapterByFile(file: File, chapters: List<Chapter>): Chapter? {
     if (exactMatch != null) {
         return exactMatch
     }
-    
+
     // Try matching by filename if exact path doesn't match
     val fileName = file.name
-    val fileNameMatch = chapters.firstOrNull { 
+    val fileNameMatch = chapters.firstOrNull {
         it.url.endsWith(fileName) || File(it.url).name == fileName
     }
     if (fileNameMatch != null) {
         return fileNameMatch
     }
-    
+
     return null
 }
 
 
 fun buildScrollToMatch(matchIndex: Int): String {
     return """
-        (function() {
-            // used docs on createTreeWalker to go through html:
-            // https://developer.mozilla.org/en-US/docs/Web/API/Document/createTreeWalker
-            function walk(root, index) {
-                var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-                var count = 0;
-                while (walker.nextNode()) {
-                    var node = walker.currentNode;
-                    var len = node.nodeValue.length;
-                    if (count + len > $matchIndex) {
-                        return { node: node, offset: $matchIndex - count };
-                    }
-                    count += len;
+    (function() {
+        function walk(root, index) {
+            var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+            var count = 0;
+            while (walker.nextNode()) {
+                var node = walker.currentNode;
+                var len = node.nodeValue.length;
+                if (count + len > $matchIndex) {
+                    return { node: node, offset: $matchIndex - count };
                 }
-                return null;
+                count += len;
             }
+            return null;
+        }
 
+        function highlightAndScroll() {
             var result = walk(document.body, $matchIndex);
             if (!result) return;
 
             var node = result.node;
             var offset = result.offset;
+            var text = node.nodeValue;
+            if (!text || text.length === 0) return;
 
-            // Sets a range to match index, used to get position
-            // https://developer.mozilla.org/en-US/docs/Web/API/Range
-            
-            var range = document.createRange();
-            range.setStart(node, offset);
-            range.setEnd(node, offset);
+            var start = offset;
+            var end = offset;
+            while (start > 0 && /\w/.test(text[start - 1])) start--;
+            while (end < text.length && /\w/.test(text[end])) end++;
 
-            var rect = range.getBoundingClientRect();
-            var absoluteY = rect.top + window.scrollY;
-            window.scrollTo({top: absoluteY + 50, behavior: 'smooth'});
-        })();
+            var before = text.slice(0, start);
+            var word = text.slice(start, end);
+            var after = text.slice(end);
+
+            if (!word) return;
+
+            var span = document.createElement('span');
+            span.textContent = word;
+            span.style.backgroundColor = 'yellow';
+            span.style.color = 'black';
+            span.style.fontWeight = 'bold';
+            span.style.display = 'inline';
+
+            var parent = node.parentNode;
+            if (before) parent.insertBefore(document.createTextNode(before), node);
+            parent.insertBefore(span, node);
+            if (after) parent.insertBefore(document.createTextNode(after), node);
+            parent.removeChild(node);
+
+            span.scrollIntoView({behavior: 'smooth', block: 'center'});
+        }
+
+        var attempts = 0;
+        function tryScroll() {
+            attempts++;
+            highlightAndScroll();
+            // Retry in case layuot isn't ready
+            if (attempts < 10) {
+                setTimeout(tryScroll, 100);
+            }
+        }
+
+        tryScroll();
+    })();
     """.trimIndent()
 }
-
-
 //method to convert html to plain text
 //this removes all text, unwanted symbols, extra spaces,ect
 fun htmlToPlainText(html: String): String {

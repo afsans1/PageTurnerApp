@@ -401,6 +401,7 @@ private fun AppNavHostContent(
                             chapter = chapter!!,
                             chapterRepository = chapterRepository,
                             onNavigate = { navController.navigate(it) },
+                        matchChapterId = chapterId,
                             matchIndex = matchIndex,
                         )
                     }
