@@ -155,14 +155,16 @@ fun ReadingScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = if (isImmersiveMode) Arrangement.Center else Arrangement.SpaceBetween
         ) {
-            bookDir?.let {
-                ReadingScreenHeader(
-                    bookName = it.name,
-                    chapterNumber = currentPage + 1,
-                    onNavigate = onNavigate,
-                    chapter= chapter
-                )
+            AnimatedVisibility(visible = !isImmersiveMode) {
+                bookDir?.let {
+                    ReadingScreenHeader(
+                        bookName = it.name,
+                        onNavigate = onNavigate,
+                        chapter= chapter
+                    )
+                }
             }
+
 
             // Track scroll save timestamps per chapter
             val lastScrollUpdateTime = remember { mutableStateMapOf<Int, Long>() }
