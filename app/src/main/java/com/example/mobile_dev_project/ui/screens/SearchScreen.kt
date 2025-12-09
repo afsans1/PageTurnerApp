@@ -81,7 +81,7 @@ fun SearchScreen(chapter: Chapter, chapters: List<Chapter>, onNavigate: (String)
             chapter = chapter
         )
 
-        // Text field to update the searched book
+        // Row containing the search text field and search icon
         Row (horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             // This code is from the Week-4-Jetpack-Compose-Navigation-And-Intents powerpoint slide 42
             CustomTextField(
@@ -98,6 +98,7 @@ fun SearchScreen(chapter: Chapter, chapters: List<Chapter>, onNavigate: (String)
                 chapters,
                 coroutineScope,
             )
+            // Search icon triggers search when clicked
             Icon(
                 painter = painterResource(R.drawable.baseline_search_24),
                 contentDescription = "search icon",
@@ -132,10 +133,10 @@ fun SearchScreen(chapter: Chapter, chapters: List<Chapter>, onNavigate: (String)
         if (searchResults.isEmpty() && searchInput.isEmpty()) {
             Text("Enter a search term to view results")
         }
-        else if(searched && searchResults.isEmpty()){
+        else if(searched && searchResults.isEmpty()) {
             Text("No results found.")
         }
-
+            // When found, display each search result
         searchResults.forEach {
                 Row (
                     modifier = Modifier
