@@ -335,15 +335,15 @@ private fun TtsControlBar(
             ) {
                 // Display current TTS state to the left of play button
                 val stateText = when (ttsState) {
-                    is TtsState.Playing -> "Playing"
-                    is TtsState.Paused -> "Paused"
-                    is TtsState.Error -> "Error"
-                    is TtsState.Preparing -> "Preparing"
-                    is TtsState.Ended -> "Ended"
-                    else -> "Unknown"
+                    is TtsState.Playing -> stringResource(R.string.tts_state_playing)
+                    is TtsState.Paused -> stringResource(R.string.tts_state_paused)
+                    is TtsState.Error -> stringResource(R.string.tts_state_error)
+                    is TtsState.Preparing -> stringResource(R.string.tts_state_preparing)
+                    is TtsState.Ended -> stringResource(R.string.tts_state_ended)
+                    else -> stringResource(R.string.tts_state_unknown)
                 }
                 Text(
-                    text = "State: $stateText",
+                    text = stringResource(R.string.tts_state_label, stateText),
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.weight(1f)
