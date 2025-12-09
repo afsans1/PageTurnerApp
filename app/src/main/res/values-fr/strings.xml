@@ -19,6 +19,13 @@
     <string name="missing_selection_message">Veuillez choisir un livre pour accéder à cet écran.</string>
     <string name="missing_selection_go_home">Aller à l\'accueil</string>
     <string name="missing_selection_close">Fermer</string>
+    <string name="tts_state_label">État : %1$s</string>
+    <string name="tts_state_playing">Lecture</string>
+    <string name="tts_state_paused">En pause</string>
+    <string name="tts_state_error">Erreur</string>
+    <string name="tts_state_preparing">Préparation</string>
+    <string name="tts_state_ended">Terminé</string>
+    <string name="tts_state_unknown">Inconnu</string>
     <string-array name="books">
         <item>https://www.gutenberg.org/cache/epub/49211/pg49211-h.zip</item>
         <item>https://www.gutenberg.org/cache/epub/1260/pg1260-h.zip</item>
