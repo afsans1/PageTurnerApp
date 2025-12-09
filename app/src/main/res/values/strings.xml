@@ -11,6 +11,21 @@
     <string name="last_accessed">Last Accessed: %1$s</string>
     <string name="no_chapters_found">No chapters found. Exit back to Home.</string>
     <string name="chapter_title">Chapter %1$s</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_download">Download</string>
+    <string name="nav_reading">Reading</string>
+    <string name="nav_toc">TOC</string>
+    <string name="missing_selection_title">Need a book</string>
+    <string name="missing_selection_message">Please pick a book to access this screen.</string>
+    <string name="missing_selection_go_home">Go to Home</string>
+    <string name="missing_selection_close">Close</string>
+    <string name="tts_state_label">State: %1$s</string>
+    <string name="tts_state_playing">Playing</string>
+    <string name="tts_state_paused">Paused</string>
+    <string name="tts_state_error">Error</string>
+    <string name="tts_state_preparing">Preparing</string>
+    <string name="tts_state_ended">Ended</string>
+    <string name="tts_state_unknown">Unknown</string>
     <string-array name="books">
         <item>https://www.gutenberg.org/cache/epub/49211/pg49211-h.zip</item>
         <item>https://www.gutenberg.org/cache/epub/1260/pg1260-h.zip</item>

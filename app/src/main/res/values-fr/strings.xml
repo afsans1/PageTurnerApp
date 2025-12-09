@@ -1,24 +1,39 @@
 <resources>
     <string name="app_name">Mobile-Dev-Project</string>
-    <string name="logo_desc">Logo pour l\'application Page Turner</string>
-    <string name="title">Application Page Turner</string>
+    <string name="logo_desc">Logo de l\'application Page Turner</string>
+    <string name="title">Page Turner App</string>
     <string name="add_book">Ajouter un livre</string>
-    <string name="download_text">Entrer l\'URL d\'un livre au format HTML :</string>
-    <string name="output_log">Activité de téléchargement</string>
-    <string name="downloading">Téléchargement en cours…</string>
+    <string name="download_text">Entrez une URL pour un livre au format HTML :</string>
+    <string name="output_log">Journal de sortie</string>
+    <string name="downloading">Téléchargement…</string>
     <string name="download_book">Télécharger un livre</string>
-    <string name="date_created">Date Créé: %1$s</string>
-    <string name="last_accessed">Dernier accès: %1$s</string>
-    <string name="no_chapters_found">Aucun chapitre trouver. Retour à l\'accueil.</string>
+    <string name="date_created">Date de création : %1$s</string>
+    <string name="last_accessed">Dernier accès : %1$s</string>
+    <string name="no_chapters_found">Aucun chapitre trouvé. Retour à l\'accueil.</string>
     <string name="chapter_title">Chapitre %1$s</string>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_download">Téléchargements</string>
+    <string name="nav_reading">Lecture</string>
+    <string name="nav_toc">Sommaire</string>
+    <string name="missing_selection_title">Livre requis</string>
+    <string name="missing_selection_message">Veuillez choisir un livre pour accéder à cet écran.</string>
+    <string name="missing_selection_go_home">Aller à l\'accueil</string>
+    <string name="missing_selection_close">Fermer</string>
+    <string name="tts_state_label">État : %1$s</string>
+    <string name="tts_state_playing">Lecture</string>
+    <string name="tts_state_paused">En pause</string>
+    <string name="tts_state_error">Erreur</string>
+    <string name="tts_state_preparing">Préparation</string>
+    <string name="tts_state_ended">Terminé</string>
+    <string name="tts_state_unknown">Inconnu</string>
     <string-array name="books">
         <item>https://www.gutenberg.org/cache/epub/49211/pg49211-h.zip</item>
         <item>https://www.gutenberg.org/cache/epub/1260/pg1260-h.zip</item>
         <item>https://www.gutenberg.org/cache/epub/64317/pg64317-h.zip</item>
     </string-array>
     <string-array name="book_titles">
-        <item>Botany</item>
+        <item>Botany:TheScienceOfPlantLife</item>
         <item>JaneEyre:AnAutobiography</item>
-        <item>TheGreatGatsby:TheScienceOfPlantLife</item>
+        <item>TheGreatGatsby</item>
     </string-array>
 </resources>

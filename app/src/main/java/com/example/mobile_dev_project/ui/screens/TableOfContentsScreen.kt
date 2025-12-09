@@ -72,14 +72,6 @@ fun TableOfContentsScreen(
                         .clickable { onNavigate(AppScreen.Home.route) }
                         .testTag("homeButton")
                 )
-                Icon(
-                    painter = painterResource(R.drawable.outline_x_circle_24),
-                    contentDescription = "exit icon",
-                    modifier = Modifier
-                        .size(dimensionResource(id = R.dimen.padding_40))
-                        .clickable { onNavigate(AppScreen.Search.route) }
-                        .testTag("exitButton")
-                )
             }
 
             LazyColumn(
@@ -122,11 +114,3 @@ fun TableOfContentsScreen(
         }
     }
 }
-
-//@Preview(showBackground = true, showSystemUi = true)
-//@Composable
-//fun TableOfContentsScreenPreview() {
-//    MobileDevProjectTheme {
-//        TableOfContentsScreen(onNavigate = {})
-//    }
-//}

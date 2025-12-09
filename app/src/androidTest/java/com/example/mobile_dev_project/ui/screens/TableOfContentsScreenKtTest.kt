@@ -1,12 +1,16 @@
 package com.example.mobile_dev_project.ui.screens
 
+import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -14,6 +18,8 @@ import com.example.mobile_dev_project.data.Book
 import com.example.mobile_dev_project.data.BookViewModel
 import com.example.mobile_dev_project.data.Chapter
 import com.example.mobile_dev_project.data.DownloadViewModel
+import com.example.mobile_dev_project.data.SearchViewModel
+import com.example.mobile_dev_project.data.SearchResult
 import com.example.mobile_dev_project.ui.theme.MobileDevProjectTheme
 import io.mockk.every
 import io.mockk.mockk
@@ -110,41 +116,6 @@ class TableOfContentsScreenKtTest {
             goToButton.assertIsDisplayed()
             goToButton.performClick()
         }
-    }
-
-    /**
-     * Test: Clicking exit button should navigate to SearchScreen
-     */
-    @Test
-    fun tableOfContentsScreen_exitButton_navigatesToSearchScreen() {
-        composeTestRule.setContent {
-            MobileDevProjectTheme {
-                val navController = rememberNavController()
-                NavHost(navController, startDestination = "table_of_contents") {
-                    composable("table_of_contents") {
-                        TableOfContentsScreen(
-                            bookId = 1,
-                            viewModel = mockBookViewModel,
-                            onNavigate = { route -> navController.navigate(route) }
-                        )
-                    }
-                    composable("search") {
-                        SearchScreen(onNavigate = {})
-                    }
-                }
-            }
-        }
-
-        // User clicks the exit button
-        composeTestRule.onNodeWithTag("exitButton")
-            .assertExists()
-            .assertIsDisplayed()
-            .performClick()
-
-        // SearchScreen should be displayed (indicated by SearchFooter)
-        composeTestRule.onNodeWithTag("SearchFooter")
-            .assertExists()
-            .assertIsDisplayed()
     }
 
     /**

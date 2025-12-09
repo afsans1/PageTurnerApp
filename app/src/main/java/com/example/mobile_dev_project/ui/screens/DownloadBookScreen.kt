@@ -14,6 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -34,15 +37,23 @@ import kotlinx.coroutines.flow.collectLatest
 fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Unit, downloadViewModel: DownloadViewModel) {
     val downloadStatus by downloadViewModel.downloadStatus.collectAsState()
     
+    // Track the last saved book URL to prevent duplicate saves
+    var lastSavedBookUrl by remember { mutableStateOf<String?>(null) }
+    
     // Observe downloaded book and chapters, then save to database
     LaunchedEffect(Unit) {
         downloadViewModel.downloadedBook.collectLatest { downloadedBook ->
             downloadedBook?.let { book ->
-                val chapters = downloadViewModel.downloadedChapters.value
-                if (chapters.isNotEmpty()) {
-                    // Save book to database first to get the book ID
-                    Log.i("DownloadBookScreen", "Adding book to database: ${book.title} - ${book.author} - ${book.url}")
-                    val bookId = bookViewModel.addBook(book)
+                // Only save if this is a different book than the last one we saved
+                if (book.url != lastSavedBookUrl) {
+                    val chapters = downloadViewModel.downloadedChapters.value
+                    if (chapters.isNotEmpty()) {
+                        // Mark this book as saved to prevent duplicate saves
+                        lastSavedBookUrl = book.url
+                        
+                        // Save book to database first to get the book ID
+                        Log.i("DownloadBookScreen", "Adding book to database: ${book.title} - ${book.author} - ${book.url}")
+                        val bookId = bookViewModel.addBook(book)
 
                     // Update chapters with the book ID and save to database
                     // Convert Long to Int for bookId (Room row IDs are Long, but we store as Int)
@@ -67,6 +78,7 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
                     // Clear after a delay so user can see success message
                     kotlinx.coroutines.delay(5000)
                     downloadViewModel.clearDownload()
+                    }
                 }
             }
         }
@@ -103,6 +115,8 @@ fun DownloadBookScreen(bookViewModel: BookViewModel, onNavigate: (String) -> Uni
                 onClick = {
                     val url = bookViewModel.bookUrl
                     if (url.isNotBlank()) {
+                        // Reset saved book tracking when starting a new download
+                        lastSavedBookUrl = null
                         // Pass null for bookTitle - it will be extracted from the parsed HTML content
                         // The folder name will be extracted from the filename (without .zip extension)
                         downloadViewModel.download(url, null)
